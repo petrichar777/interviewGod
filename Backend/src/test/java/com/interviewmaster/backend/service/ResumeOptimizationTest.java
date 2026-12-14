@@ -140,6 +140,8 @@ class ResumeOptimizationTest {
         // so async method is called synchronously in tests.
         lenient().when(applicationContext.getBean(InterviewService.class))
                 .thenAnswer(inv -> interviewService);
+        // 任务落库默认成功：Mockito 对 int 默认返回 0，会被生产代码判为「简历任务创建失败」
+        lenient().when(resumeOptimizationMapper.insert(any(ResumeOptimization.class))).thenReturn(1);
         // 11-D 终态条件写：默认模拟“任务仍处于 PROCESSING，本次更新生效”
         lenient().when(resumeOptimizationMapper.updateResultByTaskId(
                         anyString(), anyString(), anyString(), nullable(String.class)))
@@ -297,7 +299,8 @@ class ResumeOptimizationTest {
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenThrow(new RuntimeException("DeepSeek API 超时"));
-            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn("DAILY");
+            String hold = "DAILY|" + java.time.LocalDate.now();
+            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn(hold);
             when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), eq("1"), any()))
                     .thenReturn(true);
 
@@ -305,7 +308,7 @@ class ResumeOptimizationTest {
                     makeRequest("简历", "JD"));
 
             // 占用记录为 DAILY，失败后应回补每日计数
-            verify(valueOperations).set(eq("resume:quota:hold:" + response.getTaskId()), eq("DAILY"), any());
+            verify(valueOperations).set(eq("resume:quota:hold:" + response.getTaskId()), eq(hold), any());
             verify(valueOperations).setIfAbsent(eq("resume:quota:refunded:" + response.getTaskId()), eq("1"), any());
             verify(valueOperations, times(1)).decrement(anyString());
             verify(userMapper, never()).incrementExtraResumeQuota(anyLong());
@@ -550,8 +553,6 @@ class ResumeOptimizationTest {
             when(valueOperations.get("resume:optimize:result:1:ro_1_SLOW")).thenReturn(null);
             when(valueOperations.get("resume:quota:hold:ro_1_SLOW")).thenReturn("DAILY");
             when(valueOperations.setIfAbsent(eq("resume:quota:refunded:ro_1_SLOW"), eq("1"), any()))
-                    .thenReturn(true);
-            when(valueOperations.setIfAbsent(eq("resume:optimize:timeout:ro_1_SLOW"), eq("1"), any()))
                     .thenReturn(true);
 
             ResumeOptimization record = new ResumeOptimization();
