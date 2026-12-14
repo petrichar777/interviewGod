@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错题本 - Interview Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mistake-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .mistake-item:hover { transform: translateX(8px); box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.1); border-color: #fecdd3; }
+        .parse-modal-panel { transform: translateY(16px); transition: all 0.25s ease; opacity: 0; }
+        .parse-modal-panel.opened { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 min-h-screen relative overflow-hidden">
+    <!-- Background Blobs -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-rose-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] rounded-full bg-orange-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-white/70 backdrop-blur-xl border-b border-white/50 sticky top-0 z-50 transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex items-center gap-2 text-rose-500 mr-8 hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <span class="text-xl font-extrabold tracking-tight text-gray-800">Interview Master</span>
+                    </div>
+                    <div class="hidden md:flex md:space-x-1">
+                        <a href="dashboard_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">首页</a>
+                        <a href="practice_list_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">题库练习</a>
+                        <a href="interview_setup_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">AI 模拟面试</a>
+                        <a href="mistake_book_1.html" class="bg-rose-50 text-rose-600 px-4 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm border border-rose-100">错题本</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="relative profile-menu">
+                        <button type="button" class="profile-trigger flex items-center gap-3 p-1.5 pr-2 rounded-2xl bg-white/70 border border-white hover:bg-white transition-all shadow-sm hover:shadow-md">
+                            <div class="text-right hidden sm:block">
+                                <div class="text-sm font-extrabold text-gray-700">张三</div>
+                                <div class="text-xs text-gray-400 font-bold">Java 后端求职者</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gradient-to-tr from-rose-400 to-orange-400 rounded-2xl flex items-center justify-center text-sm font-bold text-white shadow-sm border border-rose-200/50 overflow-hidden">
+                                <img src="https://ui-avatars.com/api/?name=张三&background=f43f5e&color=fff" alt="avatar" class="w-full h-full object-cover">
+                            </div>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform profile-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="profile-dropdown hidden absolute right-0 mt-2 w-72 bg-white/90 backdrop-blur-xl border border-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.08)] p-4 z-50">
+                            <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-400 to-orange-400 text-white flex items-center justify-center font-extrabold shadow-sm">张</div>
+                                <div>
+                                    <div class="text-sm font-extrabold text-gray-800">张三</div>
+                                    <div class="text-xs text-gray-500 font-bold">zhangsan@example.com</div>
+                                </div>
+                            </div>
+                            <div class="pt-3 space-y-2 text-sm">
+                                <div class="flex items-center justify-between bg-rose-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">身份</span><span class="font-extrabold text-rose-500">普通用户</span></div>
+                                <div class="flex items-center justify-between bg-orange-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">错题数量</span><span id="profileCount" class="font-extrabold text-orange-500">15 题</span></div>
+                            </div>
+                            <button class="mt-3 w-full px-3 py-2 rounded-xl bg-white border border-gray-100 text-gray-600 font-bold hover:text-rose-500 hover:bg-rose-50 transition-colors">退出登录</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 border-b border-gray-200/50 pb-6 gap-4 fade-in-up relative z-10">
+            <div>
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 mb-4 shadow-sm border border-rose-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h1 class="text-3xl font-extrabold mb-2 text-gray-800">错题本</h1>
+                <p class="text-gray-500 font-medium">你有 <span id="mistakeCount" class="font-extrabold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-lg mx-1 shadow-sm">15</span> 道错题待复习。坚持就是胜利！</p>
+            </div>
+            <button id="startRetryBtn" class="px-6 py-3 bg-gradient-to-r from-rose-400 to-orange-400 text-white text-sm font-bold rounded-2xl hover:from-rose-500 hover:to-orange-500 transition-all shadow-[0_8px_20px_rgba(244,63,94,0.3)] hover:shadow-[0_10px_25px_rgba(244,63,94,0.4)] transform active:scale-95 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                开始错题重练
+            </button>
+        </div>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 fade-in-up delay-100 relative z-10">
+            <div class="bg-white/80 backdrop-blur-md border border-white rounded-2xl p-4 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+                <p class="text-xs font-bold text-gray-400 mb-2">本周重练完成率</p>
+                <p class="text-2xl font-extrabold text-rose-500">76%</p>
+            </div>
+            <div class="bg-white/80 backdrop-blur-md border border-white rounded-2xl p-4 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+                <p class="text-xs font-bold text-gray-400 mb-2">连续复习天数</p>
+                <p class="text-2xl font-extrabold text-emerald-500">5 天</p>
+            </div>
+            <div class="bg-white/80 backdrop-blur-md border border-white rounded-2xl p-4 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+                <p class="text-xs font-bold text-gray-400 mb-2">今日已解决错题</p>
+                <p id="resolvedCount" class="text-2xl font-extrabold text-orange-500">2 题</p>
+            </div>
+        </section>
+
+        <div id="mistakeList" class="space-y-4 relative z-10">
+            <!-- Mistake Item -->
+            <div data-question="下列关于 Java 并发包 (J.U.C) 中 ConcurrentHashMap 的描述，正确的有？" data-module="Java 核心基础" data-answer="B、D" data-analysis="ConcurrentHashMap 通过分段锁和 CAS 提高并发性能，读取操作在多数情况下不加锁；其迭代器是弱一致性，不会抛出 ConcurrentModificationException。" data-tip="多选题先找绝对化措辞，通常是错误项。" class="bg-white/80 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-5 mistake-item fade-in-up delay-100 relative overflow-hidden group">
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="flex-grow">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="px-2.5 py-1 bg-orange-50 text-orange-500 text-xs font-bold rounded-xl border border-orange-100 shadow-sm">多选题</span>
+                        <span class="text-xs font-bold text-gray-400 flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg> Java 核心基础</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-gray-800 line-clamp-2 mb-2 leading-relaxed">下列关于 Java 并发包 (J.U.C) 中 ConcurrentHashMap 的描述，正确的有？</h3>
+                    <p class="text-sm font-bold flex items-center gap-1 text-rose-500 bg-rose-50 w-fit px-2 py-1 rounded-xl shadow-sm border border-rose-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        上次选错: A, C
+                    </p>
+                </div>
+                <div class="flex-shrink-0 flex sm:flex-col gap-2">
+                    <button class="btn-parse px-4 py-2 bg-orange-50 text-orange-500 text-sm font-bold rounded-2xl hover:bg-orange-100 transition-colors w-full sm:w-auto border border-orange-100 shadow-sm">查看解析</button>
+                    <button class="btn-practice px-4 py-2 bg-rose-50 text-rose-500 text-sm font-bold rounded-2xl hover:bg-rose-100 transition-colors w-full sm:w-auto border border-rose-100 shadow-sm">错题跟练</button>
+                    <button class="btn-remove px-4 py-2 bg-white/60 text-gray-500 text-sm font-bold rounded-2xl hover:bg-rose-50 hover:text-rose-500 transition-colors w-full sm:w-auto border border-gray-100 shadow-sm">移除</button>
+                </div>
+            </div>
+
+            <!-- Mistake Item -->
+            <div data-question="Spring 默认将所有的 Bean 配置为单例（Singleton）模式，因此在多线程环境下，Bean 内的成员变量是绝对线程安全的。" data-module="Spring 框架原理" data-answer="错误" data-analysis="单例 Bean 只是实例数量唯一，并不保证成员变量线程安全。若包含可变状态，仍会出现并发问题，通常建议保持无状态或使用局部变量。" data-tip="看到“绝对”“一定”等词要提高警惕。" class="bg-white/80 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-5 mistake-item fade-in-up delay-200 relative overflow-hidden group">
+                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="flex-grow">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-500 text-xs font-bold rounded-xl border border-emerald-100 shadow-sm">判断题</span>
+                        <span class="text-xs font-bold text-gray-400 flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg> Spring 框架原理</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-gray-800 line-clamp-2 mb-2 leading-relaxed">Spring 默认将所有的 Bean 配置为单例（Singleton）模式，因此在多线程环境下，Bean 内的成员变量是绝对线程安全的。</h3>
+                    <p class="text-sm font-bold flex items-center gap-1 text-rose-500 bg-rose-50 w-fit px-2 py-1 rounded-xl shadow-sm border border-rose-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        上次选错: 正确
+                    </p>
+                </div>
+                <div class="flex-shrink-0 flex sm:flex-col gap-2">
+                    <button class="btn-parse px-4 py-2 bg-orange-50 text-orange-500 text-sm font-bold rounded-2xl hover:bg-orange-100 transition-colors w-full sm:w-auto border border-orange-100 shadow-sm">查看解析</button>
+                    <button class="btn-practice px-4 py-2 bg-rose-50 text-rose-500 text-sm font-bold rounded-2xl hover:bg-rose-100 transition-colors w-full sm:w-auto border border-rose-100 shadow-sm">错题跟练</button>
+                    <button class="btn-remove px-4 py-2 bg-white/60 text-gray-500 text-sm font-bold rounded-2xl hover:bg-rose-50 hover:text-rose-500 transition-colors w-full sm:w-auto border border-gray-100 shadow-sm">移除</button>
+                </div>
+            </div>
+        </div>
+        <div id="emptyState" class="hidden mt-4 bg-white/80 backdrop-blur-sm border border-white rounded-2xl p-6 text-center text-sm font-bold text-gray-500 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative z-10">
+            当前没有错题，继续保持，去题库挑战新题吧。
+        </div>
+
+        <section id="practicePanel" class="hidden mt-6 bg-white/85 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] fade-in-up relative z-10">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl font-extrabold text-gray-800">错题跟练模式</h2>
+                <span id="practiceTag" class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 text-rose-500 border border-rose-100"></span>
+            </div>
+            <p id="practiceQuestion" class="text-base font-bold text-gray-700 leading-relaxed mb-4"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <button class="practice-choice px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-rose-300 hover:bg-rose-50 transition-colors">A. 选项一</button>
+                <button class="practice-choice px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-rose-300 hover:bg-rose-50 transition-colors">B. 选项二</button>
+                <button class="practice-choice px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-rose-300 hover:bg-rose-50 transition-colors">C. 选项三</button>
+                <button class="practice-choice px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:border-rose-300 hover:bg-rose-50 transition-colors">D. 选项四</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="submitPracticeBtn" class="px-5 py-3 rounded-2xl bg-rose-500 text-white text-sm font-bold hover:bg-rose-600 transition-colors">提交答案</button>
+                <button id="showAnswerBtn" class="px-5 py-3 rounded-2xl bg-white border border-gray-200 text-gray-700 text-sm font-bold hover:bg-gray-50 transition-colors">查看正确答案</button>
+            </div>
+            <p id="practiceFeedback" class="mt-4 text-sm font-bold text-gray-500 min-h-[20px]"></p>
+        </section>
+
+        <!-- Pagination -->
+        <div class="mt-10 flex justify-center fade-in-up delay-300 relative z-10">
+            <nav class="flex items-center space-x-2 bg-white/80 backdrop-blur-sm p-1.5 rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-white">
+                <button class="p-2 rounded-xl text-gray-400 cursor-not-allowed hover:bg-gray-50 transition-colors" disabled>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-r from-rose-400 to-orange-400 text-white font-bold text-sm shadow-[0_4px_10px_rgba(244,63,94,0.3)]">1</button>
+                <button class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-600 hover:bg-rose-50 hover:text-rose-500 font-bold text-sm transition-colors">2</button>
+                <button class="p-2 rounded-xl text-gray-600 hover:bg-rose-50 hover:text-rose-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </nav>
+        </div>
+    </main>
+    <div id="parseModal" class="fixed inset-0 hidden items-end sm:items-center justify-center z-[80]">
+        <div class="absolute inset-0 bg-black/35 backdrop-blur-[2px]"></div>
+        <div id="parsePanel" class="parse-modal-panel relative w-full sm:w-[680px] bg-white rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.12)] border border-white mx-0 sm:mx-4">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <p class="text-xs font-bold text-rose-500 mb-1">题目解析</p>
+                    <h3 id="modalTitle" class="text-lg font-extrabold text-gray-800"></h3>
+                </div>
+                <button id="closeModalBtn" class="w-9 h-9 rounded-xl bg-gray-100 text-gray-500 hover:bg-rose-50 hover:text-rose-500 transition-colors text-lg font-bold">×</button>
+            </div>
+            <div class="space-y-3 text-sm font-bold">
+                <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3">
+                    <p class="text-gray-500 mb-1">正确答案</p>
+                    <p id="modalAnswer" class="text-rose-500"></p>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-2xl p-3">
+                    <p class="text-gray-500 mb-1">解析</p>
+                    <p id="modalAnalysis" class="text-gray-700 leading-relaxed"></p>
+                </div>
+                <div class="bg-orange-50/60 border border-orange-100 rounded-2xl p-3">
+                    <p class="text-gray-500 mb-1">复习建议</p>
+                    <p id="modalTip" class="text-orange-500"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.profile-menu').forEach(function (menu) {
+            var trigger = menu.querySelector('.profile-trigger');
+            var dropdown = menu.querySelector('.profile-dropdown');
+            var arrow = menu.querySelector('.profile-arrow');
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var opened = !dropdown.classList.contains('hidden');
+                document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+                document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+                if (!opened) {
+                    dropdown.classList.remove('hidden');
+                    arrow.classList.add('rotate-180');
+                }
+            });
+            dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+        });
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+            document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+        });
+
+        var mistakeList = document.getElementById('mistakeList');
+        var mistakeCount = document.getElementById('mistakeCount');
+        var profileCount = document.getElementById('profileCount');
+        var resolvedCount = document.getElementById('resolvedCount');
+        var parseModal = document.getElementById('parseModal');
+        var parsePanel = document.getElementById('parsePanel');
+        var closeModalBtn = document.getElementById('closeModalBtn');
+        var modalTitle = document.getElementById('modalTitle');
+        var modalAnswer = document.getElementById('modalAnswer');
+        var modalAnalysis = document.getElementById('modalAnalysis');
+        var modalTip = document.getElementById('modalTip');
+        var practicePanel = document.getElementById('practicePanel');
+        var practiceTag = document.getElementById('practiceTag');
+        var practiceQuestion = document.getElementById('practiceQuestion');
+        var practiceFeedback = document.getElementById('practiceFeedback');
+        var startRetryBtn = document.getElementById('startRetryBtn');
+        var submitPracticeBtn = document.getElementById('submitPracticeBtn');
+        var showAnswerBtn = document.getElementById('showAnswerBtn');
+        var emptyState = document.getElementById('emptyState');
+        var activeQuestionCard = null;
+        var pickedChoice = '';
+        var solvedToday = 2;
+
+        function updateMistakeCount() {
+            var total = mistakeList.querySelectorAll('.mistake-item').length;
+            mistakeCount.textContent = String(total);
+            profileCount.textContent = total + ' 题';
+            if (total === 0) {
+                emptyState.classList.remove('hidden');
+                practicePanel.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        function openParseModal(card) {
+            modalTitle.textContent = card.dataset.question;
+            modalAnswer.textContent = card.dataset.answer;
+            modalAnalysis.textContent = card.dataset.analysis;
+            modalTip.textContent = card.dataset.tip;
+            parseModal.classList.remove('hidden');
+            parseModal.classList.add('flex');
+            setTimeout(function () { parsePanel.classList.add('opened'); }, 10);
+        }
+
+        function closeParseModal() {
+            parsePanel.classList.remove('opened');
+            setTimeout(function () {
+                parseModal.classList.add('hidden');
+                parseModal.classList.remove('flex');
+            }, 220);
+        }
+
+        function launchPractice(card) {
+            var cards = Array.prototype.slice.call(mistakeList.querySelectorAll('.mistake-item'));
+            var currentIndex = cards.indexOf(card);
+            var targetIndex = currentIndex >= 0 ? currentIndex : 0;
+            window.location.href = 'practice_detail_1.html?mode=mistake&index=' + targetIndex;
+        }
+
+        mistakeList.addEventListener('click', function (event) {
+            var target = event.target;
+            var card = target.closest('.mistake-item');
+            var parseButton = target.closest('.btn-parse');
+            var practiceButton = target.closest('.btn-practice');
+            var removeButton = target.closest('.btn-remove');
+            if (!card) {
+                return;
+            }
+            if (parseButton) {
+                openParseModal(card);
+            }
+            if (practiceButton) {
+                launchPractice(card);
+            }
+            if (removeButton) {
+                if (activeQuestionCard === card) {
+                    activeQuestionCard = null;
+                }
+                card.remove();
+                updateMistakeCount();
+                practiceFeedback.className = 'mt-4 text-sm font-bold text-rose-500 min-h-[20px]';
+                practiceFeedback.textContent = '已从错题本移除该题';
+            }
+        });
+
+        startRetryBtn.addEventListener('click', function () {
+            var firstCard = mistakeList.querySelector('.mistake-item');
+            if (!firstCard) {
+                return;
+            }
+            window.location.href = 'practice_detail_1.html?mode=mistake&index=0';
+        });
+
+        document.querySelectorAll('.practice-choice').forEach(function (choice) {
+            choice.addEventListener('click', function () {
+                document.querySelectorAll('.practice-choice').forEach(function (item) {
+                    item.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-500');
+                });
+                choice.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-500');
+                pickedChoice = choice.textContent.split('.')[0].trim();
+            });
+        });
+
+        submitPracticeBtn.addEventListener('click', function () {
+            if (!activeQuestionCard) {
+                return;
+            }
+            if (!pickedChoice) {
+                practiceFeedback.className = 'mt-4 text-sm font-bold text-rose-500 min-h-[20px]';
+                practiceFeedback.textContent = '请先选择答案';
+                return;
+            }
+            var answer = activeQuestionCard.dataset.answer;
+            if (answer.indexOf(pickedChoice) > -1) {
+                solvedToday = solvedToday + 1;
+                resolvedCount.textContent = solvedToday + ' 题';
+                practiceFeedback.className = 'mt-4 text-sm font-bold text-emerald-600 min-h-[20px]';
+                practiceFeedback.textContent = '回答正确，已记录到今日解决错题';
+            } else {
+                practiceFeedback.className = 'mt-4 text-sm font-bold text-rose-500 min-h-[20px]';
+                practiceFeedback.textContent = '回答不正确，建议先看解析再练习';
+            }
+        });
+
+        showAnswerBtn.addEventListener('click', function () {
+            if (!activeQuestionCard) {
+                return;
+            }
+            practiceFeedback.className = 'mt-4 text-sm font-bold text-orange-500 min-h-[20px]';
+            practiceFeedback.textContent = '正确答案：' + activeQuestionCard.dataset.answer + '。' + activeQuestionCard.dataset.tip;
+        });
+
+        closeModalBtn.addEventListener('click', closeParseModal);
+        parseModal.addEventListener('click', function (event) {
+            if (event.target === parseModal || event.target === parseModal.firstElementChild) {
+                closeParseModal();
+            }
+        });
+        updateMistakeCount();
+    </script>
+</body>
+</html>

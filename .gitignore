@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+target/
+dist/
+.im-build/
+__pycache__/
+*.pyc
+*.class
+
+# 发布包与视频素材（体积大，不入库）
+releases/
+my-video/
+
+# 运行日志
+logs/
+*.log
+
+# 含明文凭据的重复副本（工作副本保留，不入库）
+Backend/备份/
+*.bak-*
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

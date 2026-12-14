@@ -1,0 +1,58 @@
+[Unit]
+Description=Redis - In-Memory Data Store (Interview Master 面试准备网站)
+Documentation=https://redis.io/docs/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# 用 simple 而非 notify：
+# notify 依赖 Redis 编译时带 HAVE_LIBSYSTEMD，若未编译则 sd_notify 不会被调用，
+# systemd 会一直等待就绪通知直到超时并反复杀掉进程。
+# simple 不依赖任何编译选项，在任何安装版本上都能稳定运行。
+Type=simple
+User=redis
+Group=redis
+
+# supervised no 明确关闭托管探测，避免 Redis 自行尝试 systemd/upstart 握手。
+# 进程存活与重启完全交给 systemd 的 Restart= 策略。
+ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --supervised no
+
+# 停止时发 SIGTERM，Redis 会优雅地保存 RDB/AOF 后再退出。
+# 不用 ExecStop=redis-cli shutdown，避免密码出现在进程命令行里（ps 可见）。
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+# 自动拉起 —— 这是本次事故的直接教训。
+# 2026-11-04 Redis 收到外部 SHUTDOWN 指令后退出且无人拉起，
+# 导致服务静默停摆一个月无人察觉。
+#
+# 用 always 而非 on-failure：正常退出(0)也重启，
+# 确保任何原因导致的停止都能恢复。
+#
+# 注意：systemctl stop 属于显式停止，systemd 不会拉起，
+# 只有进程意外退出才触发重启。这是预期行为。
+Restart=always
+RestartSec=5s
+
+# 避免重启风暴：60 秒内超过 5 次则放弃并等待人工介入
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# 资源限制
+LimitNOFILE=65535
+LimitNPROC=65535
+
+# 日志交给 journald，统一用 journalctl 查看。
+# redis.conf 里已配置 logfile 落到 /var/log/redis/redis-server.log，
+# 两者不冲突：文件保留滚动日志，journald 保留服务生命周期事件。
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=redis-server
+
+# 目录准备
+RuntimeDirectory=redis
+RuntimeDirectoryMode=0750
+WorkingDirectory=/var/lib/redis
+
+[Install]
+WantedBy=multi-user.target

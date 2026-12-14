@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn test *)",
+      "Bash(mvn spring-boot:run)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill *)",
+      "Bash(cmd *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8084/auth/captcha)",
+      "Bash(mvn spring-boot:run -DskipTests)",
+      "Bash(curl *)",
+      "Bash(findstr :8084)",
+      "Bash(mvn clean *)",
+      "Bash(java -jar target/interview-master-backend-0.0.1-SNAPSHOT.jar)",
+      "Bash(powershell *)",
+      "Bash(wmic process *)",
+      "Bash(awk '{print $5}')"
+    ]
+  }
+}

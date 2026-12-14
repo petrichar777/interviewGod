@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 模拟面试设置 - Interview Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .style-card { transition: all 0.2s ease-in-out; }
+        .style-card:hover:not(.selected) { transform: translateY(-2px); border-color: #bfdbfe; background-color: #f8fafc; }
+        .style-card.selected { border-color: #6366f1; background-color: #e0e7ff; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 min-h-screen flex flex-col relative overflow-x-hidden">
+    <!-- Background Blobs -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-rose-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] rounded-full bg-orange-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-white/70 backdrop-blur-xl border-b border-white/50 sticky top-0 z-50 transition-all duration-300 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex items-center gap-2 text-rose-500 mr-8 hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <span class="text-xl font-extrabold tracking-tight text-gray-800">Interview Master</span>
+                    </div>
+                    <div class="hidden md:flex md:space-x-1">
+                        <a href="dashboard_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">首页</a>
+                        <a href="practice_list_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">题库练习</a>
+                        <a href="interview_setup_1.html" class="bg-rose-50 text-rose-600 px-4 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm border border-rose-100">AI 模拟面试</a>
+                        <a href="mistake_book_1.html" class="text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 px-4 py-2 rounded-xl text-sm font-semibold transition-all">错题本</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="relative profile-menu">
+                        <button type="button" class="profile-trigger flex items-center gap-3 p-1.5 pr-2 rounded-2xl bg-white/70 border border-white hover:bg-white transition-all shadow-sm hover:shadow-md">
+                            <div class="text-right hidden sm:block">
+                                <div class="text-sm font-extrabold text-gray-700">张三</div>
+                                <div class="text-xs text-gray-400 font-bold">Java 后端求职者</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gradient-to-tr from-rose-400 to-orange-400 rounded-2xl flex items-center justify-center text-sm font-bold text-white shadow-sm border border-rose-200/50 overflow-hidden">
+                                <img src="https://ui-avatars.com/api/?name=张三&background=f43f5e&color=fff" alt="avatar" class="w-full h-full object-cover">
+                            </div>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform profile-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="profile-dropdown hidden absolute right-0 mt-2 w-72 bg-white/90 backdrop-blur-xl border border-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.08)] p-4 z-50">
+                            <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-400 to-orange-400 text-white flex items-center justify-center font-extrabold shadow-sm">张</div>
+                                <div>
+                                    <div class="text-sm font-extrabold text-gray-800">张三</div>
+                                    <div class="text-xs text-gray-500 font-bold">zhangsan@example.com</div>
+                                </div>
+                            </div>
+                            <div class="pt-3 space-y-2 text-sm">
+                                <div class="flex items-center justify-between bg-rose-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">身份</span><span class="font-extrabold text-rose-500">普通用户</span></div>
+                                <div class="flex items-center justify-between bg-orange-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">目标岗位</span><span class="font-extrabold text-orange-500">Java 后端</span></div>
+                            </div>
+                            <button class="mt-3 w-full px-3 py-2 rounded-xl bg-white border border-gray-100 text-gray-600 font-bold hover:text-rose-500 hover:bg-rose-50 transition-colors">退出登录</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-2xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12">
+        <div class="bg-white/80 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white fade-in-up relative overflow-hidden">
+            <!-- Decorative blobs inside card -->
+            <div class="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-rose-50 rounded-full blur-3xl opacity-60"></div>
+            <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-orange-50 rounded-full blur-3xl opacity-60"></div>
+
+            <div class="text-center mb-10 relative z-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-400 to-orange-400 text-white mb-5 shadow-[0_8px_20px_rgba(244,63,94,0.3)] transform hover:scale-105 transition-transform">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                </div>
+                <h1 class="text-3xl font-extrabold mb-3 text-gray-800 tracking-tight">配置您的模拟面试</h1>
+                <p class="text-gray-500 font-medium">提供准确的信息，让 AI 面试官为您量身定制问题。</p>
+            </div>
+
+            <form class="space-y-6 relative z-10 fade-in-up delay-100">
+                <!-- Target Role -->
+                <div id="jobTitleGroup" class="group">
+                    <label class="block text-sm font-extrabold text-gray-700 mb-2 group-focus-within:text-rose-500 transition-colors">意向岗位 (Job Title)</label>
+                    <input id="jobTitleInput" type="text" class="w-full px-4 py-3.5 rounded-2xl bg-white/60 border border-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all duration-300 shadow-sm font-medium" placeholder="例如：Java 后端开发实习生、前端工程师">
+                </div>
+
+                <!-- Job Description (JD) -->
+                <div id="jobDescriptionGroup" class="group">
+                    <label class="block text-sm font-extrabold text-gray-700 mb-2 group-focus-within:text-rose-500 transition-colors">岗位要求 (Job Description)</label>
+                    <textarea id="jobDescriptionInput" rows="4" class="w-full px-4 py-3.5 rounded-2xl bg-white/60 border border-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all duration-300 shadow-sm resize-none font-medium text-sm leading-relaxed" placeholder="粘贴岗位描述中的核心技能要求，以便 AI 针对性提问。"></textarea>
+                </div>
+
+                <div class="group">
+                    <label class="block text-sm font-extrabold text-gray-700 mb-2">上传简历文件 (可选)</label>
+                    <input id="resumeFileInput" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" class="hidden">
+                    <button id="resumeFileTrigger" type="button" class="w-full rounded-2xl border border-dashed border-rose-200 bg-rose-50/60 px-4 py-4 text-left transition-all hover:border-rose-300 hover:bg-rose-50">
+                        <span class="flex items-center gap-3">
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-rose-500 shadow-sm">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path></svg>
+                            </span>
+                            <span>
+                                <span class="block text-sm font-extrabold text-gray-700">点击上传简历</span>
+                                <span class="block text-xs font-medium text-gray-500">支持 PDF / Word / 图片（JPG、PNG）</span>
+                            </span>
+                        </span>
+                    </button>
+                    <div id="resumeFileMeta" class="mt-3 hidden rounded-2xl border border-rose-100 bg-white px-4 py-3 text-xs font-bold text-gray-500">
+                        <p id="resumeFileName" class="truncate text-sm font-extrabold text-gray-700"></p>
+                        <p id="resumeFileDetail" class="mt-1"></p>
+                    </div>
+                    <p id="resumeUploadStatus" class="mt-2 text-xs font-bold text-gray-400">上传后将作为面试上下文直接发送给 AI。</p>
+                </div>
+
+                <div class="group">
+                    <label class="block text-sm font-extrabold text-gray-700 mb-2 group-focus-within:text-rose-500 transition-colors">个人简历亮点 (可选)</label>
+                    <textarea id="resumeHighlights" rows="3" class="w-full px-4 py-3.5 rounded-2xl bg-white/60 border border-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition-all duration-300 shadow-sm resize-none font-medium text-sm leading-relaxed" placeholder="可补充项目成绩、亮点数字和技术栈，帮助 AI 更精准追问。"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-extrabold text-gray-700 mb-3">面试模式</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label data-mode-card="comprehensive" class="border-2 border-white bg-white/60 rounded-2xl p-5 cursor-pointer relative style-card shadow-sm hover:shadow-md">
+                            <input id="modeComprehensive" type="radio" name="mode" value="comprehensive" class="absolute opacity-0">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-400 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-6 4h10M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"></path></svg>
+                                </div>
+                                <span class="block font-extrabold text-gray-700 text-base">综合面试模式</span>
+                            </div>
+                            <span class="block text-sm text-gray-500 font-medium pl-11">覆盖基础知识、项目经历、系统设计等综合问题。</span>
+                        </label>
+
+                        <label data-mode-card="algorithm" class="border-2 rounded-2xl p-5 cursor-pointer relative style-card selected" style="border-color: #a78bfa; background-color: #f5f3ff; box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.12);">
+                            <input id="modeAlgorithm" type="radio" name="mode" value="algorithm" checked class="absolute opacity-0">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div class="w-8 h-8 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2m-4 8a8 8 0 100-16 8 8 0 000 16z"></path></svg>
+                                </div>
+                                <span class="block font-extrabold text-violet-900 text-base">算法面试模式</span>
+                            </div>
+                            <span class="block text-sm text-violet-700/90 font-medium pl-11">聚焦算法高频题表达、复杂度分析、边界条件与追问变式。</span>
+                            <div class="absolute top-5 right-5 text-violet-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="modeHint" class="mt-2 text-xs font-bold text-violet-500">算法面试模式下可跳过意向岗位与岗位要求。</p>
+                </div>
+
+                <div id="algorithmPlanSection" class="p-4 rounded-2xl bg-violet-50/70 border border-violet-100">
+                    <p class="text-sm font-extrabold text-violet-700 mb-2">算法面试方向</p>
+                    <p class="text-xs font-medium text-violet-600/80 mb-3">输入你想练的算法方向（如树、链表、动态规划）。系统将据此动态生成面试流程。</p>
+                    <input id="algorithmDirectionInput" type="text" class="w-full px-4 py-3 rounded-2xl bg-white border border-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-sm font-semibold text-gray-700" placeholder="例如：二叉树、链表、动态规划">
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button type="button" data-algo-tag="数组" class="px-3 py-1.5 bg-white rounded-xl text-xs font-bold text-violet-600 border border-violet-100 hover:bg-violet-100 transition-colors">数组</button>
+                        <button type="button" data-algo-tag="链表" class="px-3 py-1.5 bg-white rounded-xl text-xs font-bold text-violet-600 border border-violet-100 hover:bg-violet-100 transition-colors">链表</button>
+                        <button type="button" data-algo-tag="二叉树" class="px-3 py-1.5 bg-white rounded-xl text-xs font-bold text-violet-600 border border-violet-100 hover:bg-violet-100 transition-colors">二叉树</button>
+                        <button type="button" data-algo-tag="图" class="px-3 py-1.5 bg-white rounded-xl text-xs font-bold text-violet-600 border border-violet-100 hover:bg-violet-100 transition-colors">图</button>
+                        <button type="button" data-algo-tag="动态规划" class="px-3 py-1.5 bg-white rounded-xl text-xs font-bold text-violet-600 border border-violet-100 hover:bg-violet-100 transition-colors">动态规划</button>
+                    </div>
+                    <div class="mt-4 rounded-2xl bg-white/80 border border-violet-100 p-4">
+                        <p class="text-xs font-extrabold text-violet-700 mb-2">当前将生成的流程</p>
+                        <div id="algorithmFlowPreview" class="space-y-2"></div>
+                    </div>
+                    <p id="algorithmDirectionStatus" class="mt-3 text-xs font-bold text-gray-400">请至少输入一个方向，系统将生成专属追问流程。</p>
+                </div>
+
+                <!-- Interview Style -->
+                <div>
+                    <label class="block text-sm font-extrabold text-gray-700 mb-3">面试官风格</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="border-2 rounded-2xl p-5 cursor-pointer relative style-card selected" style="border-color: #fb923c; background-color: #fff7ed; box-shadow: 0 4px 6px -1px rgba(251, 146, 60, 0.1);">
+                            <input type="radio" name="style" checked class="absolute opacity-0">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <span class="block font-extrabold text-orange-900 text-base">循序渐进</span>
+                            </div>
+                            <span class="block text-sm text-orange-600/80 font-medium pl-11">温和引导，适合初级/实习准备。</span>
+                            <div class="absolute top-5 right-5 text-orange-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                        </label>
+                        
+                        <label class="border-2 border-white bg-white/60 rounded-2xl p-5 cursor-pointer relative style-card shadow-sm hover:shadow-md">
+                            <input type="radio" name="style" class="absolute opacity-0">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-400 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                </div>
+                                <span class="block font-extrabold text-gray-700 text-base">压力面试</span>
+                            </div>
+                            <span class="block text-sm text-gray-500 font-medium pl-11">深挖底层，连续追问，适合中高级。</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-8 border-t border-gray-100/50 mt-8">
+                    <a id="startInterviewLink" href="interview_chat_1.html?mode=algorithm" class="flex items-center justify-center w-full bg-gradient-to-r from-rose-400 to-orange-400 text-white font-extrabold py-4 rounded-2xl hover:from-rose-500 hover:to-orange-500 transition-all shadow-[0_8px_20px_rgba(244,63,94,0.3)] hover:shadow-[0_10px_25px_rgba(244,63,94,0.4)] transform active:scale-95 text-lg gap-2">
+                        开始面试
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                    <p id="flowHint" class="text-xs text-gray-400 font-bold text-center mt-3">系统将创建 SessionID，并根据算法方向动态生成“问一题 -> 答一题 -> 点评 -> 追问”流程。</p>
+                </div>
+            </form>
+        </div>
+    </main>
+    <script>
+        document.querySelectorAll('.profile-menu').forEach(function (menu) {
+            var trigger = menu.querySelector('.profile-trigger');
+            var dropdown = menu.querySelector('.profile-dropdown');
+            var arrow = menu.querySelector('.profile-arrow');
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var opened = !dropdown.classList.contains('hidden');
+                document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+                document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+                if (!opened) {
+                    dropdown.classList.remove('hidden');
+                    arrow.classList.add('rotate-180');
+                }
+            });
+            dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+        });
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+            document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+        });
+
+        var resumeFileTrigger = document.getElementById('resumeFileTrigger');
+        var resumeFileInput = document.getElementById('resumeFileInput');
+        var resumeFileMeta = document.getElementById('resumeFileMeta');
+        var resumeFileName = document.getElementById('resumeFileName');
+        var resumeFileDetail = document.getElementById('resumeFileDetail');
+        var resumeUploadStatus = document.getElementById('resumeUploadStatus');
+        var modeComprehensive = document.getElementById('modeComprehensive');
+        var modeAlgorithm = document.getElementById('modeAlgorithm');
+        var modeHint = document.getElementById('modeHint');
+        var jobTitleGroup = document.getElementById('jobTitleGroup');
+        var jobDescriptionGroup = document.getElementById('jobDescriptionGroup');
+        var jobTitleInput = document.getElementById('jobTitleInput');
+        var jobDescriptionInput = document.getElementById('jobDescriptionInput');
+        var modeCards = document.querySelectorAll('[data-mode-card]');
+        var startInterviewLink = document.getElementById('startInterviewLink');
+        var algorithmPlanSection = document.getElementById('algorithmPlanSection');
+        var algorithmDirectionInput = document.getElementById('algorithmDirectionInput');
+        var algorithmFlowPreview = document.getElementById('algorithmFlowPreview');
+        var algorithmDirectionStatus = document.getElementById('algorithmDirectionStatus');
+        var flowHint = document.getElementById('flowHint');
+        var algorithmTagButtons = document.querySelectorAll('[data-algo-tag]');
+        var currentMode = modeAlgorithm && modeAlgorithm.checked ? 'algorithm' : 'comprehensive';
+
+        function formatFileSize(size) {
+            if (size < 1024) return size + ' B';
+            if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+            return (size / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function parseDirections(raw) {
+            return raw
+                .split(/[，,、/\s]+/)
+                .map(function (item) { return item.trim(); })
+                .filter(function (item, index, arr) { return item && arr.indexOf(item) === index; })
+                .slice(0, 4);
+        }
+
+        function buildFlowByDirection(directions) {
+            var topic = directions[0] || '算法基础';
+            var topicList = directions.join('、') || '算法基础';
+            return [
+                '开场校准：确认你在 ' + topicList + ' 的当前熟悉度与做题习惯',
+                '方向题 1（' + topic + '）：先给出朴素解法并说明思考路径',
+                '方向题 2（' + topic + '）：追问优化思路与时间/空间复杂度',
+                '边界与鲁棒性：围绕 ' + topicList + ' 补充边界 Case 与异常输入处理',
+                '迁移变式：基于你回答质量，从 ' + topic + ' 延展到相邻专题进行追问'
+            ];
+        }
+
+        function renderAlgorithmFlow(directions) {
+            if (!algorithmFlowPreview) {
+                return;
+            }
+            var flow = buildFlowByDirection(directions);
+            algorithmFlowPreview.innerHTML = '';
+            flow.forEach(function (step, index) {
+                var line = document.createElement('div');
+                line.className = 'px-3 py-2 rounded-xl bg-white border border-violet-100 text-xs font-bold text-gray-600';
+                line.textContent = String(index + 1) + '. ' + step;
+                algorithmFlowPreview.appendChild(line);
+            });
+            return flow;
+        }
+
+        function updateStartLink(mode) {
+            if (!startInterviewLink) {
+                return;
+            }
+            if (mode === 'algorithm') {
+                var directions = parseDirections((algorithmDirectionInput && algorithmDirectionInput.value) || '');
+                var flow = renderAlgorithmFlow(directions) || [];
+                var params = new URLSearchParams();
+                params.set('mode', 'algorithm');
+                if (directions.length) {
+                    params.set('algoDirection', directions.join(','));
+                    params.set('flow', flow.join('|'));
+                    algorithmDirectionStatus.className = 'mt-3 text-xs font-bold text-emerald-600';
+                    algorithmDirectionStatus.textContent = '已生成流程：将围绕「' + directions.join('、') + '」逐问追问。';
+                    if (flowHint) {
+                        flowHint.textContent = '系统将创建 SessionID，并按你设定的方向动态生成逐问流程。';
+                    }
+                } else {
+                    algorithmDirectionStatus.className = 'mt-3 text-xs font-bold text-rose-500';
+                    algorithmDirectionStatus.textContent = '请先输入至少一个算法方向，例如：树、链表、动态规划。';
+                    if (flowHint) {
+                        flowHint.textContent = '请先填写算法方向，系统才能生成专属流程。';
+                    }
+                }
+                startInterviewLink.href = 'interview_chat_1.html?' + params.toString();
+                return;
+            }
+            startInterviewLink.href = 'interview_chat_1.html?mode=comprehensive';
+            if (flowHint) {
+                flowHint.textContent = '系统将创建 SessionID，并按“问一题 -> 答一题 -> 点评 -> 追问”节奏进行。';
+            }
+        }
+
+        function setInterviewMode(mode) {
+            var isAlgorithm = mode === 'algorithm';
+            currentMode = mode;
+            if (jobTitleGroup) {
+                jobTitleGroup.classList.toggle('hidden', isAlgorithm);
+            }
+            if (jobDescriptionGroup) {
+                jobDescriptionGroup.classList.toggle('hidden', isAlgorithm);
+            }
+            if (jobTitleInput) {
+                jobTitleInput.disabled = isAlgorithm;
+            }
+            if (jobDescriptionInput) {
+                jobDescriptionInput.disabled = isAlgorithm;
+            }
+            if (modeHint) {
+                modeHint.className = isAlgorithm ? 'mt-2 text-xs font-bold text-violet-500' : 'mt-2 hidden text-xs font-bold text-gray-400';
+            }
+            if (algorithmPlanSection) {
+                algorithmPlanSection.classList.toggle('hidden', !isAlgorithm);
+            }
+            modeCards.forEach(function (card) {
+                card.classList.toggle('selected', card.getAttribute('data-mode-card') === mode);
+            });
+            updateStartLink(mode);
+        }
+
+        if (resumeFileTrigger && resumeFileInput) {
+            resumeFileTrigger.addEventListener('click', function () {
+                resumeFileInput.click();
+            });
+
+            resumeFileInput.addEventListener('change', function () {
+                var file = resumeFileInput.files && resumeFileInput.files[0];
+                if (!file) return;
+
+                resumeFileMeta.classList.remove('hidden');
+                resumeFileName.textContent = file.name;
+                resumeFileDetail.textContent = '类型：' + (file.type || '未知') + ' · 大小：' + formatFileSize(file.size);
+                resumeUploadStatus.textContent = '简历上传成功，开始面试后将自动发送给 AI 面试官。';
+                resumeUploadStatus.className = 'mt-2 text-xs font-bold text-emerald-500';
+            });
+        }
+
+        if (modeComprehensive && modeAlgorithm) {
+            modeComprehensive.addEventListener('change', function () {
+                if (modeComprehensive.checked) {
+                    setInterviewMode('comprehensive');
+                }
+            });
+            modeAlgorithm.addEventListener('change', function () {
+                if (modeAlgorithm.checked) {
+                    setInterviewMode('algorithm');
+                }
+            });
+            setInterviewMode(modeAlgorithm.checked ? 'algorithm' : 'comprehensive');
+        }
+
+        if (algorithmDirectionInput) {
+            algorithmDirectionInput.addEventListener('input', function () {
+                if (currentMode === 'algorithm') {
+                    updateStartLink('algorithm');
+                }
+            });
+        }
+
+        algorithmTagButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var value = button.getAttribute('data-algo-tag') || '';
+                if (!algorithmDirectionInput || !value) {
+                    return;
+                }
+                var current = parseDirections(algorithmDirectionInput.value);
+                if (current.indexOf(value) === -1) {
+                    current.push(value);
+                }
+                algorithmDirectionInput.value = current.join('、');
+                if (currentMode === 'algorithm') {
+                    updateStartLink('algorithm');
+                }
+            });
+        });
+
+        if (startInterviewLink) {
+            startInterviewLink.addEventListener('click', function (e) {
+                if (currentMode !== 'algorithm') {
+                    return;
+                }
+                var directions = parseDirections((algorithmDirectionInput && algorithmDirectionInput.value) || '');
+                if (!directions.length) {
+                    e.preventDefault();
+                    if (algorithmDirectionStatus) {
+                        algorithmDirectionStatus.className = 'mt-3 text-xs font-bold text-rose-500';
+                        algorithmDirectionStatus.textContent = '请先输入算法方向后再开始面试。';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

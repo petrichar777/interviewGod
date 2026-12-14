@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导入题目 - 管理后台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for sidebar */
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white/80 backdrop-blur-xl text-gray-800 flex flex-col flex-shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)] border-r border-white/50 z-20">
+        <div class="h-16 flex items-center px-6 border-b border-white bg-white/40">
+            <div class="flex items-center gap-2 text-rose-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-lg font-extrabold tracking-wide text-gray-800">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="flex-1 py-6 px-3 space-y-2 sidebar-scroll overflow-y-auto">
+            <a href="admin_users_1.html" class="flex items-center px-4 py-3 text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 rounded-2xl text-sm font-bold transition-all border border-transparent hover:border-rose-50">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                用户管理
+            </a>
+            <a href="admin_questions_1.html" class="flex items-center px-4 py-3 bg-rose-50 text-rose-500 rounded-2xl text-sm font-bold border border-rose-100 shadow-sm transition-all">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                题库管理
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 bg-slate-50 relative overflow-hidden">
+        <!-- Background Blobs -->
+        <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-rose-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div class="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] rounded-full bg-orange-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+        </div>
+
+        <header class="h-16 bg-white/70 backdrop-blur-xl border-b border-white/50 flex items-center justify-between px-8 flex-shrink-0 sticky top-0 z-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
+            <div class="flex items-center">
+                <a href="admin_questions_1.html" class="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center text-gray-500 hover:text-orange-500 hover:bg-orange-50 transition-all transform hover:-translate-x-1 mr-4 border border-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </a>
+                <h1 class="text-xl font-extrabold text-gray-800">批量导入题目</h1>
+            </div>
+            <div class="relative profile-menu">
+                <button type="button" class="profile-trigger flex items-center gap-3 p-1.5 pr-2 rounded-2xl bg-white/70 border border-white hover:bg-white transition-all shadow-sm hover:shadow-md">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-extrabold text-gray-700">Admin</div>
+                        <div class="text-xs text-gray-400 font-bold">系统管理员</div>
+                    </div>
+                    <div class="w-9 h-9 bg-gradient-to-tr from-rose-400 to-orange-400 rounded-xl text-white flex items-center justify-center text-sm font-extrabold shadow-sm border border-rose-200/50">A</div>
+                    <svg class="w-4 h-4 text-gray-400 transition-transform profile-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="profile-dropdown hidden absolute right-0 mt-2 w-72 bg-white/90 backdrop-blur-xl border border-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.08)] p-4 z-50">
+                    <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-400 to-orange-400 text-white flex items-center justify-center font-extrabold shadow-sm">A</div>
+                        <div>
+                            <div class="text-sm font-extrabold text-gray-800">Admin</div>
+                            <div class="text-xs text-gray-500 font-bold">admin@interviewmaster.com</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 space-y-2 text-sm">
+                        <div class="flex items-center justify-between bg-rose-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">角色</span><span class="font-extrabold text-rose-500">超级管理员</span></div>
+                        <div class="flex items-center justify-between bg-orange-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">当前模块</span><span class="font-extrabold text-orange-500">批量导入</span></div>
+                    </div>
+                    <button class="mt-3 w-full px-3 py-2 rounded-xl bg-white border border-gray-100 text-gray-600 font-bold hover:text-rose-500 hover:bg-rose-50 transition-colors">退出登录</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-8 overflow-y-auto flex items-center justify-center relative z-10">
+            <div class="w-full max-w-2xl bg-white/80 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white fade-in relative overflow-hidden">
+                <!-- Decor -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-50 -mr-20 -mt-20 pointer-events-none"></div>
+
+                <div class="text-center mb-8 relative z-10">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 mb-4 border border-rose-100 shadow-sm">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-extrabold mb-2 text-gray-800">上传 Excel 文件</h2>
+                    <p class="text-gray-500 font-medium">请下载模板文件，按照模板格式填写题目后上传。</p>
+                </div>
+
+                <div class="border-2 border-dashed border-rose-200 bg-white/50 rounded-3xl p-12 text-center hover:border-rose-400 hover:bg-rose-50/50 transition-all cursor-pointer mb-8 relative z-10 group shadow-sm hover:shadow-md">
+                    <div class="w-16 h-16 mx-auto bg-white rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform border border-rose-50">
+                        <svg class="h-8 w-8 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    </div>
+                    <p class="text-base font-extrabold text-gray-700 mb-1">点击或拖拽文件到此处上传</p>
+                    <p class="text-sm text-gray-400 font-medium">支持 .xlsx, .xls 文件，大小不超过 5MB</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-center border-t border-gray-100/50 pt-6 gap-4 relative z-10">
+                    <a href="#" class="text-sm text-orange-500 font-bold hover:text-orange-600 flex items-center gap-1.5 transition-colors bg-orange-50 px-4 py-2 rounded-xl hover:bg-orange-100 border border-orange-100 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        下载导入模板
+                    </a>
+                    <div class="flex space-x-3 w-full sm:w-auto">
+                        <button class="flex-1 sm:flex-none px-6 py-2.5 bg-white border border-white text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors shadow-sm">取消</button>
+                        <button class="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-rose-400 to-orange-400 text-white rounded-xl text-sm font-bold hover:from-rose-500 hover:to-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_4px_10px_rgba(244,63,94,0.3)]" disabled>开始导入</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('.profile-menu').forEach(function (menu) {
+            var trigger = menu.querySelector('.profile-trigger');
+            var dropdown = menu.querySelector('.profile-dropdown');
+            var arrow = menu.querySelector('.profile-arrow');
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var opened = !dropdown.classList.contains('hidden');
+                document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+                document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+                if (!opened) {
+                    dropdown.classList.remove('hidden');
+                    arrow.classList.add('rotate-180');
+                }
+            });
+            dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+        });
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+            document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+        });
+    </script>
+</body>
+</html>

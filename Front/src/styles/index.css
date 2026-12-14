@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #f5f7fb;
+  color: #111827;
+}
+
+/* ─────────────────────────────────────────────
+   X-01 无障碍基线：全站键盘焦点环
+   默认用品牌色；`.on-dark` 容器内换成白色，保证深色底可见。
+   ───────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid #f43f5e;
+  outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* 输入框自身已有 ring，去掉重复外框 */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* ─────────────────────────────────────────────
+   X-05 / X-07 入场动画：全站只此一份定义
+   页面不再各写 `.fade-in-up`，避免覆盖关系不可追踪。
+   ───────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.5s ease-out both;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out both;
+}
+
+.delay-100 {
+  animation-delay: 0.1s;
+}
+
+.delay-150 {
+  animation-delay: 0.15s;
+}
+
+.delay-200 {
+  animation-delay: 0.2s;
+}
+
+.delay-300 {
+  animation-delay: 0.3s;
+}
+
+/* ─────────────────────────────────────────────
+   F-04 Markdown 内容：全站只此一份定义
+   （对话页与回放页原先各复制了一整套）
+   ───────────────────────────────────────────── */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.markdown-content h1 {
+  font-size: 1.2rem;
+}
+
+.markdown-content h2 {
+  font-size: 1.1rem;
+}
+
+.markdown-content h3 {
+  font-size: 1rem;
+}
+
+.markdown-content p {
+  margin: 0.2rem 0;
+  white-space: pre-wrap;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 0.35rem 0 0.35rem 1.25rem;
+}
+
+.markdown-content li {
+  margin: 0.15rem 0;
+}
+
+.markdown-content code {
+  border-radius: 0.35rem;
+  background: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+}
+
+/* ─────────────────────────────────────────────
+   X-01 ④：跟随系统「减弱动态效果」
+   动画时长压到近 0，并强制恢复被 fill-mode 冻结的可见性。
+   ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fade-in-up,
+  .fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Touch targets and shared card motion baseline. */
+button, [role="button"], a[role="button"] { min-height: 44px; }
+button:has(> svg:only-child) { min-width: 44px; }
+.hover-card:hover { transform: none !important; }
+
+[class*="hover:translate"]:hover, [class*="hover:-translate"]:hover { transform: none !important; }

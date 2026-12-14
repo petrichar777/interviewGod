@@ -1,0 +1,2 @@
+ALTER TABLE im_question
+MODIFY COLUMN status INT NOT NULL DEFAULT 0 COMMENT '状态：0启用 1停用 2草稿(AI生成待审核)';

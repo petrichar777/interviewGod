@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题库管理 - 管理后台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for sidebar */
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white/80 backdrop-blur-xl text-gray-800 flex flex-col flex-shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)] border-r border-white/50 z-20">
+        <div class="h-16 flex items-center px-6 border-b border-white bg-white/40">
+            <div class="flex items-center gap-2 text-rose-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-lg font-extrabold tracking-wide text-gray-800">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="flex-1 py-6 px-3 space-y-2 sidebar-scroll overflow-y-auto">
+            <a href="admin_users_1.html" class="flex items-center px-4 py-3 text-gray-500 hover:text-rose-500 hover:bg-rose-50/50 rounded-2xl text-sm font-bold transition-all border border-transparent hover:border-rose-50">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                用户管理
+            </a>
+            <a href="admin_questions_1.html" class="flex items-center px-4 py-3 bg-rose-50 text-rose-500 rounded-2xl text-sm font-bold border border-rose-100 shadow-sm transition-all">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                题库管理
+            </a>
+        </nav>
+        <div class="p-4 border-t border-white bg-white/40">
+            <a href="dashboard_1.html" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-100 hover:bg-gray-50 hover:border-gray-200 rounded-xl text-sm text-gray-600 hover:text-rose-500 font-bold transition-all shadow-sm w-full">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                返回用户端
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 bg-slate-50 relative overflow-hidden">
+        <!-- Background Blobs -->
+        <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-rose-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div class="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] rounded-full bg-orange-400 mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="h-16 bg-white/70 backdrop-blur-xl border-b border-white/50 flex items-center justify-between px-8 flex-shrink-0 sticky top-0 z-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)]">
+            <h1 class="text-xl font-extrabold text-gray-800">题库管理</h1>
+            <div class="relative profile-menu">
+                <button type="button" class="profile-trigger flex items-center gap-3 p-1.5 pr-2 rounded-2xl bg-white/70 border border-white hover:bg-white transition-all shadow-sm hover:shadow-md">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-extrabold text-gray-700">Admin</div>
+                        <div class="text-xs text-gray-400 font-bold">系统管理员</div>
+                    </div>
+                    <div class="w-9 h-9 bg-gradient-to-tr from-rose-400 to-orange-400 rounded-xl text-white flex items-center justify-center text-sm font-extrabold shadow-sm border border-rose-200/50">A</div>
+                    <svg class="w-4 h-4 text-gray-400 transition-transform profile-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="profile-dropdown hidden absolute right-0 mt-2 w-72 bg-white/90 backdrop-blur-xl border border-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.08)] p-4 z-50">
+                    <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-400 to-orange-400 text-white flex items-center justify-center font-extrabold shadow-sm">A</div>
+                        <div>
+                            <div class="text-sm font-extrabold text-gray-800">Admin</div>
+                            <div class="text-xs text-gray-500 font-bold">admin@interviewmaster.com</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 space-y-2 text-sm">
+                        <div class="flex items-center justify-between bg-rose-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">角色</span><span class="font-extrabold text-rose-500">超级管理员</span></div>
+                        <div class="flex items-center justify-between bg-orange-50/70 px-3 py-2 rounded-xl"><span class="font-bold text-gray-600">当前模块</span><span class="font-extrabold text-orange-500">题库管理</span></div>
+                    </div>
+                    <button class="mt-3 w-full px-3 py-2 rounded-xl bg-white border border-gray-100 text-gray-600 font-bold hover:text-rose-500 hover:bg-rose-50 transition-colors">退出登录</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Body -->
+        <main class="flex-1 p-8 overflow-y-auto relative z-10">
+            <div class="max-w-6xl mx-auto fade-in">
+                <!-- Toolbar -->
+                <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-6">
+                    <div class="flex flex-wrap gap-3 w-full xl:w-auto">
+                        <select class="bg-white/80 backdrop-blur-sm border border-white rounded-2xl text-sm font-bold text-gray-700 px-4 py-2.5 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400 shadow-sm transition-all cursor-pointer">
+                            <option>所有模块</option>
+                            <option>Java 核心基础</option>
+                            <option>Spring 框架</option>
+                        </select>
+                        <select class="bg-white/80 backdrop-blur-sm border border-white rounded-2xl text-sm font-bold text-gray-700 px-4 py-2.5 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400 shadow-sm transition-all cursor-pointer">
+                            <option>所有题型</option>
+                            <option>单选题</option>
+                            <option>多选题</option>
+                            <option>判断题</option>
+                        </select>
+                        <div class="relative flex-grow sm:flex-grow-0 sm:w-64">
+                            <input type="text" placeholder="搜索题目内容..." class="w-full pl-11 pr-4 py-2.5 bg-white/80 backdrop-blur-sm border border-white rounded-2xl text-sm font-medium focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400 shadow-sm transition-all">
+                            <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 w-full xl:w-auto">
+                        <a href="admin_questions_import_1.html" class="flex-1 xl:flex-none flex items-center justify-center gap-2 px-5 py-2.5 bg-white/80 backdrop-blur-sm border border-white text-gray-600 text-sm font-bold rounded-2xl hover:bg-white hover:text-rose-500 transition-all shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            批量导入
+                        </a>
+                        <a href="admin_question_edit_1.html" class="flex-1 xl:flex-none flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-rose-400 to-orange-400 text-white text-sm font-bold rounded-2xl hover:from-rose-500 hover:to-orange-500 transition-all shadow-[0_8px_20px_rgba(244,63,94,0.3)] hover:shadow-[0_10px_25px_rgba(244,63,94,0.4)] transform active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            添加题目
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white/80 backdrop-blur-lg border border-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100/50 text-sm">
+                            <thead class="bg-white/50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left font-extrabold text-gray-400 uppercase tracking-wider text-xs w-20">ID</th>
+                                    <th class="px-6 py-4 text-left font-extrabold text-gray-400 uppercase tracking-wider text-xs w-40">模块</th>
+                                    <th class="px-6 py-4 text-left font-extrabold text-gray-400 uppercase tracking-wider text-xs w-32">题型</th>
+                                    <th class="px-6 py-4 text-left font-extrabold text-gray-400 uppercase tracking-wider text-xs">题目内容</th>
+                                    <th class="px-6 py-4 text-right font-extrabold text-gray-400 uppercase tracking-wider text-xs w-32">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-transparent divide-y divide-gray-100/50">
+                                <tr class="hover:bg-white transition-colors group">
+                                    <td class="px-6 py-5 whitespace-nowrap text-gray-500 font-medium">#101</td>
+                                    <td class="px-6 py-5 whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 shadow-sm">
+                                            <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+                                            Java 核心基础
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-5 whitespace-nowrap">
+                                        <span class="px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 shadow-sm">单选题</span>
+                                    </td>
+                                    <td class="px-6 py-5 text-gray-800 font-bold max-w-md truncate group-hover:text-rose-500 transition-colors">关于 Java 中的 HashMap，以下说法正确的是？</td>
+                                    <td class="px-6 py-5 whitespace-nowrap text-right font-bold">
+                                        <div class="flex items-center justify-end gap-3">
+                                            <a href="admin_question_edit_1.html" class="text-orange-500 hover:text-orange-600 hover:bg-orange-50 px-2 py-1 rounded-lg transition-colors">编辑</a>
+                                            <a href="#" class="text-rose-500 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors">删除</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white transition-colors group">
+                                    <td class="px-6 py-5 whitespace-nowrap text-gray-500 font-medium">#102</td>
+                                    <td class="px-6 py-5 whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100 shadow-sm">
+                                            <div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                                            Spring 框架
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-5 whitespace-nowrap">
+                                        <span class="px-3 py-1 text-xs font-bold bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shadow-sm">判断题</span>
+                                    </td>
+                                    <td class="px-6 py-5 text-gray-800 font-bold max-w-md truncate group-hover:text-rose-500 transition-colors">Spring 默认将所有的 Bean 配置为单例...</td>
+                                    <td class="px-6 py-5 whitespace-nowrap text-right font-bold">
+                                        <div class="flex items-center justify-end gap-3">
+                                            <a href="admin_question_edit_1.html" class="text-orange-500 hover:text-orange-600 hover:bg-orange-50 px-2 py-1 rounded-lg transition-colors">编辑</a>
+                                            <a href="#" class="text-rose-500 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors">删除</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="mt-6 flex items-center justify-between bg-white/80 backdrop-blur-md p-4 rounded-3xl border border-white shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+                    <div class="text-sm font-medium text-gray-500">
+                        显示 <span class="font-bold text-gray-800">1</span> 到 <span class="font-bold text-gray-800">10</span> 条，共 <span class="font-bold text-gray-800">256</span> 条
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1.5 bg-white/50 border border-white rounded-xl text-sm font-bold text-gray-400 cursor-not-allowed">上一页</button>
+                        <button class="px-3.5 py-1.5 bg-gradient-to-r from-rose-400 to-orange-400 text-white rounded-xl text-sm font-bold shadow-[0_4px_10px_rgba(244,63,94,0.3)]">1</button>
+                        <button class="px-3.5 py-1.5 bg-white border border-white text-gray-600 rounded-xl text-sm font-bold hover:bg-rose-50 hover:text-rose-500 transition-colors shadow-sm">2</button>
+                        <button class="px-3.5 py-1.5 bg-white border border-white text-gray-600 rounded-xl text-sm font-bold hover:bg-rose-50 hover:text-rose-500 transition-colors shadow-sm">3</button>
+                        <span class="px-2 py-1.5 text-gray-400">...</span>
+                        <button class="px-3 py-1.5 bg-white border border-white rounded-xl text-sm font-bold text-gray-600 hover:bg-rose-50 hover:text-rose-500 transition-colors shadow-sm">下一页</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.querySelectorAll('.profile-menu').forEach(function (menu) {
+            var trigger = menu.querySelector('.profile-trigger');
+            var dropdown = menu.querySelector('.profile-dropdown');
+            var arrow = menu.querySelector('.profile-arrow');
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var opened = !dropdown.classList.contains('hidden');
+                document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+                document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+                if (!opened) {
+                    dropdown.classList.remove('hidden');
+                    arrow.classList.add('rotate-180');
+                }
+            });
+            dropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+        });
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.profile-dropdown').forEach(function (item) { item.classList.add('hidden'); });
+            document.querySelectorAll('.profile-arrow').forEach(function (item) { item.classList.remove('rotate-180'); });
+        });
+    </script>
+</body>
+</html>
