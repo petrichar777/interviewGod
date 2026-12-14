@@ -1,3 +1,11 @@
+/*
+ * 恢复说明（2026-12-14）。
+ *
+ * 本文件原内容在 F 盘文件系统损坏中被破坏（混入测试文档片段与 NUL 块，已无法编译）。
+ * 现按同日 10:43 的构建产物 InterviewService.class 反编译恢复，分支与常量以该 class 为准；
+ * 原注释未保留，本文件不含新增逻辑。恢复后已重跑 InterviewServiceTest 校验行为。
+ */
+
 package com.interviewmaster.backend.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -5,112 +13,120 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewmaster.backend.config.InterviewFeatureProperties;
 import com.interviewmaster.backend.exception.BusinessException;
 import com.interviewmaster.backend.mapper.InterviewMessageMapper;
+import com.interviewmaster.backend.mapper.InterviewSessionMapper;
 import com.interviewmaster.backend.mapper.QuestionMapper;
+import com.interviewmaster.backend.mapper.ResumeOptimizationMapper;
+import com.interviewmaster.backend.mapper.UserMapper;
 import com.interviewmaster.backend.model.InterviewPhase;
-import com.interviewmaster.backend.model.PrecheckResult;
 import com.interviewmaster.backend.model.InterviewScene;
 import com.interviewmaster.backend.model.InterviewTurnPlan;
 import com.interviewmaster.backend.model.InterviewTurnPolicy;
-import com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewFeatureFlags;
-import com.interviewmaster.backend.model.dto.response.InterviewReportListResponse;
-import com.interviewmaster.backend.model.dto.response.QuotaInfoResponse;
-import com.interviewmaster.backend.model.dto.response.ResumeOptimizeAsyncResponse;
-import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResponse;
-import com.interviewmaster.backend.model.dto.response.ResumeHistoryItemResponse;
-import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResultResponse;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import com.interviewmaster.backend.mapper.InterviewSessionMapper;
-import com.interviewmaster.backend.mapper.ResumeOptimizationMapper;
-import com.interviewmaster.backend.mapper.UserMapper;
-import com.interviewmaster.backend.model.entity.ResumeOptimization;
-import com.interviewmaster.backend.model.entity.User;
-import com.interviewmaster.backend.util.DashboardCacheSupport;
-import com.interviewmaster.backend.util.RedisUtil;
-import com.interviewmaster.backend.util.ServiceUtils;
+import com.interviewmaster.backend.model.PrecheckResult;
 import com.interviewmaster.backend.model.dto.request.CreateInterviewSessionRequest;
+import com.interviewmaster.backend.model.dto.request.FinishInterviewRequest;
+import com.interviewmaster.backend.model.dto.request.GenerateSampleAnswerRequest;
 import com.interviewmaster.backend.model.dto.request.InterviewActionRequest;
 import com.interviewmaster.backend.model.dto.request.InterviewPrecheckRequest;
 import com.interviewmaster.backend.model.dto.request.InterviewReverseQaRequest;
-import com.interviewmaster.backend.model.dto.request.RetrainSessionRequest;
-import com.interviewmaster.backend.model.dto.request.GenerateSampleAnswerRequest;
 import com.interviewmaster.backend.model.dto.request.ResumeOptimizeRequest;
-import com.interviewmaster.backend.model.dto.request.FinishInterviewRequest;
+import com.interviewmaster.backend.model.dto.request.RetrainSessionRequest;
 import com.interviewmaster.backend.model.dto.request.SubmitInterviewAnswerRequest;
 import com.interviewmaster.backend.model.dto.request.UpdateSessionContextRequest;
-import com.interviewmaster.backend.model.dto.response.CreateInterviewSessionResponse;
-import com.interviewmaster.backend.model.dto.response.FinishInterviewResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewSessionDetailResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewTrainingSummary;
-import com.interviewmaster.backend.model.dto.response.InterviewSessionMessageResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewActionResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewBrief;
-import com.interviewmaster.backend.model.dto.response.InterviewPrecheck;
-import com.interviewmaster.backend.model.dto.response.InterviewTurnPlanResponse;
-import com.interviewmaster.backend.model.dto.response.DerivedSessionsResponse;
-import com.interviewmaster.backend.model.dto.response.RelatedQuestionsResponse;
-import com.interviewmaster.backend.model.dto.response.SampleAnswerResponse;
-import com.interviewmaster.backend.model.dto.response.InterviewReverseQaResponse;
-import com.interviewmaster.backend.model.dto.response.PrecheckSubmitResponse;
-import com.interviewmaster.backend.model.dto.response.PrecheckQuestion;
-import com.interviewmaster.backend.model.dto.response.MessageReviewTypeResponse;
-import com.interviewmaster.backend.model.dto.response.SubmitInterviewAnswerResponse;
-import com.interviewmaster.backend.model.dto.response.SessionStageFlow;
 import com.interviewmaster.backend.model.dto.response.CoveragePlanItem;
 import com.interviewmaster.backend.model.dto.response.CoveragePlanResponse;
+import com.interviewmaster.backend.model.dto.response.CreateInterviewSessionResponse;
+import com.interviewmaster.backend.model.dto.response.DerivedSessionsResponse;
+import com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse;
+import com.interviewmaster.backend.model.dto.response.FinishInterviewResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewActionResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewBrief;
+import com.interviewmaster.backend.model.dto.response.InterviewFeatureFlags;
+import com.interviewmaster.backend.model.dto.response.InterviewPrecheck;
+import com.interviewmaster.backend.model.dto.response.InterviewReportListResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewReverseQaResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewSessionDetailResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewSessionMessageResponse;
+import com.interviewmaster.backend.model.dto.response.InterviewTrainingSummary;
+import com.interviewmaster.backend.model.dto.response.InterviewTurnPlanResponse;
+import com.interviewmaster.backend.model.dto.response.MessageReviewTypeResponse;
+import com.interviewmaster.backend.model.dto.response.PrecheckQuestion;
+import com.interviewmaster.backend.model.dto.response.PrecheckSubmitResponse;
+import com.interviewmaster.backend.model.dto.response.QuotaInfoResponse;
+import com.interviewmaster.backend.model.dto.response.RelatedQuestionsResponse;
+import com.interviewmaster.backend.model.dto.response.ResumeHistoryItemResponse;
+import com.interviewmaster.backend.model.dto.response.ResumeOptimizeAsyncResponse;
+import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResponse;
+import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResultResponse;
+import com.interviewmaster.backend.model.dto.response.SampleAnswerResponse;
+import com.interviewmaster.backend.model.dto.response.SessionStageFlow;
+import com.interviewmaster.backend.model.dto.response.SubmitInterviewAnswerResponse;
+import com.interviewmaster.backend.model.entity.ResumeOptimization;
+import com.interviewmaster.backend.model.entity.User;
+import com.interviewmaster.backend.service.CheckinService;
+import com.interviewmaster.backend.service.DeepSeekService;
+import com.interviewmaster.backend.service.InterviewService;
+import com.interviewmaster.backend.util.DashboardCacheSupport;
+import com.interviewmaster.backend.util.RedisUtil;
+import com.interviewmaster.backend.util.ServiceUtils;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.lang.invoke.CallSite;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.util.concurrent.atomic.AtomicBoolean;
-import lombok.RequiredArgsConstructor;
-import reactor.core.Disposable;
-import lombok.extern.slf4j.Slf4j;
-import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
-import org.springframework.data.redis.connection.RedisConnection;
+import java.util.concurrent.atomic.AtomicInteger;
+import lombok.Generated;
+import org.apache.fontbox.ttf.TTFParser;
+import org.apache.fontbox.ttf.TrueTypeFont;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import reactor.core.Disposable;
 
 @Service
-@RequiredArgsConstructor
-@Slf4j
 public class InterviewService {
-
-    /** 综合面试固定轮次上限（IM-07 的时长与阶段预期以此为准） */
+    @Generated
+    private static final Logger log = LoggerFactory.getLogger(InterviewService.class);
     private static final int GENERAL_TOTAL_TURNS = 6;
-
-    /** 训练双模：全真（默认）/ 训练 */
     private static final String SIMULATION_MODE_FULL = "FULL_SIM";
     private static final String SIMULATION_MODE_TRAINING = "TRAINING";
-
-    /** 会话 hash 中的阶段字段（与 im_interview_session.interview_phase 对应） */
     private static final String FIELD_INTERVIEW_PHASE = "interviewPhase";
     private static final String FIELD_SIMULATION_MODE = "simulationMode";
     private static final String FIELD_RETRAIN_FROM = "retrainFromSessionId";
@@ -118,55 +134,32 @@ public class InterviewService {
     private static final String FIELD_INTERVIEW_ROUND = "interviewRound";
     private static final String FIELD_TARGET_COMPANY = "targetCompany";
     private static final String FIELD_REVIEW_CONTENT = "reviewContent";
-    /** 预检产物（T-11）：brief 与澄清问题 */
     private static final String FIELD_BRIEF = "brief";
     private static final String FIELD_PRECHECK_QUESTIONS = "precheckQuestions";
-    /** 预检模型调用超时上限（NFR-01：超时可跳过） */
     private static final long PRECHECK_TIMEOUT_MS = 30000L;
-    /** 提交预检时等待后台任务的最长毫秒数：赶得上就用 brief，赶不上就走降级 */
     private static final long PRECHECK_AWAIT_MS = 5000L;
-    /** 各轮作答用时（T-09）：hash 字段前缀 + 轮次 */
     private static final String FIELD_DURATION_PREFIX = "durationMs:";
-    /** 训练动作已用次数（T-10）：hash 字段前缀 + hint/rephrase */
     private static final String FIELD_ACTION_USED_PREFIX = "actionUsed:";
-    /** 本轮评级封顶标记（T-10）：hash 字段前缀 + 轮次 */
     private static final String FIELD_REVIEW_CAP_PREFIX = "reviewCap:";
-    /** 训练动作每场各限 2 次（FR-07） */
     private static final int TRAINING_ACTION_LIMIT = 2;
-    /** 反问环节（T-13） */
     private static final String FIELD_REVERSE_QA_SUGGESTIONS = "reverseQaSuggestions";
     private static final String FIELD_REVERSE_QA_USER = "reverseQaUser";
     private static final String FIELD_REVERSE_QA_SKIPPED = "reverseQaSkipped";
     private static final String FIELD_REVERSE_QA_STATUS = "reverseQaStatus";
-    /** 本场是否考纲驱动（T-14）：false 表示预检未完成或功能位关闭，走固定轮次 */
     private static final String FIELD_COVERAGE_DRIVEN = "coverageDriven";
-    /** 参考答法（T-15）：幂等键前缀，同会话同维度只生成一次 */
     private static final String SAMPLE_ANSWER_KEY_PREFIX = "interview:sample:";
-    /** 参考答法在会话 hash 中的汇总字段 */
     private static final String FIELD_SAMPLE_ANSWERS = "sampleAnswers";
-    /** 专项续练（T-16）：来源会话与绑定能力的会话字段 */
     private static final String FIELD_RETRAIN_ABILITY = "retrainAbility";
-    /** 专项续练总轮次（T-16 / D-4：固定 3 轮） */
     private static final int RETRAIN_TOTAL_TURNS = 3;
-    /** 异步预生成的答法条数（T-15：最低 2 项） */
     private static final int SAMPLE_ANSWER_PREGEN_COUNT = 2;
-    /** 参考答法缓存时长（24h） */
-    private static final Duration SAMPLE_ANSWER_TTL = Duration.ofHours(24);
+    private static final Duration SAMPLE_ANSWER_TTL = Duration.ofHours(24L);
     private static final String ACTION_HINT = "HINT";
     private static final String ACTION_REPHRASE = "REPHRASE";
     private static final String REVIEW_TYPE_IMPROVE = "IMPROVE";
     private static final String FIELD_FF_COVERAGE_DRIVEN = "ffCoverageDriven";
     private static final String FIELD_FF_TRAINING_MODE = "ffTrainingMode";
     private static final String FIELD_FF_PRESCRIPTION_REPORT = "ffPrescriptionReport";
-
-    /** 算法模式未指定方向时的默认追问链路 */
-    private static final List<String> DEFAULT_ALGO_FLOW_STEPS = List.of(
-            "请先给出朴素解法", "请继续说明优化思路", "请分析时间与空间复杂度", "请补充边界 Case",
-            "请给出同类题变式与迁移方法");
-
-    // 全局自增序列键，用于生成唯一 session/message ID。
-    // 注意：这些 INCR key 故意不设 TTL——过期重置会导致 ID 碰撞。
-    // 每个 key 仅占用几十字节，不存在内存泄漏风险。
+    private static final List<String> DEFAULT_ALGO_FLOW_STEPS = List.of("\u8bf7\u5148\u7ed9\u51fa\u6734\u7d20\u89e3\u6cd5", "\u8bf7\u7ee7\u7eed\u8bf4\u660e\u4f18\u5316\u601d\u8def", "\u8bf7\u5206\u6790\u65f6\u95f4\u4e0e\u7a7a\u95f4\u590d\u6742\u5ea6", "\u8bf7\u8865\u5145\u8fb9\u754c Case", "\u8bf7\u7ed9\u51fa\u540c\u7c7b\u9898\u53d8\u5f0f\u4e0e\u8fc1\u79fb\u65b9\u6cd5");
     private static final String SESSION_ID_KEY = "interview:seq:session";
     private static final String MESSAGE_ID_KEY = "interview:seq:message";
     private static final String RESUME_FILE_KEY_PREFIX = "interview:resume:file:";
@@ -175,54 +168,26 @@ public class InterviewService {
     private static final String ALGO_FLOW_STEPS_SEPARATOR = "||";
     private static final String STREAM_KEY_PREFIX = "interview:stream:";
     private static final int STREAM_EXPIRES_IN_SEC = 300;
-    private static final Duration SESSION_TTL = Duration.ofDays(2);
-
+    private static final Duration SESSION_TTL = Duration.ofDays(2L);
     private static final String RESUME_DAILY_KEY_PREFIX = "resume:daily:";
     private static final String RESUME_QUOTA_HOLD_PREFIX = "resume:quota:hold:";
     private static final String RESUME_QUOTA_REFUNDED_PREFIX = "resume:quota:refunded:";
     private static final int RESUME_BASE_MAX_DAILY = 5;
-    private static final Duration RESUME_QUOTA_MEMO_TTL = Duration.ofHours(24);
-    private static final Duration RESUME_TASK_TIMEOUT = Duration.ofMinutes(30);
+    private static final Duration RESUME_QUOTA_MEMO_TTL = Duration.ofHours(24L);
+    private static final Duration RESUME_TASK_TIMEOUT = Duration.ofMinutes(30L);
     private static final String QUOTA_HOLD_EXTRA = "EXTRA";
     private static final String QUOTA_HOLD_DAILY = "DAILY";
-
-    private static final ThreadPoolExecutor ASYNC_EXECUTOR = new ThreadPoolExecutor(
-            2, 4, 60L, TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>(20),
-            new ThreadPoolExecutor.AbortPolicy());
-
-    /**
-     * 逐轮评价标签（reviewType）的异步分类器线程池。
-     * 流式输出结束后再做一次轻量分类调用，避免给主链路增加首字延迟；
-     * 分类失败不影响作答推进，标签保持「未评定」。
-     */
-    private static final ThreadPoolExecutor REVIEW_CLASSIFIER_EXECUTOR = new ThreadPoolExecutor(
-            1, 2, 60L, TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>(200),
-            runnable -> {
-                Thread thread = new Thread(runnable, "review-classifier");
-                thread.setDaemon(true);
-                return thread;
-            },
-            new ThreadPoolExecutor.DiscardOldestPolicy());
-
-    /**
-     * 预检任务线程池：与评估线程池分开，避免评估高峰把预检饿死。
-     */
-    private static final ThreadPoolExecutor PRECHECK_EXECUTOR = new ThreadPoolExecutor(
-            2, 4, 60L, TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>(20),
-            new ThreadPoolExecutor.AbortPolicy());
-
-    /**
-     * 进行中的预检任务：提交预检时可等待它完成，拿到 brief 与清单。
-     */
-    private final Map<Long, CompletableFuture<PrecheckResult>> pendingPrechecks = new java.util.concurrent.ConcurrentHashMap<>();
-
+    private static final ThreadPoolExecutor ASYNC_EXECUTOR = new ThreadPoolExecutor(2, 4, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(20), new ThreadPoolExecutor.AbortPolicy());
+    private static final ThreadPoolExecutor REVIEW_CLASSIFIER_EXECUTOR = new ThreadPoolExecutor(1, 2, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(200), runnable -> {
+        Thread thread = new Thread(runnable, "review-classifier");
+        thread.setDaemon(true);
+        return thread;
+    }, new ThreadPoolExecutor.DiscardOldestPolicy());
+    private static final ThreadPoolExecutor PRECHECK_EXECUTOR = new ThreadPoolExecutor(2, 4, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(20), new ThreadPoolExecutor.AbortPolicy());
+    private final Map<Long, CompletableFuture<PrecheckResult>> pendingPrechecks = new ConcurrentHashMap<Long, CompletableFuture<PrecheckResult>>();
     private final StringRedisTemplate stringRedisTemplate;
     private final InterviewSessionMapper interviewSessionMapper;
     private final InterviewMessageMapper interviewMessageMapper;
-    /** 题库关键词检索（T-16） */
     private final QuestionMapper questionMapper;
     private final DeepSeekService deepSeekService;
     private final ObjectMapper objectMapper;
@@ -232,152 +197,142 @@ public class InterviewService {
     private final ResumeOptimizationMapper resumeOptimizationMapper;
     private final ApplicationContext applicationContext;
     private final InterviewFeatureProperties interviewFeatureProperties;
+    private static final float M = 52.0f;
+    private static final float PW = PDRectangle.A4.getWidth();
+    private static final float PH = PDRectangle.A4.getHeight();
+    private static final float CW = PW - 104.0f;
+    private static final int C_DARK = 1976635;
+    private static final int C_GRAY = 6583435;
+    private static final int C_LIGHT = 9741240;
+    private static final int C_BLUE = 2450411;
+    private static final int C_GREEN = 366185;
+    private static final int C_AMBER = 14251782;
+    private static final int C_RED = 14427686;
+    private static final int C_PURPLE = 8141549;
 
-    // 创建模拟面试会话
     public CreateInterviewSessionResponse createSession(Long userId, CreateInterviewSessionRequest request) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        // 先校验参数，避免校验失败时已扣除每日次数
-        String mode = normalizeMode(request.getMode());
-        String style = normalizeStyle(request.getStyle());
-        String algorithmDirection = trimToNull(request.getAlgorithmDirection());
-        if ("ALGORITHM".equals(mode) && algorithmDirection == null)
-            throw new BusinessException("参数错误：algorithmDirection 不能为空");
-        String jobTitle = resolveJobTitle(mode, request.getJobTitle(), algorithmDirection);
-        String jdText = resolveJdText(mode, request.getJdText(), algorithmDirection);
-        String resumeContext = resolveResumeContext(userId, request);
-        // 本次会话的功能位：开关 + 灰度分桶，创建时定一次，后续只读不重算（T-03）
-        InterviewFeatureFlags featureFlags = resolveFeatureFlagsForNewSession(userId);
-        String simulationMode = resolveSimulationMode(request.getSimulationMode(), featureFlags);
-        // 面试场景（T-05）：职级/轮次/公司仅影响提问视角，缺失时回落 中级/一面/空
-        InterviewScene scene = InterviewScene.of(
-                request.getTargetLevel(), request.getInterviewRound(), request.getTargetCompany());
-
-        boolean quotaExhausted = consumeInterviewQuota(userId);
-        if (quotaExhausted) throw new BusinessException(429, "今日面试次数已用完，明日恢复");
-        List<String> algoFlowSteps = resolveAlgoFlowSteps(mode, style, algorithmDirection);
-        Long sessionId = stringRedisTemplate.opsForValue().increment(SESSION_ID_KEY);
-        Long messageId = stringRedisTemplate.opsForValue().increment(MESSAGE_ID_KEY);
+        String mode = this.normalizeMode(request.getMode());
+        String style = this.normalizeStyle(request.getStyle());
+        String algorithmDirection = this.trimToNull(request.getAlgorithmDirection());
+        if ("ALGORITHM".equals(mode) && algorithmDirection == null) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1aalgorithmDirection \u4e0d\u80fd\u4e3a\u7a7a");
+        }
+        String jobTitle = this.resolveJobTitle(mode, request.getJobTitle(), algorithmDirection);
+        String jdText = this.resolveJdText(mode, request.getJdText(), algorithmDirection);
+        String resumeContext = this.resolveResumeContext(userId, request);
+        InterviewFeatureFlags featureFlags = this.resolveFeatureFlagsForNewSession(userId);
+        String simulationMode = this.resolveSimulationMode(request.getSimulationMode(), featureFlags);
+        InterviewScene scene = InterviewScene.of(request.getTargetLevel(), request.getInterviewRound(), request.getTargetCompany());
+        boolean quotaExhausted = this.consumeInterviewQuota(userId);
+        if (quotaExhausted) {
+            throw new BusinessException(429, "\u4eca\u65e5\u9762\u8bd5\u6b21\u6570\u5df2\u7528\u5b8c\uff0c\u660e\u65e5\u6062\u590d");
+        }
+        List<String> algoFlowSteps = this.resolveAlgoFlowSteps(mode, style, algorithmDirection);
+        Long sessionId = this.stringRedisTemplate.opsForValue().increment(SESSION_ID_KEY);
+        Long messageId = this.stringRedisTemplate.opsForValue().increment(MESSAGE_ID_KEY);
         if (sessionId == null || messageId == null) {
-            throw new BusinessException(500, "服务器内部错误");
+            throw new BusinessException(500, "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef");
         }
         LocalDateTime now = LocalDateTime.now();
         String createdAt = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        String title = jobTitle + " - 模拟面试";
-        String sessionCode = buildSessionCode(now, sessionId);
-        // 开场说明与第一问共用同一份阶段计划，避免两处描述不一致（T-07）
-        SessionStageFlow stageFlow = buildStageFlow(mode, algoFlowSteps);
-        String openingBrief = buildOpeningPlan(mode, stageFlow);
-        String welcomeText = buildWelcomeText(mode, style, scene, stageFlow);
-
-        // T-11：资料预检异步执行，创建会话不等待模型；前端轮询 + 随时可跳过
+        String title = jobTitle + " - \u6a21\u62df\u9762\u8bd5";
+        String sessionCode = this.buildSessionCode(now, sessionId);
+        SessionStageFlow stageFlow = this.buildStageFlow(mode, algoFlowSteps);
+        String openingBrief = this.buildOpeningPlan(mode, stageFlow);
+        String welcomeText = this.buildWelcomeText(mode, style, scene, stageFlow);
         PrecheckResult precheckResult = new PrecheckResult();
-
-        persistSession(userId, sessionId, sessionCode, title, mode, style, welcomeText, jdText, resumeContext,
-                algorithmDirection, algoFlowSteps, now, simulationMode, featureFlags, scene,
-                precheckResult);
-        // 预检完成后才生成开场（首问）并进入 OPENING
-        advancePhase(sessionId, InterviewPhase.PRECHECK);
-        schedulePrecheck(sessionId, jobTitle, jdText, resumeContext, scene);
-
+        this.persistSession(userId, sessionId, sessionCode, title, mode, style, welcomeText, jdText, resumeContext, algorithmDirection, algoFlowSteps, now, simulationMode, featureFlags, scene, precheckResult);
+        this.advancePhase(sessionId, InterviewPhase.PRECHECK);
+        this.schedulePrecheck(sessionId, jobTitle, jdText, resumeContext, scene);
         CreateInterviewSessionResponse response = new CreateInterviewSessionResponse();
         response.setSessionId(sessionId);
         response.setSessionCode(sessionCode);
         response.setTitle(title);
         response.setMode(mode);
         response.setStatus("IN_PROGRESS");
-        response.setQuotaExhausted(quotaExhausted);
+        response.setQuotaExhausted(Boolean.valueOf(quotaExhausted));
         response.setWelcomeText(welcomeText);
-        response.setAlgoFlow(buildAlgoFlow(mode, algoFlowSteps));
+        response.setAlgoFlow(this.buildAlgoFlow(mode, algoFlowSteps));
         response.setStageFlow(stageFlow);
         response.setFirstMessage(null);
         response.setInterviewPhase(InterviewPhase.PRECHECK.name());
         response.setSimulationMode(simulationMode);
         response.setFeatureFlags(featureFlags);
-        applyScene(response, scene);
+        this.applyScene(response, scene);
         boolean training = SIMULATION_MODE_TRAINING.equals(simulationMode);
-        response.setHintRemaining(training ? TRAINING_ACTION_LIMIT : 0);
-        response.setRephraseRemaining(training ? TRAINING_ACTION_LIMIT : 0);
-        response.setPrecheck(buildPendingPrecheckPayload());
+        response.setHintRemaining(Integer.valueOf(training ? 2 : 0));
+        response.setRephraseRemaining(Integer.valueOf(training ? 2 : 0));
+        response.setPrecheck(this.buildPendingPrecheckPayload());
         return response;
     }
 
-    /**
-     * 资料预检（T-11 / FR-04 / NFR-01）。
-     *
-     * <p>一次模型调用同时产出 brief、覆盖清单与澄清问题。实测该调用常超过 8 秒，
-     * 因此异步执行：创建会话立刻返回，前端轮询预检状态、随时可跳过，
-     * 绝不把用户卡在加载态。超时或失败时降级为固定轮次。</p>
-     */
-    private CompletableFuture<PrecheckResult> schedulePrecheck(Long sessionId, String jobTitle, String jdText,
-                                                               String resumeContext, InterviewScene scene) {
+    private CompletableFuture<PrecheckResult> schedulePrecheck(Long sessionId, String jobTitle, String jdText, String resumeContext, InterviewScene scene) {
         CompletableFuture<PrecheckResult> future;
         try {
-        future = CompletableFuture.supplyAsync(() -> {
-            PrecheckResult result = runPrecheck(jobTitle, jdText, resumeContext, scene);
-            persistPrecheckArtifacts(sessionId, result);
-            return result;
-        }, PRECHECK_EXECUTOR);
-        } catch (RejectedExecutionException ex) {
+            future = CompletableFuture.supplyAsync(() -> {
+                PrecheckResult result = this.runPrecheck(jobTitle, jdText, resumeContext, scene);
+                this.persistPrecheckArtifacts(sessionId, result);
+                return result;
+            }, PRECHECK_EXECUTOR);
+        }
+        catch (RejectedExecutionException ex) {
             PrecheckResult fallback = new PrecheckResult();
-            persistPrecheckArtifacts(sessionId, fallback);
+            this.persistPrecheckArtifacts(sessionId, fallback);
             return CompletableFuture.completedFuture(fallback);
         }
-        pendingPrechecks.put(sessionId, future);
-        future.whenComplete((ignored, error) -> pendingPrechecks.remove(sessionId));
+        this.pendingPrechecks.put(sessionId, future);
+        future.whenComplete((ignored, error) -> this.pendingPrechecks.remove(sessionId));
         return future;
     }
 
-    /**
-     * 预检产物落库（会话 hash + MySQL）。清单写好后 coverageStatus 直接 READY，
-     * 首轮出题即可绑定能力项。
-     */
     void persistPrecheckArtifacts(Long sessionId, PrecheckResult result) {
         String sessionKey = SESSION_KEY_PREFIX + sessionId;
-        if ("true".equals(asString(stringRedisTemplate.opsForHash().get(sessionKey, "precheckCommitted")))) return;
-        InterviewPhase activePhase = InterviewPhase.from(stringRedisTemplate.opsForHash().get(sessionKey, FIELD_INTERVIEW_PHASE));
-        if (activePhase != null && activePhase != InterviewPhase.PRECHECK && activePhase != InterviewPhase.INIT) return;
-        String briefJson = serializeJson(result.getBrief() == null ? InterviewBrief.empty() : result.getBrief());
-        String coverageJson = serializeJson(result.getAbilities() == null ? List.of() : result.getAbilities());
+        if ("true".equals(this.asString(this.stringRedisTemplate.opsForHash().get(sessionKey, "precheckCommitted")))) {
+            return;
+        }
+        InterviewPhase activePhase = InterviewPhase.from(this.stringRedisTemplate.opsForHash().get(sessionKey, FIELD_INTERVIEW_PHASE));
+        if (activePhase != null && activePhase != InterviewPhase.PRECHECK && activePhase != InterviewPhase.INIT) {
+            return;
+        }
+        String briefJson = this.serializeJson(result.getBrief() == null ? InterviewBrief.empty() : result.getBrief());
+        String coverageJson = this.serializeJson(result.getAbilities() == null ? List.of() : result.getAbilities());
         boolean coverageReady = result.getAbilities() != null && !result.getAbilities().isEmpty();
-        Map<String, String> payload = new HashMap<>();
+        HashMap<String, String> payload = new HashMap<String, String>();
         payload.put(FIELD_BRIEF, briefJson);
         payload.put("coveragePlan", coverageJson);
         payload.put("coverageStatus", coverageReady ? "READY" : "EMPTY");
-        payload.put(FIELD_PRECHECK_QUESTIONS,
-                serializeJson(result.getQuestions() == null ? List.of() : result.getQuestions()));
+        payload.put(FIELD_PRECHECK_QUESTIONS, this.serializeJson(result.getQuestions() == null ? List.of() : result.getQuestions()));
         payload.put("precheckDegraded", String.valueOf(result.isEmpty()));
         payload.put("precheckStatus", result.isEmpty() ? "EMPTY" : "READY");
-        // T-14：清单产出即考纲驱动；预检降级则本场走固定轮次
         payload.put(FIELD_COVERAGE_DRIVEN, String.valueOf(coverageReady));
         try {
-            writeSessionPatch(sessionId, payload);
-        } catch (Exception ex) {
-            log.warn("Failed to write precheck artifacts to session hash. sessionId={}, reason={}",
-                    sessionId, ex.getMessage());
+            this.writeSessionPatch(sessionId, payload);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to write precheck artifacts to session hash. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
         try {
-            interviewSessionMapper.upsertPrecheckArtifacts(sessionId, briefJson, coverageJson);
-        } catch (Exception ex) {
+            this.interviewSessionMapper.upsertPrecheckArtifacts(sessionId, briefJson, coverageJson);
+        }
+        catch (Exception ex) {
             log.warn("Failed to persist precheck artifacts. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
     }
 
-    /**
-     * 查询预检状态（T-11）：前端轮询该接口拿 brief、清单与澄清问题。
-     */
     public InterviewPrecheck getPrecheck(Long userId, Long sessionId) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        return buildSessionPrecheck(sessionData);
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        return this.buildSessionPrecheck(sessionData);
     }
 
     private PrecheckResult runPrecheck(String jobTitle, String jdText, String resumeContext, InterviewScene scene) {
         try {
-            PrecheckResult result = deepSeekService.generateBriefAndCoverage(
-                    jobTitle, jdText, resumeContext, scene.describe(), PRECHECK_TIMEOUT_MS);
+            PrecheckResult result = this.deepSeekService.generateBriefAndCoverage(jobTitle, jdText, resumeContext, scene.describe(), 30000L);
             return result == null ? new PrecheckResult() : result;
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Precheck generation failed, degrade to fixed turns. reason={}", ex.getMessage());
             PrecheckResult fallback = new PrecheckResult();
             fallback.setBrief(InterviewBrief.empty());
@@ -385,27 +340,24 @@ public class InterviewService {
         }
     }
 
-    /**
-     * 重建会话时的预检载荷（T-11）：从会话 hash 取 brief 与清单，澄清问题从 Redis 取。
-     */
     private InterviewPrecheck buildSessionPrecheck(Map<Object, Object> sessionData) {
         InterviewPrecheck payload = new InterviewPrecheck();
-        payload.setBrief(parseBrief(sessionData.get(FIELD_BRIEF)));
-        payload.setAbilities(Boolean.TRUE.equals(resolveFeatureFlags(sessionData).getCoverageDriven())
-                ? parseCoveragePlan(sessionData.get("coveragePlan")) : List.of());
-        List<PrecheckQuestion> questions = new ArrayList<>();
-        String rawQuestions = trimToNull(asString(sessionData.get(FIELD_PRECHECK_QUESTIONS)));
+        payload.setBrief(this.parseBrief(sessionData.get(FIELD_BRIEF)));
+        payload.setAbilities(Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getCoverageDriven()) ? this.parseCoveragePlan(sessionData.get("coveragePlan")) : List.of());
+        List questions = new ArrayList();
+        String rawQuestions = this.trimToNull(this.asString(sessionData.get(FIELD_PRECHECK_QUESTIONS)));
         if (rawQuestions != null) {
             try {
-                questions = objectMapper.readValue(rawQuestions, new TypeReference<List<PrecheckQuestion>>() {});
-            } catch (Exception ex) {
+                questions = (List)this.objectMapper.readValue(rawQuestions, new TypeReference<List<PrecheckQuestion>>() {});
+            }
+            catch (Exception ex) {
                 log.warn("Failed to parse precheck questions, treat as empty. reason={}", ex.getMessage());
             }
         }
-        payload.setQuestions(questions == null ? new ArrayList<>() : questions);
-        boolean degraded = Boolean.parseBoolean(asString(sessionData.get("precheckDegraded")));
+        payload.setQuestions(questions == null ? new ArrayList() : questions);
+        boolean degraded = Boolean.parseBoolean(this.asString(sessionData.get("precheckDegraded")));
         payload.setDegraded(degraded);
-        String status = trimToNull(asString(sessionData.get("precheckStatus")));
+        String status = this.trimToNull(this.asString(sessionData.get("precheckStatus")));
         if (status == null) {
             status = degraded ? "EMPTY" : "READY";
         }
@@ -416,384 +368,322 @@ public class InterviewService {
     private InterviewPrecheck buildPrecheckPayload(PrecheckResult result) {
         InterviewPrecheck payload = new InterviewPrecheck();
         payload.setBrief(result.getBrief() == null ? InterviewBrief.empty() : result.getBrief());
-        payload.setAbilities(result.getAbilities() == null ? new ArrayList<>() : result.getAbilities());
-        payload.setQuestions(result.getQuestions() == null ? new ArrayList<>() : result.getQuestions());
+        payload.setAbilities(result.getAbilities() == null ? new ArrayList() : result.getAbilities());
+        payload.setQuestions(result.getQuestions() == null ? new ArrayList() : result.getQuestions());
         boolean degraded = result.isEmpty();
         payload.setDegraded(degraded);
-        payload.setDegradedReason(degraded ? "资料预检未在时限内完成，已按固定轮次进行" : null);
+        payload.setDegradedReason(degraded ? "\u8d44\u6599\u9884\u68c0\u672a\u5728\u65f6\u9650\u5185\u5b8c\u6210\uff0c\u5df2\u6309\u56fa\u5b9a\u8f6e\u6b21\u8fdb\u884c" : null);
         payload.setStatus(degraded ? "EMPTY" : "READY");
         return payload;
     }
 
-    /**
-     * 创建会话时的预检载荷：生成在后台跑，这里先回 PENDING，前端轮询刷新。
-     */
     private InterviewPrecheck buildPendingPrecheckPayload() {
         InterviewPrecheck payload = new InterviewPrecheck();
         payload.setBrief(InterviewBrief.empty());
-        payload.setAbilities(new ArrayList<>());
-        payload.setQuestions(new ArrayList<>());
+        payload.setAbilities(new ArrayList<CoveragePlanItem>());
+        payload.setQuestions(new ArrayList<PrecheckQuestion>());
         payload.setDegraded(false);
         payload.setStatus("PENDING");
         return payload;
     }
 
-    /**
-     * 提交资料预检（T-11 / FR-04）。
-     *
-     * <p>「回答」与「跳过」走同一个接口：无论哪种，都会落库预检结果并生成开场首问，
-     * 会话从 PRECHECK 迁移到 OPENING。用户不填任何东西也不会被卡住。</p>
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
      */
     public PrecheckSubmitResponse submitPrecheck(Long userId, Long sessionId, InterviewPrecheckRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        if ("FINISHED".equals(asString(sessionData.get("status")))) {
-            throw new BusinessException("会话已结束，不能提交资料预检");
+        Map sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        if ("FINISHED".equals(this.asString(sessionData.get("status")))) {
+            throw new BusinessException("\u4f1a\u8bdd\u5df2\u7ed3\u675f\uff0c\u4e0d\u80fd\u63d0\u4ea4\u8d44\u6599\u9884\u68c0");
         }
-        InterviewPhase phase = resolvePhase(sessionData);
+        InterviewPhase phase = this.resolvePhase(sessionData);
         if (phase != null && phase != InterviewPhase.PRECHECK) {
-            throw new BusinessException(409, "资料预检已完成，无需重复提交");
+            throw new BusinessException(409, "\u8d44\u6599\u9884\u68c0\u5df2\u5b8c\u6210\uff0c\u65e0\u9700\u91cd\u590d\u63d0\u4ea4");
         }
         String submitLock = SESSION_KEY_PREFIX + sessionId + ":precheck-submit";
-        if (!Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(submitLock, "1", Duration.ofMinutes(5))))
-            throw new BusinessException(409, "请求正在处理中，请稍后重试");
-        try {
-        boolean skipped = request == null || Boolean.TRUE.equals(request.getSkipped());
-        List<InterviewPrecheckRequest.Answer> answers =
-                request == null || request.getAnswers() == null ? List.of() : request.getAnswers();
-
-        String sessionKey = SESSION_KEY_PREFIX + sessionId;
-        stringRedisTemplate.opsForHash().put(sessionKey, "precheckAnswers", serializeJson(answers));
-        stringRedisTemplate.opsForHash().put(sessionKey, "precheckSkipped", String.valueOf(skipped));
-        if (skipped) writeSessionPatch(sessionId, Map.of("precheckCommitted", "true", "precheckSkipped", "true"));
-
-        String mode = asString(sessionData.get("mode"));
-        String style = asString(sessionData.get("style"));
-        String jobTitle = asString(sessionData.get("title"));
-        String jdText = asString(sessionData.get("jdText"));
-        String resumeContext = asString(sessionData.get("resumeContext"));
-        InterviewScene scene = resolveScene(sessionData);
-        List<String> algoSteps = parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
-        // 赶得上就等后台预检完成，把 brief 与清单带进开场；赶不上走降级，不阻塞用户
-        PrecheckResult awaited = skipped ? null : awaitPrecheck(sessionId);
-        Map<Object, Object> latest = stringRedisTemplate.opsForHash().entries(SESSION_KEY_PREFIX + sessionId);
-        Map<Object, Object> effectiveSession = (latest == null || latest.isEmpty()) ? sessionData : latest;
-
-        boolean coverageActive = isCoverageDrivenEnabled(effectiveSession);
-        Map<String, String> frozen = new HashMap<>();
-        frozen.put("precheckCommitted", "true");
-        frozen.put("precheckSkipped", String.valueOf(skipped));
-        frozen.put(FIELD_COVERAGE_DRIVEN, String.valueOf(coverageActive));
-        if ("PENDING".equals(asString(effectiveSession.get("precheckStatus")))) frozen.put("precheckStatus", "EMPTY");
-        if (!coverageActive) frozen.put("coverageStatus", "EMPTY");
-        writeSessionPatch(sessionId, frozen);
-        effectiveSession.putAll(frozen);
-        int plannedTurns = resolveTurnPolicy(effectiveSession).getTurnLimit();
-        SessionStageFlow stageFlow = buildStageFlow(mode, algoSteps, plannedTurns);
-        String openingBrief = buildOpeningPlan(mode, stageFlow, plannedTurns);
-        InterviewBrief confirmedBrief = parseBrief(effectiveSession.get(FIELD_BRIEF));
-        if (confirmedBrief == null) confirmedBrief = InterviewBrief.empty();
-        confirmedBrief.setAnswers(answers);
-        String confirmedJson = serializeJson(confirmedBrief);
-        stringRedisTemplate.opsForHash().put(sessionKey, FIELD_BRIEF, confirmedJson);
-        interviewSessionMapper.upsertPrecheckArtifacts(sessionId, confirmedJson, serializeJson(parseCoveragePlan(effectiveSession.get("coveragePlan"))));
-        effectiveSession.put(FIELD_BRIEF, confirmedJson);
-        String firstContent = buildFirstQuestion(mode, jobTitle, style, algoSteps, scene, openingBrief);
-        InterviewTurnPlan.TurnGoal firstGoal = resolveTurnPolicy(effectiveSession).getTurnPlan().goalOf(1);
-        if (firstGoal != null && firstGoal.getAbility() != null)
-            firstContent = "我是本场面试官，今天按" + scene.summary() + "的场景进行面试。本场" + openingBrief
-                    + "。第一问：请结合你自己的经历，说明「" + firstGoal.getAbility() + "」的基本原理和使用场景。";
-        try {
-            String aiContent = deepSeekService.generateOpeningQuestion(
-                    jobTitle, mode, style, jdText, resumeContext,
-                    buildOpeningContext(scene, effectiveSession, answers, awaited) + "；第一问必须围绕："
-                            + buildTurnGoalBrief(resolveTurnPolicy(effectiveSession), 1), openingBrief);
-            if (aiContent != null && !aiContent.isBlank()) {
-                firstContent = sanitizeOpening(aiContent);
-            }
-        } catch (Exception ex) {
-            log.warn("DeepSeek opening generation failed after precheck, fallback to template. sessionId={}, reason={}",
-                    sessionId, ex.getMessage());
+        if (!Boolean.TRUE.equals(this.stringRedisTemplate.opsForValue().setIfAbsent(submitLock, "1", Duration.ofMinutes(5L)))) {
+            throw new BusinessException(409, "\u8bf7\u6c42\u6b63\u5728\u5904\u7406\u4e2d\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
         }
-
-        LocalDateTime now = LocalDateTime.now();
-        String createdAt = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        Long messageId = nextMessageId();
-        persistFirstMessage(sessionId, messageId, firstContent, createdAt);
-        persistRuntimePatch(sessionId, Map.of(FIELD_COVERAGE_DRIVEN,
-                String.valueOf(isCoverageDrivenEnabled(effectiveSession))));
-        // 预检完成 → 进入 OPENING，等待候选人首次作答
-        advancePhase(sessionId, InterviewPhase.OPENING);
-
-        PrecheckSubmitResponse response = new PrecheckSubmitResponse();
-        response.setSessionId(sessionId);
-        response.setFirstMessage(buildFirstMessage(messageId, firstContent, createdAt));
-        response.setBrief(parseBrief(effectiveSession.get(FIELD_BRIEF)));
-        response.setCoveragePlan(parseCoveragePlan(effectiveSession.get("coveragePlan")));
-        response.setSkipped(skipped);
-        response.setInterviewPhase(InterviewPhase.OPENING.name());
-        return response;
-        } finally { stringRedisTemplate.delete(submitLock); }
+        try {
+            boolean skipped = request == null || Boolean.TRUE.equals(request.getSkipped());
+            List<InterviewPrecheckRequest.Answer> answers = request == null || request.getAnswers() == null ? List.of() : request.getAnswers();
+            String sessionKey = SESSION_KEY_PREFIX + sessionId;
+            this.stringRedisTemplate.opsForHash().put(sessionKey, "precheckAnswers", this.serializeJson(answers));
+            this.stringRedisTemplate.opsForHash().put(sessionKey, "precheckSkipped", String.valueOf(skipped));
+            if (skipped) {
+                this.writeSessionPatch(sessionId, Map.of("precheckCommitted", "true", "precheckSkipped", "true"));
+            }
+            String mode = this.asString(sessionData.get("mode"));
+            String style = this.asString(sessionData.get("style"));
+            String jobTitle = this.asString(sessionData.get("title"));
+            String jdText = this.asString(sessionData.get("jdText"));
+            String resumeContext = this.asString(sessionData.get("resumeContext"));
+            InterviewScene scene = this.resolveScene(sessionData);
+            List<String> algoSteps = this.parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
+            PrecheckResult awaited = skipped ? null : this.awaitPrecheck(sessionId);
+            Map latest = this.stringRedisTemplate.opsForHash().entries((SESSION_KEY_PREFIX + sessionId));
+            Map effectiveSession = latest == null || latest.isEmpty() ? sessionData : latest;
+            boolean coverageActive = this.isCoverageDrivenEnabled(effectiveSession);
+            HashMap<String, String> frozen = new HashMap<String, String>();
+            frozen.put("precheckCommitted", "true");
+            frozen.put("precheckSkipped", String.valueOf(skipped));
+            frozen.put(FIELD_COVERAGE_DRIVEN, String.valueOf(coverageActive));
+            if ("PENDING".equals(this.asString(effectiveSession.get("precheckStatus")))) {
+                frozen.put("precheckStatus", "EMPTY");
+            }
+            if (!coverageActive) {
+                frozen.put("coverageStatus", "EMPTY");
+            }
+            this.writeSessionPatch(sessionId, frozen);
+            effectiveSession.putAll(frozen);
+            int plannedTurns = this.resolveTurnPolicy(effectiveSession).getTurnLimit();
+            SessionStageFlow stageFlow = this.buildStageFlow(mode, algoSteps, plannedTurns);
+            String openingBrief = this.buildOpeningPlan(mode, stageFlow, plannedTurns);
+            InterviewBrief confirmedBrief = this.parseBrief(effectiveSession.get(FIELD_BRIEF));
+            if (confirmedBrief == null) {
+                confirmedBrief = InterviewBrief.empty();
+            }
+            confirmedBrief.setAnswers(answers);
+            String confirmedJson = this.serializeJson(confirmedBrief);
+            this.stringRedisTemplate.opsForHash().put(sessionKey, FIELD_BRIEF, confirmedJson);
+            this.interviewSessionMapper.upsertPrecheckArtifacts(sessionId, confirmedJson, this.serializeJson(this.parseCoveragePlan(effectiveSession.get("coveragePlan"))));
+            effectiveSession.put(FIELD_BRIEF, confirmedJson);
+            Object firstContent = this.buildFirstQuestion(mode, jobTitle, style, algoSteps, scene, openingBrief);
+            InterviewTurnPlan.TurnGoal firstGoal = this.resolveTurnPolicy(effectiveSession).getTurnPlan().goalOf(1);
+            if (firstGoal != null && firstGoal.getAbility() != null) {
+                firstContent = "\u6211\u662f\u672c\u573a\u9762\u8bd5\u5b98\uff0c\u4eca\u5929\u6309" + scene.summary() + "\u7684\u573a\u666f\u8fdb\u884c\u9762\u8bd5\u3002\u672c\u573a" + openingBrief + "\u3002\u7b2c\u4e00\u95ee\uff1a\u8bf7\u7ed3\u5408\u4f60\u81ea\u5df1\u7684\u7ecf\u5386\uff0c\u8bf4\u660e\u300c" + firstGoal.getAbility() + "\u300d\u7684\u57fa\u672c\u539f\u7406\u548c\u4f7f\u7528\u573a\u666f\u3002";
+            }
+            try {
+                String aiContent = this.deepSeekService.generateOpeningQuestion(jobTitle, mode, style, jdText, resumeContext, this.buildOpeningContext(scene, effectiveSession, answers, awaited) + "\uff1b\u7b2c\u4e00\u95ee\u5fc5\u987b\u56f4\u7ed5\uff1a" + this.buildTurnGoalBrief(this.resolveTurnPolicy(effectiveSession), 1), openingBrief);
+                if (aiContent != null && !aiContent.isBlank()) {
+                    firstContent = this.sanitizeOpening(aiContent);
+                }
+            }
+            catch (Exception ex) {
+                log.warn("DeepSeek opening generation failed after precheck, fallback to template. sessionId={}, reason={}", sessionId, ex.getMessage());
+            }
+            LocalDateTime now = LocalDateTime.now();
+            String createdAt = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            Long messageId = this.nextMessageId();
+            this.persistFirstMessage(sessionId, messageId, (String)firstContent, createdAt);
+            this.persistRuntimePatch(sessionId, Map.of(FIELD_COVERAGE_DRIVEN, String.valueOf(this.isCoverageDrivenEnabled(effectiveSession))));
+            this.advancePhase(sessionId, InterviewPhase.OPENING);
+            PrecheckSubmitResponse response = new PrecheckSubmitResponse();
+            response.setSessionId(sessionId);
+            response.setFirstMessage(this.buildFirstMessage(messageId, (String)firstContent, createdAt));
+            response.setBrief(this.parseBrief(effectiveSession.get(FIELD_BRIEF)));
+            response.setCoveragePlan(this.parseCoveragePlan(effectiveSession.get("coveragePlan")));
+            response.setSkipped(skipped);
+            response.setInterviewPhase(InterviewPhase.OPENING.name());
+            PrecheckSubmitResponse precheckSubmitResponse = response;
+            return precheckSubmitResponse;
+        }
+        finally {
+            this.stringRedisTemplate.delete(submitLock);
+        }
     }
 
-    /**
-     * 预检完成前的会话快照：清单还没写好时按最少轮数推导。
-     */
     private Map<Object, Object> effectiveSessionPrecheck(Map<Object, Object> sessionData) {
-        Map<Object, Object> latest = stringRedisTemplate.opsForHash().entries(SESSION_KEY_PREFIX + resolveSessionIdFromData(sessionData));
-        return (latest == null || latest.isEmpty()) ? sessionData : latest;
+        Map latest = this.stringRedisTemplate.opsForHash().entries((SESSION_KEY_PREFIX + this.resolveSessionIdFromData(sessionData)));
+        return latest == null || latest.isEmpty() ? sessionData : latest;
     }
 
     private Long resolveSessionIdFromData(Map<Object, Object> sessionData) {
         return ServiceUtils.toLongOrNull(sessionData.get("id"));
     }
 
-    /**
-     * 等待后台预检任务（最多 5 秒）。赶得上就用它的 brief，赶不上就按降级继续。
-     */
     private PrecheckResult awaitPrecheck(Long sessionId) {
-        CompletableFuture<PrecheckResult> future = pendingPrechecks.get(sessionId);
+        CompletableFuture<PrecheckResult> future = this.pendingPrechecks.get(sessionId);
         if (future == null) {
             return null;
         }
         try {
-            return future.get(PRECHECK_AWAIT_MS, TimeUnit.MILLISECONDS);
-        } catch (Exception ex) {
+            return future.get(5000L, TimeUnit.MILLISECONDS);
+        }
+        catch (Exception ex) {
             log.info("Precheck not ready within budget, continue with degraded context. sessionId={}", sessionId);
             return null;
         }
     }
 
-    /**
-     * 开场上下文 = 场景 + brief 摘要 + 用户补充回答，让首问能接着预检结果往下问。
-     */
-    private String buildOpeningContext(InterviewScene scene, Map<Object, Object> sessionData,
-                                       List<InterviewPrecheckRequest.Answer> answers, PrecheckResult awaited) {
+    private String buildOpeningContext(InterviewScene scene, Map<Object, Object> sessionData, List<InterviewPrecheckRequest.Answer> answers, PrecheckResult awaited) {
+        InterviewBrief brief;
         StringBuilder sb = new StringBuilder(scene.describe());
-        InterviewBrief brief = awaited != null && awaited.getBrief() != null
-                ? awaited.getBrief()
-                : parseBrief(sessionData.get(FIELD_BRIEF));
+        InterviewBrief interviewBrief = brief = awaited != null && awaited.getBrief() != null ? awaited.getBrief() : this.parseBrief(sessionData.get(FIELD_BRIEF));
         if (brief != null && brief.getSummary() != null && !brief.getSummary().isBlank()) {
-            sb.append("；已确认的候选人画像：").append(brief.getSummary());
+            sb.append("\uff1b\u5df2\u786e\u8ba4\u7684\u5019\u9009\u4eba\u753b\u50cf\uff1a").append(brief.getSummary());
         }
         StringBuilder answered = new StringBuilder();
         for (InterviewPrecheckRequest.Answer answer : answers) {
-            if (answer == null) {
-                continue;
-            }
-            String text = trimToNull(answer.getAnswer());
-            if (text == null) {
-                continue;
-            }
+            String text;
+            if (answer == null || (text = this.trimToNull(answer.getAnswer())) == null) continue;
             if (answered.length() > 0) {
-                answered.append("；");
+                answered.append("\uff1b");
             }
             answered.append(text);
         }
         if (answered.length() > 0) {
-            sb.append("；候选人补充说明：").append(answered);
+            sb.append("\uff1b\u5019\u9009\u4eba\u8865\u5145\u8bf4\u660e\uff1a").append((CharSequence)answered);
         }
         return sb.toString();
     }
 
     private InterviewBrief parseBrief(Object raw) {
-        String json = trimToNull(asString(raw));
+        String json = this.trimToNull(this.asString(raw));
         if (json == null) {
             return InterviewBrief.empty();
         }
         try {
-            InterviewBrief brief = objectMapper.readValue(json, InterviewBrief.class);
+            InterviewBrief brief = (InterviewBrief)this.objectMapper.readValue(json, InterviewBrief.class);
             return brief == null ? InterviewBrief.empty() : brief;
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to parse brief, treat as empty. reason={}", ex.getMessage());
             return InterviewBrief.empty();
         }
     }
 
-    /** 文本截断（T-15 输入约束用）：超长按字数截断并补省略号 */
     private String truncateForPrompt(String text, int max) {
-        String value = trimToNull(text);
+        String value = this.trimToNull(text);
         if (value == null) {
-            return "无";
+            return "\u65e0";
         }
-        return value.length() <= max ? value : value.substring(0, max) + "…";
+        return value.length() <= max ? value : value.substring(0, max) + "\u2026";
     }
 
-    // ────────────────────────── 弱项续练与题库跳转（T-16） ──────────────────────────
-
-    /**
-     * 创建专项续练会话（T-16 / FR-12 / D-4）。
-     *
-     * <p>继承来源会话的模式、场景与资料，绑定一项弱项能力，固定 3 轮三角度且不早停。
-     * 额度不足直接阻断并给出引导（EX-11）；来源会话必须属于当前用户（安全要求）。</p>
-     */
     public CreateInterviewSessionResponse createRetrainSession(Long userId, RetrainSessionRequest request) {
         if (request == null || request.getSourceSessionId() == null) {
-            throw new BusinessException("参数错误：sourceSessionId 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1asourceSessionId \u4e0d\u80fd\u4e3a\u7a7a");
         }
         Long sourceSessionId = request.getSourceSessionId();
-        // 归属校验：读不到即视为不存在或不属于本人
-        Map<Object, Object> source = getSessionDataWithPermissionCheck(userId, sourceSessionId);
+        Map<Object, Object> source = this.getSessionDataWithPermissionCheck(userId, sourceSessionId);
         if (source == null || source.isEmpty()) {
-            throw new BusinessException(404, "来源会话不存在或无权访问");
+            throw new BusinessException(404, "\u6765\u6e90\u4f1a\u8bdd\u4e0d\u5b58\u5728\u6216\u65e0\u6743\u8bbf\u95ee");
         }
-
-        String ability = resolveRetrainAbility(request.getAbility(), source);
+        String ability = this.resolveRetrainAbility(request.getAbility(), source);
         if (ability == null) {
-            throw new BusinessException("来源会话里没有可续练的能力项，无法创建专项练习");
+            throw new BusinessException("\u6765\u6e90\u4f1a\u8bdd\u91cc\u6ca1\u6709\u53ef\u7eed\u7ec3\u7684\u80fd\u529b\u9879\uff0c\u65e0\u6cd5\u521b\u5efa\u4e13\u9879\u7ec3\u4e60");
         }
-
-        // 额度校验（EX-11）：专项续练占用一次面试额度，不足则阻断并引导
-        boolean quotaExhausted = consumeInterviewQuota(userId);
+        boolean quotaExhausted = this.consumeInterviewQuota(userId);
         if (quotaExhausted) {
-            throw new BusinessException("今日面试次数已用完，明天再来或联系管理员发放额外次数");
+            throw new BusinessException("\u4eca\u65e5\u9762\u8bd5\u6b21\u6570\u5df2\u7528\u5b8c\uff0c\u660e\u5929\u518d\u6765\u6216\u8054\u7cfb\u7ba1\u7406\u5458\u53d1\u653e\u989d\u5916\u6b21\u6570");
         }
-
-        String mode = defaultString(asString(source.get("mode")), "COMPREHENSIVE");
-        String style = defaultString(asString(source.get("style")), "GUIDED");
-        String simulationMode = resolveStoredSimulationMode(source);
-        InterviewFeatureFlags featureFlags = resolveFeatureFlags(source);
-        InterviewScene scene = resolveScene(source);
-        String jdText = asString(source.get("jdText"));
-        String resumeContext = asString(source.get("resumeContext"));
-        String title = ability + "专项 - 模拟面试";
-
-        Long sessionId = stringRedisTemplate.opsForValue().increment(SESSION_ID_KEY);
+        String mode = this.defaultString(this.asString(source.get("mode")), "COMPREHENSIVE");
+        String style = this.defaultString(this.asString(source.get("style")), "GUIDED");
+        String simulationMode = this.resolveStoredSimulationMode(source);
+        InterviewFeatureFlags featureFlags = this.resolveFeatureFlags(source);
+        InterviewScene scene = this.resolveScene(source);
+        String jdText = this.asString(source.get("jdText"));
+        String resumeContext = this.asString(source.get("resumeContext"));
+        String title = ability + "\u4e13\u9879 - \u6a21\u62df\u9762\u8bd5";
+        Long sessionId = this.stringRedisTemplate.opsForValue().increment(SESSION_ID_KEY);
         if (sessionId == null) {
-            throw new BusinessException(500, "服务器内部错误");
+            throw new BusinessException(500, "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef");
         }
         LocalDateTime now = LocalDateTime.now();
-        String sessionCode = buildSessionCode(now, sessionId);
-        List<String> algoFlowSteps = parseAlgoFlowSteps(source.get("algoFlowSteps"));
-
-        // 专项会话不重跑预检：资料与能力项已继承，直接开场
-        persistSession(userId, sessionId, sessionCode, title, mode, style,
-                buildRetrainWelcomeText(ability), jdText, resumeContext, "", algoFlowSteps, now,
-                simulationMode, featureFlags, scene, new PrecheckResult(), sourceSessionId, ability);
-        // 专项会话：预检状态直接落到 EMPTY（无预检产物），轮次由来源会话派生固定 3 轮
-        Map<String, String> sessionPayload = new HashMap<>();
+        String sessionCode = this.buildSessionCode(now, sessionId);
+        List<String> algoFlowSteps = this.parseAlgoFlowSteps(source.get("algoFlowSteps"));
+        this.persistSession(userId, sessionId, sessionCode, title, mode, style, this.buildRetrainWelcomeText(ability), jdText, resumeContext, "", algoFlowSteps, now, simulationMode, featureFlags, scene, new PrecheckResult(), sourceSessionId, ability);
+        HashMap<String, String> sessionPayload = new HashMap<String, String>();
         sessionPayload.put("precheckStatus", "EMPTY");
         sessionPayload.put("coverageStatus", "EMPTY");
         sessionPayload.put(FIELD_COVERAGE_DRIVEN, "false");
-        stringRedisTemplate.opsForHash().putAll(SESSION_KEY_PREFIX + sessionId, sessionPayload);
-
-        SessionStageFlow stageFlow = buildStageFlow(mode, algoFlowSteps, RETRAIN_TOTAL_TURNS);
-        String openingBrief = buildOpeningPlan(mode, stageFlow, RETRAIN_TOTAL_TURNS);
-        String firstContent = "我是本场专项面试官。本场" + openingBrief + "。第一问：请说明「" + ability + "」的基本原理及适用条件。";
+        this.stringRedisTemplate.opsForHash().putAll((SESSION_KEY_PREFIX + sessionId), sessionPayload);
+        SessionStageFlow stageFlow = this.buildStageFlow(mode, algoFlowSteps, 3);
+        String openingBrief = this.buildOpeningPlan(mode, stageFlow, 3);
+        Object firstContent = "\u6211\u662f\u672c\u573a\u4e13\u9879\u9762\u8bd5\u5b98\u3002\u672c\u573a" + openingBrief + "\u3002\u7b2c\u4e00\u95ee\uff1a\u8bf7\u8bf4\u660e\u300c" + ability + "\u300d\u7684\u57fa\u672c\u539f\u7406\u53ca\u9002\u7528\u6761\u4ef6\u3002";
         try {
-            String aiContent = deepSeekService.generateOpeningQuestion(
-                    ability, mode, style, jdText, resumeContext,
-                    buildRetrainOpeningContext(ability, scene), openingBrief);
+            String aiContent = this.deepSeekService.generateOpeningQuestion(ability, mode, style, jdText, resumeContext, this.buildRetrainOpeningContext(ability, scene), openingBrief);
             if (aiContent != null && !aiContent.isBlank()) {
-                firstContent = sanitizeOpening(aiContent);
+                firstContent = this.sanitizeOpening(aiContent);
             }
-        } catch (Exception ex) {
-            log.warn("Retrain opening generation failed, fallback to template. sessionId={}, reason={}",
-                    sessionId, ex.getMessage());
+        }
+        catch (Exception ex) {
+            log.warn("Retrain opening generation failed, fallback to template. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
         LocalDateTime messageTime = LocalDateTime.now();
         String createdAt = messageTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        Long messageId = nextMessageId();
-        persistFirstMessage(sessionId, messageId, firstContent, createdAt);
-        advancePhase(sessionId, InterviewPhase.OPENING);
-
+        Long messageId = this.nextMessageId();
+        this.persistFirstMessage(sessionId, messageId, (String)firstContent, createdAt);
+        this.advancePhase(sessionId, InterviewPhase.OPENING);
         CreateInterviewSessionResponse response = new CreateInterviewSessionResponse();
         response.setSessionId(sessionId);
         response.setSessionCode(sessionCode);
         response.setTitle(title);
         response.setMode(mode);
         response.setStatus("IN_PROGRESS");
-        response.setQuotaExhausted(false);
-        response.setWelcomeText(buildRetrainWelcomeText(ability));
-        response.setAlgoFlow(buildAlgoFlow(mode, algoFlowSteps));
+        response.setQuotaExhausted(Boolean.valueOf(false));
+        response.setWelcomeText(this.buildRetrainWelcomeText(ability));
+        response.setAlgoFlow(this.buildAlgoFlow(mode, algoFlowSteps));
         response.setStageFlow(stageFlow);
-        response.setFirstMessage(buildFirstMessage(messageId, firstContent, createdAt));
+        response.setFirstMessage(this.buildFirstMessage(messageId, (String)firstContent, createdAt));
         response.setInterviewPhase(InterviewPhase.OPENING.name());
         response.setSimulationMode(simulationMode);
         response.setFeatureFlags(featureFlags);
-        applyScene(response, scene);
+        this.applyScene(response, scene);
         boolean training = SIMULATION_MODE_TRAINING.equals(simulationMode);
-        response.setHintRemaining(training ? TRAINING_ACTION_LIMIT : 0);
-        response.setRephraseRemaining(training ? TRAINING_ACTION_LIMIT : 0);
+        response.setHintRemaining(Integer.valueOf(training ? 2 : 0));
+        response.setRephraseRemaining(Integer.valueOf(training ? 2 : 0));
         response.setRetrainAbility(ability);
         response.setRetrainSourceSessionId(sourceSessionId);
         return response;
     }
 
-    /**
-     * 专项能力项的确定（T-16）：指定优先，否则取来源会话里最弱的一项。
-     *
-     * <p>判定顺序：覆盖清单里未覆盖的能力 → 覆盖清单里第一个 → 评估里分数最低的维度。</p>
-     */
     String resolveRetrainAbility(String requested, Map<Object, Object> source) {
-        String explicit = trimToNull(requested);
+        String explicit = this.trimToNull(requested);
         if (explicit != null) {
             return explicit;
         }
-        for (CoveragePlanItem item : parseCoveragePlan(source.get("coveragePlan"))) {
-            if (item != null && item.getAbility() != null && !Boolean.TRUE.equals(item.getCovered())) {
-                return item.getAbility();
-            }
+        for (CoveragePlanItem item : this.parseCoveragePlan(source.get("coveragePlan"))) {
+            if (item == null || item.getAbility() == null || Boolean.TRUE.equals(item.getCovered())) continue;
+            return item.getAbility();
         }
-        for (CoveragePlanItem item : parseCoveragePlan(source.get("coveragePlan"))) {
-            if (item != null && item.getAbility() != null) {
-                return item.getAbility();
-            }
+        for (CoveragePlanItem item : this.parseCoveragePlan(source.get("coveragePlan"))) {
+            if (item == null || item.getAbility() == null) continue;
+            return item.getAbility();
         }
-        String evaluationJson = trimToNull(asString(source.get("evaluation")));
+        String evaluationJson = this.trimToNull(this.asString(source.get("evaluation")));
         if (evaluationJson != null) {
             try {
-                EvaluateInterviewResponse evaluation = objectMapper.readValue(evaluationJson,
-                        EvaluateInterviewResponse.class);
-                List<EvaluateInterviewResponse.DimensionScore> dimensions = selectSampleAnswerTargets(evaluation);
+                EvaluateInterviewResponse evaluation = (EvaluateInterviewResponse)this.objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
+                List<EvaluateInterviewResponse.DimensionScore> dimensions = this.selectSampleAnswerTargets(evaluation);
                 if (!dimensions.isEmpty()) {
                     return dimensions.get(0).getName();
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 log.warn("Failed to resolve retrain ability from evaluation. reason={}", ex.getMessage());
             }
         }
         return null;
     }
 
-    /** 专项开场的上下文：明确本场只围绕该能力 */
     private String buildRetrainOpeningContext(String ability, InterviewScene scene) {
-        return scene.describe() + "；本场是专项续练，只围绕「" + ability + "」这一项能力展开，不要扩散到其他能力。";
+        return scene.describe() + "\uff1b\u672c\u573a\u662f\u4e13\u9879\u7eed\u7ec3\uff0c\u53ea\u56f4\u7ed5\u300c" + ability + "\u300d\u8fd9\u4e00\u9879\u80fd\u529b\u5c55\u5f00\uff0c\u4e0d\u8981\u6269\u6563\u5230\u5176\u4ed6\u80fd\u529b\u3002";
     }
 
     private String buildRetrainWelcomeText(String ability) {
-        return "这是一场针对「" + ability + "」的专项续练，共 " + RETRAIN_TOTAL_TURNS
-                + " 轮，分别从原理、落地、取舍三个角度追问同一项能力。准备好后我们开始。";
+        return "\u8fd9\u662f\u4e00\u573a\u9488\u5bf9\u300c" + ability + "\u300d\u7684\u4e13\u9879\u7eed\u7ec3\uff0c\u5171 3 \u8f6e\uff0c\u5206\u522b\u4ece\u539f\u7406\u3001\u843d\u5730\u3001\u53d6\u820d\u4e09\u4e2a\u89d2\u5ea6\u8ffd\u95ee\u540c\u4e00\u9879\u80fd\u529b\u3002\u51c6\u5907\u597d\u540e\u6211\u4eec\u5f00\u59cb\u3002";
     }
 
-    /**
-     * 消耗一次面试额度（T-16 抽取）：优先用赠送额度，其次每日基础额度。
-     *
-     * @return true 表示额度已用尽
-     */
     boolean consumeInterviewQuota(Long userId) {
-        boolean consumedExtra = userMapper.decrementExtraInterviewQuota(userId) > 0;
+        boolean consumedExtra;
+        boolean bl = consumedExtra = this.userMapper.decrementExtraInterviewQuota(userId) > 0;
         if (consumedExtra) {
             return false;
         }
-        String dailyKey = "interview:daily:" + userId + ":" + LocalDate.now();
-        Long dailyCount = redisUtil.incrementWithExpiry(dailyKey, Duration.ofDays(1));
-        int baseMaxDaily = checkinService.getContinuousDays(userId) >= 7 ? 7 : 6;
-        return dailyCount != null && dailyCount > baseMaxDaily;
+        String dailyKey = "interview:daily:" + userId + ":" + String.valueOf(LocalDate.now());
+        Long dailyCount = this.redisUtil.incrementWithExpiry(dailyKey, Duration.ofDays(1L));
+        int baseMaxDaily = this.checkinService.getContinuousDays(userId) >= 7 ? 7 : 6;
+        return dailyCount != null && dailyCount > (long)baseMaxDaily;
     }
 
-    /**
-     * 能力 → 题库映射（T-16 / EX-12）。
-     *
-     * <p>按能力关键词做模糊匹配；没有命中时 count=0，前端把入口置灰。</p>
-     */
     public RelatedQuestionsResponse getRelatedQuestions(Long userId, Long sessionId, String ability) {
-        getSessionDataWithPermissionCheck(userId, sessionId);
+        this.getSessionDataWithPermissionCheck(userId, sessionId);
         RelatedQuestionsResponse response = new RelatedQuestionsResponse();
-        String target = trimToNull(ability);
+        String target = this.trimToNull(ability);
         if (target == null) {
-            // 没指定能力时，取来源会话里绑定或最弱的一项
-            Map<Object, Object> source = getSessionDataWithPermissionCheck(userId, sessionId);
-            target = resolveRetrainAbility(null, source);
+            Map<Object, Object> source = this.getSessionDataWithPermissionCheck(userId, sessionId);
+            target = this.resolveRetrainAbility(null, source);
         }
         response.setAbility(target);
         response.setPracticePath("/app/practice");
@@ -801,65 +691,52 @@ public class InterviewService {
             response.setCount(0);
             return response;
         }
-        List<String> keywords = extractAbilityKeywords(target);
-        List<RelatedQuestionsResponse.Question> matched = new ArrayList<>();
+        List<String> keywords = this.extractAbilityKeywords(target);
+        ArrayList<RelatedQuestionsResponse.Question> matched = new ArrayList<RelatedQuestionsResponse.Question>();
         for (String keyword : keywords) {
-            List<Map<String, Object>> rows = questionMapper.searchByKeyword(keyword, 5);
-            if (rows == null) {
-                continue;
-            }
+            List<Map<String, Object>> rows = this.questionMapper.searchByKeyword(keyword, 5);
+            if (rows == null) continue;
             for (Map<String, Object> row : rows) {
                 RelatedQuestionsResponse.Question question = new RelatedQuestionsResponse.Question();
                 question.setId(ServiceUtils.toLongOrNull(row.get("id")));
                 question.setModuleId(ServiceUtils.toLongOrNull(row.get("moduleId")));
-                String stem = asString(row.get("stem"));
+                String stem = this.asString(row.get("stem"));
                 question.setStem(stem == null ? null : (stem.length() > 80 ? stem.substring(0, 80) : stem));
                 question.setDifficulty(ServiceUtils.toIntegerOrNull(row.get("difficulty")));
                 question.setMatchedKeyword(keyword);
-                boolean duplicated = matched.stream().anyMatch(existing -> existing.getId() != null
-                        && existing.getId().equals(question.getId()));
-                if (!duplicated) {
-                    matched.add(question);
-                }
+                boolean duplicated = matched.stream().anyMatch(existing -> existing.getId() != null && existing.getId().equals(question.getId()));
+                if (duplicated) continue;
+                matched.add(question);
             }
-            if (matched.size() >= 8) {
-                break;
-            }
+            if (matched.size() < 8) continue;
+            break;
         }
         response.setQuestions(matched);
         response.setCount(matched.size());
         return response;
     }
 
-    /**
-     * 能力项拆关键词（T-16）：把「分库分表与数据倾斜治理」拆成可检索的短词。
-     */
     List<String> extractAbilityKeywords(String ability) {
-        List<String> keywords = new ArrayList<>();
-        String trimmed = trimToNull(ability);
+        ArrayList<String> keywords = new ArrayList<String>();
+        String trimmed = this.trimToNull(ability);
         if (trimmed == null) {
             return keywords;
         }
-        // 去掉连接词与描述性虚词，只留实词
-        String cleaned = trimmed.replaceAll("[与和、，,及以的等]", " ").trim();
+        String cleaned = trimmed.replaceAll("[\u4e0e\u548c\u3001\uff0c,\u53ca\u4ee5\u7684\u7b49]", " ").trim();
         for (String part : cleaned.split("\\s+")) {
             String word = part.trim();
-            if (word.length() >= 2 && !keywords.contains(word)) {
-                keywords.add(word);
-            }
+            if (word.length() < 2 || keywords.contains(word)) continue;
+            keywords.add(word);
         }
-        // 中文没有空格分词：长词再切出前缀与后缀（如「数据一致性治理」→「数据一」「治理」）
-        for (String word : new ArrayList<>(keywords)) {
-            if (word.length() >= 5) {
-                String prefix = word.substring(0, 3);
-                String suffix = word.substring(word.length() - 3);
-                if (!keywords.contains(prefix)) {
-                    keywords.add(prefix);
-                }
-                if (!keywords.contains(suffix)) {
-                    keywords.add(suffix);
-                }
+        for (String word : new ArrayList<String>(keywords)) {
+            if (word.length() < 5) continue;
+            String prefix = word.substring(0, 3);
+            String suffix = word.substring(word.length() - 3);
+            if (!keywords.contains(prefix)) {
+                keywords.add(prefix);
             }
+            if (keywords.contains(suffix)) continue;
+            keywords.add(suffix);
         }
         if (keywords.isEmpty() && trimmed.length() >= 2) {
             keywords.add(trimmed.substring(0, Math.min(4, trimmed.length())));
@@ -870,149 +747,117 @@ public class InterviewService {
         return keywords.size() > 5 ? keywords.subList(0, 5) : keywords;
     }
 
-    // ────────────────────────── 参考答法（T-15） ──────────────────────────
-
-    /**
-     * 总分落库后异步生成参考答法（T-15）。
-     *
-     * <p>只给分数最低的两项预生成，且输入里不含任何对话正文——
-     * 成本与 token 增幅都按这个边界控制（RK-05 / NFR-02b）。
-     * 任务不依赖请求线程：关掉页面也会继续跑完（EX-18）。</p>
-     */
-    private void scheduleSampleAnswers(Long sessionId, Map<Object, Object> sessionData,
-                                       EvaluateInterviewResponse evaluation) {
-        if (!Boolean.TRUE.equals(resolveFeatureFlags(sessionData).getPrescriptionReport())) return;
-        List<EvaluateInterviewResponse.DimensionScore> targets = selectSampleAnswerTargets(evaluation);
+    private void scheduleSampleAnswers(Long sessionId, Map<Object, Object> sessionData, EvaluateInterviewResponse evaluation) {
+        if (!Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getPrescriptionReport())) {
+            return;
+        }
+        List<EvaluateInterviewResponse.DimensionScore> targets = this.selectSampleAnswerTargets(evaluation);
         if (targets.isEmpty()) {
             return;
         }
-        String jobTitle = asString(sessionData.get("title"));
-        String jdSummary = truncateForPrompt(asString(sessionData.get("jdText")), 100);
-        // 仅实际入队的场次需要轮询。旧报告即使分数较低也可能从未启动预生成。
+        String jobTitle = this.asString(sessionData.get("title"));
+        String jdSummary = this.truncateForPrompt(this.asString(sessionData.get("jdText")), 100);
         String queueKey = "interview:sample-queue:" + sessionId;
         try {
-            stringRedisTemplate.opsForValue().set(queueKey, "1", Duration.ofMinutes(5));
+            this.stringRedisTemplate.opsForValue().set(queueKey, "1", Duration.ofMinutes(5L));
             CompletableFuture.runAsync(() -> {
                 for (EvaluateInterviewResponse.DimensionScore dimension : targets) {
                     try {
-                        generateSampleAnswerIfAbsent(sessionId, sessionData, dimension, jobTitle, jdSummary);
-                    } catch (Exception ex) {
-                        log.warn("Sample answer generation failed. sessionId={}, dimension={}, reason={}",
-                                sessionId, dimension.getName(), ex.getMessage());
+                        this.generateSampleAnswerIfAbsent(sessionId, sessionData, dimension, jobTitle, jdSummary);
+                    }
+                    catch (Exception ex) {
+                        log.warn("Sample answer generation failed. sessionId={}, dimension={}, reason={}", new Object[]{sessionId, dimension.getName(), ex.getMessage()});
                     }
                 }
-            }, ASYNC_EXECUTOR).whenComplete((ignored, failure) -> stringRedisTemplate.delete(queueKey));
-        } catch (RuntimeException ex) {
+            }, ASYNC_EXECUTOR).whenComplete((ignored, failure) -> this.stringRedisTemplate.delete(queueKey));
+        }
+        catch (RuntimeException ex) {
             log.warn("Could not schedule sample answers. sessionId={}", sessionId, ex);
         }
     }
 
-    /**
-     * 选出需要生成答法的维度：按分数升序取最低两项。
-     *
-     * <p>证据不足（score 为 null）的维度不生成——没有锚点就没法做「你的原话 vs 建议表达」对照，
-     * 生成了也是空泛套话。</p>
-     */
     List<EvaluateInterviewResponse.DimensionScore> selectSampleAnswerTargets(EvaluateInterviewResponse evaluation) {
-        return evaluation == null || evaluation.getDimensions() == null
-                ? List.of() : sampleTargets(evaluation.getDimensions());
+        return evaluation == null || evaluation.getDimensions() == null ? List.of() : this.sampleTargets(evaluation.getDimensions());
     }
 
-    private List<EvaluateInterviewResponse.DimensionScore> sampleTargets(
-            List<EvaluateInterviewResponse.DimensionScore> dimensions) {
-        return dimensions.stream().filter(this::hasSampleEvidence)
-                .sorted(Comparator.comparingInt(EvaluateInterviewResponse.DimensionScore::getScore))
-                .limit(SAMPLE_ANSWER_PREGEN_COUNT).toList();
+    private List<EvaluateInterviewResponse.DimensionScore> sampleTargets(List<EvaluateInterviewResponse.DimensionScore> dimensions) {
+        return dimensions.stream().filter(this::hasSampleEvidence).sorted(Comparator.comparingInt(EvaluateInterviewResponse.DimensionScore::getScore)).limit(2L).toList();
     }
 
-    /**
-     * 幂等生成某个维度的参考答法：SETNX 保证同会话同维度只生成一次。
-     *
-     * <p>并发场景下后到者直接读缓存（EX-19），不会重复调模型。</p>
-     */
-    private SampleAnswerResponse.Item generateSampleAnswerIfAbsent(Long sessionId, Map<Object, Object> sessionData,
-                                                                    EvaluateInterviewResponse.DimensionScore dimension,
-                                                                    String jobTitle, String jdSummary) {
-        if (!hasSampleEvidence(dimension)) return sampleState("INSUFFICIENT", "本维度缺少作答证据，无法给出参考表达");
+    private SampleAnswerResponse.Item generateSampleAnswerIfAbsent(Long sessionId, Map<Object, Object> sessionData, EvaluateInterviewResponse.DimensionScore dimension, String jobTitle, String jdSummary) {
+        if (!this.hasSampleEvidence(dimension)) {
+            return this.sampleState("INSUFFICIENT", "\u672c\u7ef4\u5ea6\u7f3a\u5c11\u4f5c\u7b54\u8bc1\u636e\uff0c\u65e0\u6cd5\u7ed9\u51fa\u53c2\u8003\u8868\u8fbe");
+        }
         String dimensionName = dimension.getName();
         String cacheKey = SAMPLE_ANSWER_KEY_PREFIX + sessionId + ":" + dimensionName;
-        SampleAnswerResponse.Item cached = readStoredSampleAnswer(sessionId, sessionData, dimensionName);
+        SampleAnswerResponse.Item cached = this.readStoredSampleAnswer(sessionId, sessionData, dimensionName);
         if (cached != null && "READY".equals(cached.getStatus())) {
             return cached;
         }
-        // 占位：后到的并发请求看到 PENDING 会去读已有结果，不再重复生成
-        Boolean first = stringRedisTemplate.opsForValue().setIfAbsent(cacheKey, "PENDING", Duration.ofMinutes(5));
-        if (first == null || !first) {
+        Boolean first = this.stringRedisTemplate.opsForValue().setIfAbsent(cacheKey, "PENDING", Duration.ofMinutes(5L));
+        if (first == null || !first.booleanValue()) {
             return cached;
         }
         try {
-            List<String> quotes = new ArrayList<>();
+            ArrayList<String> quotes = new ArrayList<String>();
             if (dimension.getEvidence() != null) {
-                for (EvaluateInterviewResponse.EvidenceItem evidence : dimension.getEvidence().stream().limit(2).toList()) {
-                    if (evidence != null && trimToNull(evidence.getQuote()) != null) {
-                        quotes.add(evidence.getQuote());
-                    }
+                for (EvaluateInterviewResponse.EvidenceItem evidence : dimension.getEvidence().stream().limit(2L).toList()) {
+                    if (evidence == null || this.trimToNull(evidence.getQuote()) == null) continue;
+                    quotes.add(evidence.getQuote());
                 }
             }
-            DeepSeekService.SampleAnswer answer = deepSeekService.generateSampleAnswer(
-                    dimensionName, dimension.getComment(), quotes, jobTitle, jdSummary);
+            DeepSeekService.SampleAnswer answer = this.deepSeekService.generateSampleAnswer(dimensionName, dimension.getComment(), quotes, jobTitle, jdSummary);
             SampleAnswerResponse.Item item = new SampleAnswerResponse.Item();
-            if (answer == null || trimToNull(answer.getContent()) == null || answer.getKeyPoints() == null || answer.getKeyPoints().size() != 3
-                    || answer.getContent().codePointCount(0, answer.getContent().length()) < 60
-                    || answer.getContent().codePointCount(0, answer.getContent().length()) > 120)
-                throw new IllegalStateException("参考表达需包含三要素，正文60至120字");
+            if (answer == null || this.trimToNull(answer.getContent()) == null || answer.getKeyPoints() == null || answer.getKeyPoints().size() != 3 || answer.getContent().codePointCount(0, answer.getContent().length()) < 60 || answer.getContent().codePointCount(0, answer.getContent().length()) > 120) {
+                throw new IllegalStateException("\u53c2\u8003\u8868\u8fbe\u9700\u5305\u542b\u4e09\u8981\u7d20\uff0c\u6b63\u658760\u81f3120\u5b57");
+            }
             item.setStatus("READY");
             item.setContent(answer.getContent());
             item.setKeyPoints(answer.getKeyPoints());
             item.setEvidenceQuotes(quotes);
-            String json = serializeJson(item);
-            stringRedisTemplate.opsForValue().set(cacheKey, json, SAMPLE_ANSWER_TTL);
-            appendSampleAnswerToSession(sessionId, dimensionName, item);
+            String json = this.serializeJson(item);
+            this.stringRedisTemplate.opsForValue().set(cacheKey, json, SAMPLE_ANSWER_TTL);
+            this.appendSampleAnswerToSession(sessionId, dimensionName, item);
             return item;
-        } catch (Exception ex) {
-            // 失败时释放占位，允许用户按需重试
-            stringRedisTemplate.delete(cacheKey);
-            log.warn("Sample answer generation error. sessionId={}, dimension={}, reason={}",
-                    sessionId, dimensionName, ex.getMessage());
-            SampleAnswerResponse.Item error = sampleState("ERROR", "生成失败，点击重试");
-            appendSampleAnswerToSession(sessionId, dimensionName, error);
+        }
+        catch (Exception ex) {
+            this.stringRedisTemplate.delete(cacheKey);
+            log.warn("Sample answer generation error. sessionId={}, dimension={}, reason={}", new Object[]{sessionId, dimensionName, ex.getMessage()});
+            SampleAnswerResponse.Item error = this.sampleState("ERROR", "\u751f\u6210\u5931\u8d25\uff0c\u70b9\u51fb\u91cd\u8bd5");
+            this.appendSampleAnswerToSession(sessionId, dimensionName, error);
             return error;
         }
     }
 
-    /** 读取单个维度的答法缓存 */
     private SampleAnswerResponse.Item readSampleAnswerItem(String cacheKey) {
-        Object raw = stringRedisTemplate.opsForValue().get(cacheKey);
+        Object raw = this.stringRedisTemplate.opsForValue().get(cacheKey);
         if (raw == null) {
             return null;
         }
-        String text = asString(raw);
+        String text = this.asString(raw);
         if (text == null || text.isBlank() || "PENDING".equals(text)) {
             SampleAnswerResponse.Item pending = new SampleAnswerResponse.Item();
             pending.setStatus("PENDING");
             return pending;
         }
         try {
-            return objectMapper.readValue(text, SampleAnswerResponse.Item.class);
-        } catch (Exception ex) {
+            return (SampleAnswerResponse.Item)this.objectMapper.readValue(text, SampleAnswerResponse.Item.class);
+        }
+        catch (Exception ex) {
             log.warn("Failed to parse sample answer cache. reason={}", ex.getMessage());
             return null;
         }
     }
 
-    /** 答法汇总写回会话 hash 与 report_advice_json（关页面重开仍能读到） */
     private void appendSampleAnswerToSession(Long sessionId, String dimensionName, SampleAnswerResponse.Item item) {
-        String json = serializeJson(item);
-        stringRedisTemplate.opsForHash().put(SESSION_KEY_PREFIX + sessionId, "sampleAnswer:" + dimensionName, json);
-        // Each dimension is an atomic SQL JSON update: concurrent requests cannot lose another result.
-        String jsonPath = "$." + serializeJson(dimensionName);
-        interviewSessionMapper.putReportAdviceItem(sessionId, jsonPath, json);
+        String json = this.serializeJson(item);
+        this.stringRedisTemplate.opsForHash().put((SESSION_KEY_PREFIX + sessionId), ("sampleAnswer:" + dimensionName), json);
+        String jsonPath = "$." + this.serializeJson(dimensionName);
+        this.interviewSessionMapper.putReportAdviceItem(sessionId, jsonPath, json);
     }
 
     private boolean hasSampleEvidence(EvaluateInterviewResponse.DimensionScore dimension) {
-        return dimension != null && dimension.getScore() != null && !Boolean.TRUE.equals(dimension.getEvidenceInsufficient())
-                && dimension.getEvidence() != null && dimension.getEvidence().stream()
-                .anyMatch(e -> e != null && trimToNull(e.getQuote()) != null);
+        return dimension != null && dimension.getScore() != null && !Boolean.TRUE.equals(dimension.getEvidenceInsufficient()) && dimension.getEvidence() != null && dimension.getEvidence().stream().anyMatch(e -> e != null && this.trimToNull(e.getQuote()) != null);
     }
 
     private SampleAnswerResponse.Item sampleState(String status, String message) {
@@ -1023,69 +868,80 @@ public class InterviewService {
     }
 
     private SampleAnswerResponse.Item readStoredSampleAnswer(Long sessionId, Map<Object, Object> sessionData, String name) {
-        SampleAnswerResponse.Item cached = readSampleAnswerItem(SAMPLE_ANSWER_KEY_PREFIX + sessionId + ":" + name);
-        if (cached != null && ("READY".equals(cached.getStatus()) || "PENDING".equals(cached.getStatus()))) return cached;
-        Object single = stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, "sampleAnswer:" + name);
+        String summary;
+        SampleAnswerResponse.Item cached = this.readSampleAnswerItem(SAMPLE_ANSWER_KEY_PREFIX + sessionId + ":" + name);
+        if (cached != null && ("READY".equals(cached.getStatus()) || "PENDING".equals(cached.getStatus()))) {
+            return cached;
+        }
+        Object single = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), ("sampleAnswer:" + name));
         if (single != null) {
-            try { return objectMapper.readValue(asString(single), SampleAnswerResponse.Item.class); }
-            catch (Exception ignored) { /* legacy summary fallback below */ }
+            try {
+                return (SampleAnswerResponse.Item)this.objectMapper.readValue(this.asString(single), SampleAnswerResponse.Item.class);
+            }
+            catch (Exception exception) {
+                // empty catch block
+            }
         }
-        String summary = trimToNull(asString(sessionData.get(FIELD_SAMPLE_ANSWERS)));
-        if (summary == null) {
-            Map<String, Object> row = interviewSessionMapper.selectSessionById(sessionId);
-            summary = row == null ? null : trimToNull(asString(row.get("report_advice_json")));
+        if ((summary = this.trimToNull(this.asString(sessionData.get(FIELD_SAMPLE_ANSWERS)))) == null) {
+            Map<String, Object> row = this.interviewSessionMapper.selectSessionById(sessionId);
+            String string = summary = row == null ? null : this.trimToNull(this.asString(row.get("report_advice_json")));
         }
-        if (summary != null) try {
-            Map<String, Object> all = objectMapper.readValue(summary, new TypeReference<Map<String, Object>>() {});
-            Object value = all.get(name);
-            if (value != null) return value instanceof String text
-                    ? objectMapper.readValue(text, SampleAnswerResponse.Item.class)
-                    : objectMapper.convertValue(value, SampleAnswerResponse.Item.class);
-        } catch (Exception ex) { log.warn("Invalid persisted sample answer. sessionId={}", sessionId); }
+        if (summary != null) {
+            try {
+                Map all = (Map)this.objectMapper.readValue(summary, new TypeReference<Map<String, Object>>() {});
+                Object value = all.get(name);
+                if (value != null) {
+                    SampleAnswerResponse.Item item;
+                    if (value instanceof String) {
+                        String text = (String)value;
+                        item = (SampleAnswerResponse.Item)this.objectMapper.readValue(text, SampleAnswerResponse.Item.class);
+                    } else {
+                        item = (SampleAnswerResponse.Item)this.objectMapper.convertValue(value, SampleAnswerResponse.Item.class);
+                    }
+                    return item;
+                }
+            }
+            catch (Exception ex) {
+                log.warn("Invalid persisted sample answer. sessionId={}", sessionId);
+            }
+        }
         return cached;
     }
 
-    /** 从会话 hash 汇总读出全部维度的答法状态 */
     private Map<String, Object> sampleAdvicePayload(Long sessionId) {
-        Map<String, Object> payload = new LinkedHashMap<>();
+        LinkedHashMap<String, Object> payload = new LinkedHashMap<String, Object>();
         try {
-            Object raw = stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, FIELD_SAMPLE_ANSWERS);
-            String existing = trimToNull(asString(raw));
-            if (existing != null) {
-                Map<String, Object> parsed = objectMapper.readValue(existing,
-                        new TypeReference<Map<String, Object>>() {});
-                if (parsed != null) {
-                    payload.putAll(parsed);
-                }
+            Map parsed;
+            Object raw = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), FIELD_SAMPLE_ANSWERS);
+            String existing = this.trimToNull(this.asString(raw));
+            if (existing != null && (parsed = (Map)this.objectMapper.readValue(existing, new TypeReference<Map<String, Object>>() {})) != null) {
+                payload.putAll(parsed);
             }
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to read sample answer summary. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
         return payload;
     }
 
-    /**
-     * 查询参考答法（T-15）：前端轮询用，只返回状态与内容，不返回任何生成输入。
-     */
     public SampleAnswerResponse getSampleAnswers(Long userId, Long sessionId) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
         SampleAnswerResponse response = new SampleAnswerResponse();
-        if (!Boolean.TRUE.equals(resolveFeatureFlags(sessionData).getPrescriptionReport())) return response;
-        sessionData = new HashMap<>(sessionData);
-        List<EvaluateInterviewResponse.DimensionScore> dimensions = sampleDimensions(userId, sessionId, sessionData);
-        List<EvaluateInterviewResponse.DimensionScore> queued = Boolean.TRUE.equals(
-                stringRedisTemplate.hasKey("interview:sample-queue:" + sessionId))
-                ? sampleTargets(dimensions) : List.of();
+        if (!Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getPrescriptionReport())) {
+            return response;
+        }
+        sessionData = new HashMap<Object, Object>(sessionData);
+        List<EvaluateInterviewResponse.DimensionScore> dimensions = this.sampleDimensions(userId, sessionId, sessionData);
+        List queued = Boolean.TRUE.equals(this.stringRedisTemplate.hasKey(("interview:sample-queue:" + sessionId))) ? this.sampleTargets(dimensions) : List.of();
         for (EvaluateInterviewResponse.DimensionScore dimension : dimensions) {
-            SampleAnswerResponse.Item item = readStoredSampleAnswer(sessionId, sessionData, dimension.getName());
-            if (item == null) item = !hasSampleEvidence(dimension)
-                    ? sampleState("INSUFFICIENT", "本维度缺少作答证据，无法给出参考表达")
-                    : queued.contains(dimension) ? pendingSampleAnswer() : sampleState("AVAILABLE", "展开可生成参考表达");
+            SampleAnswerResponse.Item item = this.readStoredSampleAnswer(sessionId, sessionData, dimension.getName());
+            if (item == null) {
+                item = !this.hasSampleEvidence(dimension) ? this.sampleState("INSUFFICIENT", "\u672c\u7ef4\u5ea6\u7f3a\u5c11\u4f5c\u7b54\u8bc1\u636e\uff0c\u65e0\u6cd5\u7ed9\u51fa\u53c2\u8003\u8868\u8fbe") : (queued.contains(dimension) ? this.pendingSampleAnswer() : this.sampleState("AVAILABLE", "\u5c55\u5f00\u53ef\u751f\u6210\u53c2\u8003\u8868\u8fbe"));
+            }
             response.getItems().put(dimension.getName(), item);
             response.setTotalCount(response.getTotalCount() + 1);
-            if (item != null && "READY".equals(item.getStatus())) {
-                response.setReadyCount(response.getReadyCount() + 1);
-            }
+            if (item == null || !"READY".equals(item.getStatus())) continue;
+            response.setReadyCount(response.getReadyCount() + 1);
         }
         return response;
     }
@@ -1096,584 +952,555 @@ public class InterviewService {
         return item;
     }
 
-    /**
-     * 按需生成某个维度的参考答法（T-15）。
-     *
-     * <p>维度名必须属于本场评估的维度列表，否则拒绝——避免把接口当成通用生成器。</p>
-     */
-    public SampleAnswerResponse.Item generateSampleAnswerOnDemand(Long userId, Long sessionId,
-                                                                  GenerateSampleAnswerRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        if (!Boolean.TRUE.equals(resolveFeatureFlags(sessionData).getPrescriptionReport()))
-            throw new BusinessException(403, "参考表达功能当前未开放");
-        String dimensionName = request == null ? null : trimToNull(request.getDimension());
-        if (dimensionName == null) {
-            throw new BusinessException("参数错误：dimension 不能为空");
+    public SampleAnswerResponse.Item generateSampleAnswerOnDemand(Long userId, Long sessionId, GenerateSampleAnswerRequest request) {
+        String dimensionName;
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        if (!Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getPrescriptionReport())) {
+            throw new BusinessException(403, "\u53c2\u8003\u8868\u8fbe\u529f\u80fd\u5f53\u524d\u672a\u5f00\u653e");
         }
-        sessionData = new HashMap<>(sessionData);
-        List<EvaluateInterviewResponse.DimensionScore> dimensions = sampleDimensions(userId, sessionId, sessionData);
+        String string = dimensionName = request == null ? null : this.trimToNull(request.getDimension());
+        if (dimensionName == null) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1adimension \u4e0d\u80fd\u4e3a\u7a7a");
+        }
+        sessionData = new HashMap<Object, Object>(sessionData);
+        List<EvaluateInterviewResponse.DimensionScore> dimensions = this.sampleDimensions(userId, sessionId, sessionData);
         EvaluateInterviewResponse.DimensionScore target = null;
         for (EvaluateInterviewResponse.DimensionScore dimension : dimensions) {
-            if (dimension != null && dimensionName.equals(trimToNull(dimension.getName()))) {
-                target = dimension;
-                break;
-            }
+            if (dimension == null || !dimensionName.equals(this.trimToNull(dimension.getName()))) continue;
+            target = dimension;
+            break;
         }
         if (target == null) {
-            throw new BusinessException(404, "该维度不在本场评估结果中");
+            throw new BusinessException(404, "\u8be5\u7ef4\u5ea6\u4e0d\u5728\u672c\u573a\u8bc4\u4f30\u7ed3\u679c\u4e2d");
         }
-        SampleAnswerResponse.Item item = generateSampleAnswerIfAbsent(sessionId, sessionData, target,
-                asString(sessionData.get("title")), truncateForPrompt(asString(sessionData.get("jdText")), 100));
-        return item != null ? item : pendingSampleAnswer();
+        SampleAnswerResponse.Item item = this.generateSampleAnswerIfAbsent(sessionId, sessionData, target, this.asString(sessionData.get("title")), this.truncateForPrompt(this.asString(sessionData.get("jdText")), 100));
+        return item != null ? item : this.pendingSampleAnswer();
     }
 
-    /** 与报告详情使用同一份持久化评估。旧版 Redis 会话可能存在但缺少 evaluation。 */
-    private List<EvaluateInterviewResponse.DimensionScore> sampleDimensions(
-            Long userId, Long sessionId, Map<Object, Object> sessionData) {
-        Map<String, Object> row = interviewSessionMapper.selectSampleReport(sessionId);
+    private List<EvaluateInterviewResponse.DimensionScore> sampleDimensions(Long userId, Long sessionId, Map<Object, Object> sessionData) {
+        Map<String, Object> row = this.interviewSessionMapper.selectSampleReport(sessionId);
         String json = null;
         if (row != null && !row.isEmpty()) {
             if (!userId.equals(ServiceUtils.toLongOrNull(row.get("user_id")))) {
-                throw new BusinessException(403, "无权查看该面试记录");
+                throw new BusinessException(403, "\u65e0\u6743\u67e5\u770b\u8be5\u9762\u8bd5\u8bb0\u5f55");
             }
-            json = trimToNull(asString(row.get("evaluation")));
-            // 只更新本次请求的副本，避免轮询时为每个维度重复查询整条会话。
-            String summary = trimToNull(asString(row.get("report_advice_json")));
-            if (summary != null) sessionData.put(FIELD_SAMPLE_ANSWERS, summary);
+            json = this.trimToNull(this.asString(row.get("evaluation")));
+            String summary = this.trimToNull(this.asString(row.get("report_advice_json")));
+            if (summary != null) {
+                sessionData.put(FIELD_SAMPLE_ANSWERS, summary);
+            }
         }
         sessionData.putIfAbsent(FIELD_SAMPLE_ANSWERS, "{}");
-        if (json == null) json = trimToNull(asString(sessionData.get("evaluation")));
-        if (json == null) throw new BusinessException(409, "该面试尚未生成评估报告");
+        if (json == null) {
+            json = this.trimToNull(this.asString(sessionData.get("evaluation")));
+        }
+        if (json == null) {
+            throw new BusinessException(409, "\u8be5\u9762\u8bd5\u5c1a\u672a\u751f\u6210\u8bc4\u4f30\u62a5\u544a");
+        }
         try {
-            EvaluateInterviewResponse report = objectMapper.readValue(json, EvaluateInterviewResponse.class);
+            EvaluateInterviewResponse report = (EvaluateInterviewResponse)this.objectMapper.readValue(json, EvaluateInterviewResponse.class);
             if (report != null && report.getDimensions() != null) {
-                return report.getDimensions().stream()
-                        .filter(d -> d != null && trimToNull(d.getName()) != null)
-                        .toList();
+                return report.getDimensions().stream().filter(d -> d != null && this.trimToNull(d.getName()) != null).toList();
             }
             return List.of();
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to parse sample report. sessionId={}", sessionId);
-            throw new BusinessException(500, "评估报告解析失败");
+            throw new BusinessException(500, "\u8bc4\u4f30\u62a5\u544a\u89e3\u6790\u5931\u8d25");
         }
     }
 
-    // ────────────────────────── 反问环节（T-13） ──────────────────────────
-
-    /**
-     * 进入反问阶段（T-13）：主体问答结束后不再直接结束，而是给候选人反问的机会。
-     *
-     * <p>反问建议异步生成，用户随时可跳过——反问环节不允许变成新的卡点。</p>
-     */
     private void enterReverseQaPhase(Long sessionId, Map<Object, Object> sessionData, String nowText, String mode) {
         String sessionKey = SESSION_KEY_PREFIX + sessionId;
-        Map<String, String> payload = new HashMap<>();
-        payload.put("currentTurn", String.valueOf(defaultTurn(sessionData) + 1));
+        HashMap<String, String> payload = new HashMap<String, String>();
+        payload.put("currentTurn", String.valueOf(this.defaultTurn(sessionData) + 1));
         payload.put(FIELD_REVERSE_QA_STATUS, "PENDING");
         payload.put(FIELD_INTERVIEW_PHASE, InterviewPhase.REVERSE_QA.name());
         payload.put("updatedAt", nowText);
         try {
-            writeSessionPatch(sessionId, payload);
-        } catch (Exception ex) {
+            this.writeSessionPatch(sessionId, payload);
+        }
+        catch (Exception ex) {
             log.warn("Failed to enter reverse QA phase. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
-        advancePhase(sessionId, InterviewPhase.REVERSE_QA);
-
-        Integer turnNo = parseInteger(sessionData.get("currentTurn"));
+        this.advancePhase(sessionId, InterviewPhase.REVERSE_QA);
+        Integer turnNo = this.parseInteger(sessionData.get("currentTurn"));
         if (turnNo == null || turnNo < 1) {
             turnNo = 1;
         }
-        Long messageId = nextMessageId();
-        persistMessage(sessionId, messageId, "system", "SYSTEM", turnNo,
-                "主体问答已结束，现在轮到你了：可以问面试官 1 个问题，也可以直接跳过进入评估。",
-                null, null, false, nowText);
-
-        scheduleReverseQuestions(sessionId, sessionData);
+        Long messageId = this.nextMessageId();
+        this.persistMessage(sessionId, messageId, "system", "SYSTEM", turnNo, "\u4e3b\u4f53\u95ee\u7b54\u5df2\u7ed3\u675f\uff0c\u73b0\u5728\u8f6e\u5230\u4f60\u4e86\uff1a\u53ef\u4ee5\u95ee\u9762\u8bd5\u5b98 1 \u4e2a\u95ee\u9898\uff0c\u4e5f\u53ef\u4ee5\u76f4\u63a5\u8df3\u8fc7\u8fdb\u5165\u8bc4\u4f30\u3002", null, null, false, nowText);
+        this.scheduleReverseQuestions(sessionId, sessionData);
     }
 
-    /**
-     * 异步生成反问建议（T-13）：失败时用模板兜底，绝不出现空白反问区。
-     */
     private void scheduleReverseQuestions(Long sessionId, Map<Object, Object> sessionData) {
         try {
-            String jobTitle = asString(sessionData.get("title"));
-            String jdText = asString(sessionData.get("jdText"));
-            InterviewBrief brief = parseBrief(sessionData.get(FIELD_BRIEF));
+            String jobTitle = this.asString(sessionData.get("title"));
+            String jdText = this.asString(sessionData.get("jdText"));
+            InterviewBrief brief = this.parseBrief(sessionData.get(FIELD_BRIEF));
             String briefSummary = brief == null ? null : brief.getSummary();
-            List<String> abilities = new ArrayList<>();
-            for (CoveragePlanItem item : parseCoveragePlan(sessionData.get("coveragePlan"))) {
-                if (item != null && item.getAbility() != null) {
-                    abilities.add(item.getAbility());
-                }
+            ArrayList<String> abilities = new ArrayList<String>();
+            for (CoveragePlanItem item : this.parseCoveragePlan(sessionData.get("coveragePlan"))) {
+                if (item == null || item.getAbility() == null) continue;
+                abilities.add(item.getAbility());
             }
             CompletableFuture.runAsync(() -> {
-                List<String> suggestions = deepSeekService.generateReverseQuestions(
-                        jobTitle, jdText, briefSummary, abilities);
+                List<String> suggestions = this.deepSeekService.generateReverseQuestions(jobTitle, jdText, briefSummary, abilities);
                 if (suggestions == null || suggestions.isEmpty()) {
-                    suggestions = fallbackReverseQuestions();
+                    suggestions = this.fallbackReverseQuestions();
                 }
-                String json = serializeJson(suggestions);
-                Map<String, String> payload = new HashMap<>();
+                String json = this.serializeJson(suggestions);
+                HashMap<String, String> payload = new HashMap<String, String>();
                 payload.put(FIELD_REVERSE_QA_SUGGESTIONS, json);
                 payload.put(FIELD_REVERSE_QA_STATUS, "READY");
                 try {
-                    writeSessionPatch(sessionId, payload);
-                } catch (Exception ex) {
-                    log.warn("Failed to save reverse QA suggestions. sessionId={}, reason={}",
-                            sessionId, ex.getMessage());
+                    this.writeSessionPatch(sessionId, payload);
+                }
+                catch (Exception ex) {
+                    log.warn("Failed to save reverse QA suggestions. sessionId={}, reason={}", sessionId, ex.getMessage());
                 }
                 try {
-                    Map<String, Object> record = new HashMap<>();
+                    HashMap<String, List<String>> record = new HashMap<String, List<String>>();
                     record.put("suggestions", suggestions);
-                    interviewSessionMapper.patchReverseQa(sessionId, serializeJson(record));
-                } catch (Exception ex) {
-                    log.warn("Failed to persist reverse QA suggestions. sessionId={}, reason={}",
-                            sessionId, ex.getMessage());
+                    this.interviewSessionMapper.patchReverseQa(sessionId, this.serializeJson(record));
+                }
+                catch (Exception ex) {
+                    log.warn("Failed to persist reverse QA suggestions. sessionId={}, reason={}", sessionId, ex.getMessage());
                 }
             }, PRECHECK_EXECUTOR);
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to schedule reverse QA suggestions. sessionId={}", sessionId, ex);
         }
     }
 
-    /**
-     * 查询反问状态（T-13）。
-     */
     public InterviewReverseQaResponse getReverseQa(Long userId, Long sessionId) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
         InterviewReverseQaResponse response = new InterviewReverseQaResponse();
-        response.setSuggestions(parseStringList(sessionData.get(FIELD_REVERSE_QA_SUGGESTIONS)));
-        response.setSubmittedQuestion(trimToNull(asString(sessionData.get(FIELD_REVERSE_QA_USER))));
-        response.setSkipped(Boolean.parseBoolean(asString(sessionData.get(FIELD_REVERSE_QA_SKIPPED))));
-        response.setAnswer(asString(sessionData.get("reverseQaAnswer")));
-        response.setFeedbackStatus(defaultString(asString(sessionData.get("reverseFeedbackStatus")),
-                Boolean.TRUE.equals(response.getSkipped()) ? "SKIPPED" : "NONE"));
-        response.setQuality(asString(sessionData.get("reverseFeedbackQuality")));
-        response.setComment(asString(sessionData.get("reverseFeedbackComment")));
-        String status = trimToNull(asString(sessionData.get(FIELD_REVERSE_QA_STATUS)));
+        response.setSuggestions(this.parseStringList(sessionData.get(FIELD_REVERSE_QA_SUGGESTIONS)));
+        response.setSubmittedQuestion(this.trimToNull(this.asString(sessionData.get(FIELD_REVERSE_QA_USER))));
+        response.setSkipped(Boolean.parseBoolean(this.asString(sessionData.get(FIELD_REVERSE_QA_SKIPPED))));
+        response.setAnswer(this.asString(sessionData.get("reverseQaAnswer")));
+        response.setFeedbackStatus(this.defaultString(this.asString(sessionData.get("reverseFeedbackStatus")), Boolean.TRUE.equals(response.getSkipped()) ? "SKIPPED" : "NONE"));
+        response.setQuality(this.asString(sessionData.get("reverseFeedbackQuality")));
+        response.setComment(this.asString(sessionData.get("reverseFeedbackComment")));
+        String status = this.trimToNull(this.asString(sessionData.get(FIELD_REVERSE_QA_STATUS)));
         response.setStatus(status == null ? "PENDING" : status);
-        InterviewPhase phase = resolvePhase(sessionData);
+        InterviewPhase phase = this.resolvePhase(sessionData);
         response.setInterviewPhase(phase == null ? null : phase.name());
         return response;
     }
 
-    /**
-     * 提交反问或跳过（T-13）：两种路径都结束会话并触发评估。
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
      */
     public FinishInterviewResponse submitReverseQa(Long userId, Long sessionId, InterviewReverseQaRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        InterviewPhase phase = resolvePhase(sessionData);
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        InterviewPhase phase = this.resolvePhase(sessionData);
         if (phase != null && phase != InterviewPhase.REVERSE_QA) {
-            throw new BusinessException(409, "当前不在反问环节，无需提交");
+            throw new BusinessException(409, "\u5f53\u524d\u4e0d\u5728\u53cd\u95ee\u73af\u8282\uff0c\u65e0\u9700\u63d0\u4ea4");
         }
         String submitLock = SESSION_KEY_PREFIX + sessionId + ":reverse-submit";
-        if (!Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(submitLock, "1", Duration.ofMinutes(5))))
-            throw new BusinessException(409, "请求正在处理中，请稍后重试");
+        if (!Boolean.TRUE.equals(this.stringRedisTemplate.opsForValue().setIfAbsent(submitLock, "1", Duration.ofMinutes(5L)))) {
+            throw new BusinessException(409, "\u8bf7\u6c42\u6b63\u5728\u5904\u7406\u4e2d\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
+        }
         try {
-        Map<Object, Object> latestSubmission = getSessionDataWithPermissionCheck(userId, sessionId);
-        if ("FINISHED".equals(asString(latestSubmission.get("status")))) throw new BusinessException(409, "会话已结束");
-        String question = request == null ? null : trimToNull(request.getQuestion());
-        boolean skipped = request != null && Boolean.TRUE.equals(request.getSkipped());
-        if (question == null && !skipped) {
-            throw new BusinessException("请写下你的反问，或选择跳过反问");
+            boolean skipped;
+            Map<Object, Object> latestSubmission = this.getSessionDataWithPermissionCheck(userId, sessionId);
+            if ("FINISHED".equals(this.asString(latestSubmission.get("status")))) {
+                throw new BusinessException(409, "\u4f1a\u8bdd\u5df2\u7ed3\u675f");
+            }
+            String question = request == null ? null : this.trimToNull(request.getQuestion());
+            boolean bl = skipped = request != null && Boolean.TRUE.equals(request.getSkipped());
+            if (question == null && !skipped) {
+                throw new BusinessException("\u8bf7\u5199\u4e0b\u4f60\u7684\u53cd\u95ee\uff0c\u6216\u9009\u62e9\u8df3\u8fc7\u53cd\u95ee");
+            }
+            HashMap<String, String> payload = new HashMap<String, String>();
+            if (question != null) {
+                payload.put(FIELD_REVERSE_QA_USER, question);
+            }
+            payload.put(FIELD_REVERSE_QA_SKIPPED, String.valueOf(skipped));
+            payload.put(FIELD_REVERSE_QA_STATUS, "SUBMITTED");
+            try {
+                this.writeSessionPatch(sessionId, payload);
+            }
+            catch (Exception ex) {
+                log.warn("Failed to save reverse QA submission. sessionId={}, reason={}", sessionId, ex.getMessage());
+            }
+            this.persistReverseQa(sessionId, question, skipped);
+            String reverseAnswer = skipped ? null : this.deepSeekService.answerReverseQuestion(question);
+            HashMap<String, String> feedback = new HashMap<String, String>();
+            feedback.put("reverseFeedbackStatus", skipped ? "SKIPPED" : "PENDING");
+            if (reverseAnswer != null) {
+                feedback.put("reverseQaAnswer", reverseAnswer);
+                this.persistMessage(sessionId, this.nextMessageId(), "assistant", "REVERSE_ANSWER", this.defaultTurn(sessionData), reverseAnswer, null, null, false, LocalDateTime.now().toString());
+            }
+            this.writeSessionPatch(sessionId, feedback);
+            this.interviewSessionMapper.patchReverseQa(sessionId, this.serializeJson(feedback));
+            if (!skipped) {
+                this.scheduleReverseFeedback(sessionId, question);
+            }
+            FinishInterviewRequest finishRequest = new FinishInterviewRequest();
+            finishRequest.setReason(skipped ? "\u8df3\u8fc7\u53cd\u95ee" : "\u5df2\u5b8c\u6210\u53cd\u95ee");
+            FinishInterviewResponse finished = this.finishSession(userId, sessionId, finishRequest);
+            finished.setReverseAnswer(reverseAnswer);
+            FinishInterviewResponse finishInterviewResponse = finished;
+            return finishInterviewResponse;
         }
-
-        Map<String, String> payload = new HashMap<>();
-        if (question != null) {
-            payload.put(FIELD_REVERSE_QA_USER, question);
+        finally {
+            this.stringRedisTemplate.delete(submitLock);
         }
-        payload.put(FIELD_REVERSE_QA_SKIPPED, String.valueOf(skipped));
-        payload.put(FIELD_REVERSE_QA_STATUS, "SUBMITTED");
-        try {
-            writeSessionPatch(sessionId, payload);
-        } catch (Exception ex) {
-            log.warn("Failed to save reverse QA submission. sessionId={}, reason={}", sessionId, ex.getMessage());
-        }
-        persistReverseQa(sessionId, question, skipped);
-
-        String reverseAnswer = skipped ? null : deepSeekService.answerReverseQuestion(question);
-        Map<String, String> feedback = new HashMap<>();
-        feedback.put("reverseFeedbackStatus", skipped ? "SKIPPED" : "PENDING");
-        if (reverseAnswer != null) {
-            feedback.put("reverseQaAnswer", reverseAnswer);
-            persistMessage(sessionId, nextMessageId(), "assistant", "REVERSE_ANSWER", defaultTurn(sessionData),
-                    reverseAnswer, null, null, false, LocalDateTime.now().toString());
-        }
-        writeSessionPatch(sessionId, feedback);
-        interviewSessionMapper.patchReverseQa(sessionId, serializeJson(feedback));
-        if (!skipped) scheduleReverseFeedback(sessionId, question);
-        // 反问环节结束 → 正常收尾（结束会话 + 进入评估 + 异步评分）
-        FinishInterviewRequest finishRequest = new FinishInterviewRequest();
-        finishRequest.setReason(skipped ? "跳过反问" : "已完成反问");
-        FinishInterviewResponse finished = finishSession(userId, sessionId, finishRequest);
-        finished.setReverseAnswer(reverseAnswer);
-        return finished;
-        } finally { stringRedisTemplate.delete(submitLock); }
     }
 
     public InterviewReverseQaResponse retryReverseFeedback(Long userId, Long sessionId) {
-        Map<Object, Object> session = getSessionDataWithPermissionCheck(userId, sessionId);
-        String question = trimToNull(asString(session.get(FIELD_REVERSE_QA_USER)));
-        if (question == null || Boolean.parseBoolean(asString(session.get(FIELD_REVERSE_QA_SKIPPED))))
-            throw new BusinessException(409, "本场未提交反问，无需生成点评");
-        if (!"READY".equals(asString(session.get("reverseFeedbackStatus")))) scheduleReverseFeedback(sessionId, question);
-        return getReverseQa(userId, sessionId);
+        Map<Object, Object> session = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String question = this.trimToNull(this.asString(session.get(FIELD_REVERSE_QA_USER)));
+        if (question == null || Boolean.parseBoolean(this.asString(session.get(FIELD_REVERSE_QA_SKIPPED)))) {
+            throw new BusinessException(409, "\u672c\u573a\u672a\u63d0\u4ea4\u53cd\u95ee\uff0c\u65e0\u9700\u751f\u6210\u70b9\u8bc4");
+        }
+        if (!"READY".equals(this.asString(session.get("reverseFeedbackStatus")))) {
+            this.scheduleReverseFeedback(sessionId, question);
+        }
+        return this.getReverseQa(userId, sessionId);
     }
 
     private void scheduleReverseFeedback(Long sessionId, String question) {
         String lock = SESSION_KEY_PREFIX + sessionId + ":reverse-feedback-lock";
-        if (!Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(lock, "1", Duration.ofMinutes(3)))) return;
-        writeSessionPatch(sessionId, Map.of("reverseFeedbackStatus", "PENDING"));
+        if (!Boolean.TRUE.equals(this.stringRedisTemplate.opsForValue().setIfAbsent(lock, "1", Duration.ofMinutes(3L)))) {
+            return;
+        }
+        this.writeSessionPatch(sessionId, Map.of("reverseFeedbackStatus", "PENDING"));
         try {
             PRECHECK_EXECUTOR.execute(() -> {
-                Map<String, String> result = new HashMap<>();
+                HashMap<String, String> result = new HashMap<String, String>();
                 try {
-                    Map<String, Object> generated = deepSeekService.generateReverseFeedback(question);
-                    if (generated == null || generated.get("comment") == null) throw new IllegalStateException("反问点评为空");
+                    Map<String, Object> generated = this.deepSeekService.generateReverseFeedback(question);
+                    if (generated == null || generated.get("comment") == null) {
+                        throw new IllegalStateException("\u53cd\u95ee\u70b9\u8bc4\u4e3a\u7a7a");
+                    }
                     result.put("reverseFeedbackStatus", "READY");
-                    result.put("reverseFeedbackQuality", defaultString(asString(generated.get("quality")), "fair"));
-                    result.put("reverseFeedbackComment", asString(generated.get("comment")));
-                } catch (Exception ex) {
+                    result.put("reverseFeedbackQuality", this.defaultString(this.asString(generated.get("quality")), "fair"));
+                    result.put("reverseFeedbackComment", this.asString(generated.get("comment")));
+                }
+                catch (Exception ex) {
                     result.put("reverseFeedbackStatus", "ERROR");
-                    result.put("reverseFeedbackComment", "反问点评生成失败，可重试");
+                    result.put("reverseFeedbackComment", "\u53cd\u95ee\u70b9\u8bc4\u751f\u6210\u5931\u8d25\uff0c\u53ef\u91cd\u8bd5");
                 }
                 try {
-                    writeSessionPatch(sessionId, result);
-                    interviewSessionMapper.patchReverseQa(sessionId, serializeJson(result));
-                } finally { stringRedisTemplate.delete(lock); }
+                    this.writeSessionPatch(sessionId, result);
+                    this.interviewSessionMapper.patchReverseQa(sessionId, this.serializeJson(result));
+                }
+                finally {
+                    this.stringRedisTemplate.delete(lock);
+                }
             });
-        } catch (RejectedExecutionException ex) {
-            stringRedisTemplate.delete(lock);
+        }
+        catch (RejectedExecutionException ex) {
+            this.stringRedisTemplate.delete(lock);
             Map<String, String> failed = Map.of("reverseFeedbackStatus", "ERROR");
-            writeSessionPatch(sessionId, failed);
-            interviewSessionMapper.patchReverseQa(sessionId, serializeJson(failed));
+            this.writeSessionPatch(sessionId, failed);
+            this.interviewSessionMapper.patchReverseQa(sessionId, this.serializeJson(failed));
         }
     }
 
-    /**
-     * 反问建议的本地兜底（T-13）：模型不可用时也要给出可用的卡片。
-     */
     List<String> fallbackReverseQuestions() {
-        return List.of(
-                "这个岗位半年后会被用什么标准衡量做得好不好？",
-                "团队在技术选型上最容易出现分歧的地方是什么，通常怎么定下来？",
-                "如果我入职，前三个月你最希望我先啃下哪一块？");
+        return List.of("\u8fd9\u4e2a\u5c97\u4f4d\u534a\u5e74\u540e\u4f1a\u88ab\u7528\u4ec0\u4e48\u6807\u51c6\u8861\u91cf\u505a\u5f97\u597d\u4e0d\u597d\uff1f", "\u56e2\u961f\u5728\u6280\u672f\u9009\u578b\u4e0a\u6700\u5bb9\u6613\u51fa\u73b0\u5206\u6b67\u7684\u5730\u65b9\u662f\u4ec0\u4e48\uff0c\u901a\u5e38\u600e\u4e48\u5b9a\u4e0b\u6765\uff1f", "\u5982\u679c\u6211\u5165\u804c\uff0c\u524d\u4e09\u4e2a\u6708\u4f60\u6700\u5e0c\u671b\u6211\u5148\u5543\u4e0b\u54ea\u4e00\u5757\uff1f");
     }
 
-    /** 反问记录落库（reverse_qa_json）：建议与提交内容放同一结构，避免互相覆盖 */
     private void persistReverseQa(Long sessionId, String question, boolean skipped) {
         try {
-            Map<String, Object> payload = new HashMap<>();
-            payload.put("suggestions", parseStringList(
-                    stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, FIELD_REVERSE_QA_SUGGESTIONS)));
+            HashMap<String, Object> payload = new HashMap<String, Object>();
+            payload.put("suggestions", this.parseStringList(this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), FIELD_REVERSE_QA_SUGGESTIONS)));
             payload.put("submittedQuestion", question);
             payload.put("skipped", skipped);
             payload.put("submittedAt", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            interviewSessionMapper.patchReverseQa(sessionId, serializeJson(payload));
-        } catch (Exception ex) {
+            this.interviewSessionMapper.patchReverseQa(sessionId, this.serializeJson(payload));
+        }
+        catch (Exception ex) {
             log.warn("Failed to persist reverse QA record. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
     }
 
     private List<String> parseStringList(Object raw) {
-        List<String> list = new ArrayList<>();
-        String json = trimToNull(asString(raw));
+        ArrayList<String> list = new ArrayList<String>();
+        String json = this.trimToNull(this.asString(raw));
         if (json == null) {
             return list;
         }
         try {
-            List<String> parsed = objectMapper.readValue(json, new TypeReference<List<String>>() {});
+            List<String> parsed = this.objectMapper.readValue(json, new TypeReference<List<String>>() {});
             if (parsed != null) {
                 for (String item : parsed) {
-                    if (trimToNull(item) != null) {
-                        list.add(item);
-                    }
+                    if (this.trimToNull(item) == null) continue;
+                    list.add(item);
                 }
             }
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to parse reverse QA suggestions, treat as empty. reason={}", ex.getMessage());
         }
         return list;
     }
 
-    /**
-     * 获取模拟面试会话详情
-     *
-     * @param userId 用户ID
-     * @param sessionId 模拟面试会话ID
-     * @return 模拟面试会话详情响应
-     */
     public InterviewSessionDetailResponse getSessionInfo(Long userId, Long sessionId) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
         InterviewSessionDetailResponse response = new InterviewSessionDetailResponse();
-        response.setSessionId(parseLong(sessionData.get("id")));
-        response.setSessionCode(asString(sessionData.get("sessionCode")));
-        response.setTitle(asString(sessionData.get("title")));
-        String mode = asString(sessionData.get("mode"));
+        response.setSessionId(this.parseLong(sessionData.get("id")));
+        response.setSessionCode(this.asString(sessionData.get("sessionCode")));
+        response.setTitle(this.asString(sessionData.get("title")));
+        String mode = this.asString(sessionData.get("mode"));
         response.setMode(mode);
-        response.setStyle(asString(sessionData.get("style")));
-        response.setStatus(asString(sessionData.get("status")));
-        response.setWelcomeText(asString(sessionData.get("welcomeText")));
-        response.setAlgoFlow(buildSessionDetailAlgoFlow(mode, sessionData.get("algoCurrentStep"), sessionData.get("algoFlowSteps")));
-        response.setStageFlow(buildStageFlow(mode, parseAlgoFlowSteps(sessionData.get("algoFlowSteps")), resolveTurnPolicy(sessionData).getTurnLimit()));
-        response.setStartedAt(asString(sessionData.get("startedAt")));
-        response.setFinishedAt(asString(sessionData.get("finishedAt")));
-        response.setContextIncomplete(isContextIncomplete(sessionData));
-        InterviewPhase phase = resolvePhase(sessionData);
+        response.setStyle(this.asString(sessionData.get("style")));
+        response.setStatus(this.asString(sessionData.get("status")));
+        response.setWelcomeText(this.asString(sessionData.get("welcomeText")));
+        response.setAlgoFlow(this.buildSessionDetailAlgoFlow(mode, sessionData.get("algoCurrentStep"), sessionData.get("algoFlowSteps")));
+        response.setStageFlow(this.buildStageFlow(mode, this.parseAlgoFlowSteps(sessionData.get("algoFlowSteps")), this.resolveTurnPolicy(sessionData).getTurnLimit()));
+        response.setStartedAt(this.asString(sessionData.get("startedAt")));
+        response.setFinishedAt(this.asString(sessionData.get("finishedAt")));
+        response.setContextIncomplete(this.isContextIncomplete(sessionData));
+        InterviewPhase phase = this.resolvePhase(sessionData);
         response.setInterviewPhase(phase == null ? null : phase.name());
-        response.setSimulationMode(resolveStoredSimulationMode(sessionData));
-        response.setFeatureFlags(resolveFeatureFlags(sessionData));
-        response.setPrecheck(buildSessionPrecheck(sessionData));
-        applyScene(response, resolveScene(sessionData));
-        response.setHintRemaining(resolveActionRemaining(sessionData, ACTION_HINT));
-        response.setRephraseRemaining(resolveActionRemaining(sessionData, ACTION_REPHRASE));
-        response.setQuestionDurations(resolveQuestionDurations(sessionData));
-        response.setTurnPlan(buildTurnPlanResponse(sessionData));
-        response.setTrainingSummary(resolveTrainingSummary(sessionId, sessionData));
-        response.setRetrain(isRetrainSession(sessionData));
-        response.setRetrainFromSessionId(resolveRetrainSourceSessionId(sessionData));
-        response.setDegraded(isSessionDegraded(sessionData));
-        response.setDegradedReason(isSessionDegraded(sessionData)
-                ? "资料预检未完成或功能位未放开，本场按固定轮次进行，评分不参考岗位能力覆盖清单"
-                : null);
+        response.setSimulationMode(this.resolveStoredSimulationMode(sessionData));
+        response.setFeatureFlags(this.resolveFeatureFlags(sessionData));
+        response.setPrecheck(this.buildSessionPrecheck(sessionData));
+        this.applyScene(response, this.resolveScene(sessionData));
+        response.setHintRemaining(this.resolveActionRemaining(sessionData, ACTION_HINT));
+        response.setRephraseRemaining(this.resolveActionRemaining(sessionData, ACTION_REPHRASE));
+        response.setQuestionDurations(this.resolveQuestionDurations(sessionData));
+        response.setTurnPlan(this.buildTurnPlanResponse(sessionData));
+        response.setTrainingSummary(this.resolveTrainingSummary(sessionId, sessionData));
+        response.setRetrain(this.isRetrainSession(sessionData));
+        response.setRetrainFromSessionId(this.resolveRetrainSourceSessionId(sessionData));
+        response.setDegraded(this.isSessionDegraded(sessionData));
+        response.setDegradedReason(this.isSessionDegraded(sessionData) ? "\u8d44\u6599\u9884\u68c0\u672a\u5b8c\u6210\u6216\u529f\u80fd\u4f4d\u672a\u653e\u5f00\uff0c\u672c\u573a\u6309\u56fa\u5b9a\u8f6e\u6b21\u8fdb\u884c\uff0c\u8bc4\u5206\u4e0d\u53c2\u8003\u5c97\u4f4d\u80fd\u529b\u8986\u76d6\u6e05\u5355" : null);
         return response;
     }
 
-    /** 会话场景（T-05）：历史会话三列为 NULL，按默认「中级/一面/空公司」回显 */
-    I# 测试文档索引
+    InterviewScene resolveScene(Map<Object, Object> sessionData) {
+        if (sessionData == null) {
+            return InterviewScene.defaults();
+        }
+        return InterviewScene.of(this.asString(sessionData.get(FIELD_TARGET_LEVEL)), this.asString(sessionData.get(FIELD_INTERVIEW_ROUND)), this.asString(sessionData.get(FIELD_TARGET_COMPANY)));
+    }
 
-> 整理日期：2026-06-09  
-> 说明：本目录集中存放测试、联调、性能压测、代码审计与 Bug 测试类文档。状态基于当前仓库代码、最近一次本地检查结果，以及文档自身的修复标记整理。
+    private void applyScene(CreateInterviewSessionResponse response, InterviewScene scene) {
+        response.setTargetLevel(scene.getLevel());
+        response.setInterviewRound(scene.getRound());
+        response.setTargetCompany(scene.getCompany());
+    }
 
-## 状态说明
+    private void applyScene(InterviewSessionDetailResponse response, InterviewScene scene) {
+        response.setTargetLevel(scene.getLevel());
+        response.setInterviewRound(scene.getRound());
+        response.setTargetCompany(scene.getCompany());
+    }
 
-| 状态 | 含义 |
-|---|---|
-| 已完成/历史归档 | 文档记录的问题大多已修复，或测试结果属于历史版本，仅保留追溯价值 |
-| 部分过时/需复核 | 文档中部分结论已被后续代码修复，但仍可能有未闭环项，需要按当前代码重新确认 |
-| 待完成/待跟进 | 文档记录的问题仍有明显待处理风险，或测试结论显示未达上线标准 |
+    private boolean isContextIncomplete(Map<Object, Object> sessionData) {
+        return Boolean.parseBoolean(this.asString(sessionData.get("contextIncomplete")));
+    }
 
-## 文档清单
+    private void ensureContextComplete(Map<Object, Object> sessionData) {
+        if (!this.isContextIncomplete(sessionData)) {
+            return;
+        }
+        throw new BusinessException(409, "\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4e0d\u5b8c\u6574\uff08\u7b80\u5386\u4e0e\u5c97\u4f4d\u4fe1\u606f\u5df2\u8fc7\u671f\uff09\uff0c\u8bf7\u8865\u5145\u7b80\u5386\u4e0e JD \u540e\u7ee7\u7eed\uff0c\u6216\u65b0\u5efa\u9762\u8bd5");
+    }
 
-| 文档 | 状态 | 备注 |
-|---|---|---|
-| [M01-V13-01 首页看板协作复验](./M01-V13-01-首页看板协作复验.md) | 专项复验 | 本周正确率的空样本、真实零值、读取失败与恢复 |
-| [后端接口测试手册（错题本专项）.md](./后端接口测试手册（错题本专项）.md) | 已完成/历史归档 | 早期错题本接口缺失报告；当前项目已存在 `MistakeController` 与相关服务测试，建议仅作历史参考 |
-| [前后端联调测试报告（全接口）.md](./前后端联调测试报告（全接口）.md) | 已完成/历史归档 | 早期全接口联调报告，测试数量和问题列表已落后于当前代码 |
-| [AI面试联调专项测试报告（消息不显示）.md](./AI面试联调专项测试报告（消息不显示）.md) | 已完成/历史归档 | 针对“消息不显示”的专项复盘，当前前端 store 已包含 SSE 恢复与重试逻辑 |
-| [上线前深度测试报告（全系统）.md](./上线前深度测试报告（全系统）.md) | 部分过时/需复核 | 文档中大量条目标记已修复，但仍包含密钥安全等未闭环高风险项 |
-| [查询性能专项测试报告（题库模块与错题本）.md](./查询性能专项测试报告（题库模块与错题本）.md) | 部分过时/需复核 | 性能结论依赖当时数据量和索引状态，建议用当前数据库重新压测确认 |
-| [API并发性能测试报告.md](./API并发性能测试报告.md) | 待完成/待跟进 | 报告中仍记录签到高并发崩溃、慢查询、连接池调优等待处理项 |
-| [代码审计与Bug测试报告.md](./代码审计与Bug测试报告.md) | 待完成/待跟进 | 最近的代码审计报告，仍有明文凭据、日志隐私、HSTS/CSP、输入校验等风险需要处理 |
+    InterviewPhase resolvePhase(Map<Object, Object> sessionData) {
+        return InterviewPhase.from(sessionData == null ? null : sessionData.get(FIELD_INTERVIEW_PHASE));
+    }
 
-## 当前优先级建议
+    private void ensureAnswerablePhase(Long sessionId, Map<Object, Object> sessionData) {
+        InterviewPhase phase = this.resolvePhase(sessionData);
+        if (phase == null) {
+            return;
+        }
+        if (phase == InterviewPhase.REVERSE_QA) {
+            throw new BusinessException(409, "\u5df2\u8fdb\u5165\u53cd\u95ee\u73af\u8282\uff0c\u8bf7\u5148\u63d0\u4ea4\u6216\u8df3\u8fc7\u53cd\u95ee");
+        }
+        if (phase == InterviewPhase.EVALUATING) {
+            throw new BusinessException(409, "\u672c\u573a\u5df2\u8fdb\u5165\u8bc4\u4f30\u9636\u6bb5\uff0c\u4e0d\u80fd\u7ee7\u7eed\u4f5c\u7b54");
+        }
+        if (phase == InterviewPhase.PRECHECK) {
+            throw new BusinessException(409, "\u8bf7\u5148\u5b8c\u6210\u8d44\u6599\u9884\u68c0\uff0c\u6216\u76f4\u63a5\u8df3\u8fc7\u9884\u68c0\u5f00\u59cb\u9762\u8bd5");
+        }
+        if (phase == InterviewPhase.INIT) {
+            this.advancePhase(sessionId, InterviewPhase.OPENING);
+        }
+    }
 
-1. 先处理 `代码审计与Bug测试报告.md` 中的安全红线：明文凭据、敏感日志、CSP/HSTS。
-2. 再复测 `API并发性能测试报告.md` 中的签到并发与慢查询问题。
-3. 最后把历史报告中已修复的条目合并进一份新的“当前测试基线报告”，避免旧报告继续误导判断。
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         */
+    private void beginQaPhase(Long sessionId) {
+        String key = SESSION_KEY_PREFIX + sessionId;
+        InterviewPhase current = InterviewPhase.from(this.stringRedisTemplate.opsForHash().get(key, FIELD_INTERVIEW_PHASE));
+        if (current == InterviewPhase.OPENING) {
+            this.advancePhase(sessionId, InterviewPhase.QA);
+        }
+    }
+
     boolean advancePhase(Long sessionId, InterviewPhase target) {
         if (sessionId == null || target == null) {
             return false;
         }
         String key = SESSION_KEY_PREFIX + sessionId;
-        InterviewPhase current = InterviewPhase.from(stringRedisTemplate.opsForHash().get(key, FIELD_INTERVIEW_PHASE));
+        InterviewPhase current = InterviewPhase.from(this.stringRedisTemplate.opsForHash().get(key, FIELD_INTERVIEW_PHASE));
         if (current == target) {
             return true;
         }
         if (current != null && !current.canAdvanceTo(target)) {
-            log.warn("Illegal interview phase transition rejected. sessionId={}, from={}, to={}",
-                    sessionId, current, target);
+            log.warn("Illegal interview phase transition rejected. sessionId={}, from={}, to={}", new Object[]{sessionId, current, target});
             return false;
         }
         if (current == null) {
-            // 历史会话首次被推进：此时写入当前阶段即为初始化
             log.info("Initializing interview phase for legacy session. sessionId={}, to={}", sessionId, target);
         }
         String updatedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        Map<String, String> payload = new HashMap<>();
+        HashMap<String, String> payload = new HashMap<String, String>();
         payload.put(FIELD_INTERVIEW_PHASE, target.name());
         payload.put("phaseUpdatedAt", updatedAt);
-        stringRedisTemplate.opsForHash().putAll(key, payload);
+        this.stringRedisTemplate.opsForHash().putAll(key, payload);
         try {
-            interviewSessionMapper.updateInterviewPhase(sessionId, target.name());
-        } catch (Exception ex) {
-            log.warn("Failed to persist interview phase. sessionId={}, phase={}, reason={}",
-                    sessionId, target, ex.getMessage());
+            this.interviewSessionMapper.updateInterviewPhase(sessionId, target.name());
+        }
+        catch (Exception ex) {
+            log.warn("Failed to persist interview phase. sessionId={}, phase={}, reason={}", new Object[]{sessionId, target, ex.getMessage()});
         }
         return true;
     }
 
-    /**
-     * 轮次策略由 retrain_from_session_id 单点派生，不读任何独立布尔位。
-     */
     InterviewTurnPolicy resolveTurnPolicy(Map<Object, Object> sessionData) {
-        boolean retrain = isRetrainSession(sessionData);
-        return InterviewTurnPolicy.of(retrain, GENERAL_TOTAL_TURNS, resolveTurnPlan(sessionData, retrain));
+        boolean retrain = this.isRetrainSession(sessionData);
+        return InterviewTurnPolicy.of(retrain, 6, this.resolveTurnPlan(sessionData, retrain));
     }
 
-    /**
-     * 轮次计划（T-12）：综合场次由覆盖清单派生（3-8 轮弹性），
-     * 专项场次固定 3 轮三角度。清单缺失时按最少轮数推进。
-     */
     InterviewTurnPlan resolveTurnPlan(Map<Object, Object> sessionData, boolean retrain) {
         if (retrain) {
-            return InterviewTurnPlan.forRetrain(defaultString(asString(sessionData.get(FIELD_RETRAIN_ABILITY)), asString(sessionData.get("title"))));
+            return InterviewTurnPlan.forRetrain(this.defaultString(this.asString(sessionData.get(FIELD_RETRAIN_ABILITY)), this.asString(sessionData.get("title"))));
         }
-        // T-14：预检未完成 / 功能位关闭 / 清单为空 → 固定轮次降级
-        if (!isCoverageDrivenEnabled(sessionData)) {
-            return InterviewTurnPlan.fixed(GENERAL_TOTAL_TURNS);
+        if (!this.isCoverageDrivenEnabled(sessionData)) {
+            return InterviewTurnPlan.fixed(6);
         }
-        List<CoveragePlanItem> items = parseCoveragePlan(sessionData.get("coveragePlan"));
-        List<String> abilities = new ArrayList<>();
+        List<CoveragePlanItem> items = this.parseCoveragePlan(sessionData.get("coveragePlan"));
+        ArrayList<String> abilities = new ArrayList<String>();
         for (CoveragePlanItem item : items) {
-            if (item == null || item.getAbility() == null || item.getAbility().isBlank()) {
-                continue;
-            }
+            if (item == null || item.getAbility() == null || item.getAbility().isBlank()) continue;
             abilities.add(item.getAbility());
         }
         if (abilities.isEmpty()) {
-            return InterviewTurnPlan.fixed(GENERAL_TOTAL_TURNS);
+            return InterviewTurnPlan.fixed(6);
         }
         InterviewTurnPlan plan = InterviewTurnPlan.fromAbilities(abilities);
-        for (int turn = 1; turn <= plan.getTotalTurns(); turn++) {
-            String actual = trimToNull(asString(sessionData.get("turnAbility:" + turn)));
-            if (actual != null) plan = plan.withAbility(turn, actual);
+        for (int turn = 1; turn <= plan.getTotalTurns(); ++turn) {
+            String actual = this.trimToNull(this.asString(sessionData.get("turnAbility:" + turn)));
+            if (actual == null) continue;
+            plan = plan.withAbility(turn, actual);
         }
         return plan;
     }
 
-    /**
-     * 本场是否考纲驱动（T-14）。
-     *
-     * <p>三个条件全满足才考纲驱动：功能位开着、本场标记为真、覆盖清单非空。
-     * 任一不满足都降级为固定轮次——宁可按固定节奏走完，也不要让轮次模型失去依据。</p>
-     */
     boolean isCoverageDrivenEnabled(Map<Object, Object> sessionData) {
-        InterviewFeatureFlags flags = resolveFeatureFlags(sessionData);
-        if (!interviewFeatureProperties.getCoverageDriven().isEnabled()
-                || (flags != null && Boolean.FALSE.equals(flags.getCoverageDriven()))) {
+        Object marker;
+        InterviewFeatureFlags flags = this.resolveFeatureFlags(sessionData);
+        if (!this.interviewFeatureProperties.getCoverageDriven().isEnabled() || flags != null && Boolean.FALSE.equals(flags.getCoverageDriven())) {
             return false;
         }
-        Object marker = sessionData == null ? null : sessionData.get(FIELD_COVERAGE_DRIVEN);
+        Object object = marker = sessionData == null ? null : sessionData.get(FIELD_COVERAGE_DRIVEN);
         if (marker != null) {
-            return Boolean.parseBoolean(asString(marker)) && !parseCoveragePlan(sessionData.get("coveragePlan")).isEmpty();
+            return Boolean.parseBoolean(this.asString(marker)) && !this.parseCoveragePlan(sessionData.get("coveragePlan")).isEmpty();
         }
-        // 未标记：预检尚未完成或历史会话，用清单是否有内容判断
-        return !parseCoveragePlan(sessionData == null ? null : sessionData.get("coveragePlan")).isEmpty();
+        return !this.parseCoveragePlan(sessionData == null ? null : sessionData.get("coveragePlan")).isEmpty();
     }
 
-    /**
-     * 本场是否处于降级状态（T-14）：预检未完成或功能位关闭。
-     */
     boolean isSessionDegraded(Map<Object, Object> sessionData) {
-        return !isRetrainSession(sessionData) && !isCoverageDrivenEnabled(sessionData);
+        return !this.isRetrainSession(sessionData) && !this.isCoverageDrivenEnabled(sessionData);
     }
 
-    /**
-     * 本轮目标描述（T-12）：能力项 + 角度，注入到追问 prompt。
-     */
     String buildTurnGoalBrief(InterviewTurnPolicy policy, Integer turnNo) {
+        InterviewTurnPlan.TurnGoal goal;
         InterviewTurnPlan plan = policy == null ? null : policy.getTurnPlan();
-        InterviewTurnPlan.TurnGoal goal = plan == null ? null : plan.goalOf(turnNo);
+        InterviewTurnPlan.TurnGoal turnGoal = goal = plan == null ? null : plan.goalOf(turnNo);
         if (goal == null) {
             return null;
         }
-        String ability = goal.getAbility() == null ? "本场综合追问（不绑定单一能力项）" : goal.getAbility();
-        return "本轮考察能力项：" + ability + "；考察角度：" + goal.getAngleLabel();
+        String ability = goal.getAbility() == null ? "\u672c\u573a\u7efc\u5408\u8ffd\u95ee\uff08\u4e0d\u7ed1\u5b9a\u5355\u4e00\u80fd\u529b\u9879\uff09" : goal.getAbility();
+        return "\u672c\u8f6e\u8003\u5bdf\u80fd\u529b\u9879\uff1a" + ability + "\uff1b\u8003\u5bdf\u89d2\u5ea6\uff1a" + goal.getAngleLabel();
     }
 
-    /**
-     * 覆盖回填（T-12）：本轮把目标能力项标记为已覆盖，并维护已覆盖计数。
-     *
-     * <p>性能要求：进度判定只读 Redis 计数，不做全表扫描。</p>
-     */
-    void markCoverageProgress(Long sessionId, Map<Object, Object> sessionData, Integer turnNo,
-                              InterviewTurnPolicy policy, String reviewType) {
-        markCoverageProgress(sessionId, sessionData, turnNo, policy, reviewType,
-                "POSITIVE".equals(reviewType) ? "COMPLETE" : reviewType == null ? "NONE" : "PARTIAL");
+    void markCoverageProgress(Long sessionId, Map<Object, Object> sessionData, Integer turnNo, InterviewTurnPolicy policy, String reviewType) {
+        this.markCoverageProgress(sessionId, sessionData, turnNo, policy, reviewType, "POSITIVE".equals(reviewType) ? "COMPLETE" : (reviewType == null ? "NONE" : "PARTIAL"));
     }
 
-    private void markCoverageProgress(Long sessionId, Map<Object, Object> sessionData, Integer turnNo,
-                                      InterviewTurnPolicy policy, String reviewType, String coverage) {
+    private void markCoverageProgress(Long sessionId, Map<Object, Object> sessionData, Integer turnNo, InterviewTurnPolicy policy, String reviewType, String coverage) {
+        InterviewTurnPlan.TurnGoal goal;
         if (sessionId == null || turnNo == null) {
             return;
         }
         InterviewTurnPlan plan = policy == null ? null : policy.getTurnPlan();
-        InterviewTurnPlan.TurnGoal goal = plan == null ? null : plan.goalOf(turnNo);
+        InterviewTurnPlan.TurnGoal turnGoal = goal = plan == null ? null : plan.goalOf(turnNo);
         if (goal == null || goal.getAbility() == null) {
             return;
         }
-        List<CoveragePlanItem> items = parseCoveragePlan(sessionData.get("coveragePlan"));
+        List<CoveragePlanItem> items = this.parseCoveragePlan(sessionData.get("coveragePlan"));
         if (items.isEmpty()) {
             return;
         }
         int covered = 0;
         boolean changed = false;
         for (CoveragePlanItem item : items) {
-            if (item.getAbility() == null) {
-                continue;
-            }
-            if (item.getAbility().equals(goal.getAbility())
-                    && (!Boolean.TRUE.equals(item.getCovered()) || reviewType != null)) {
+            if (item.getAbility() == null) continue;
+            if (item.getAbility().equals(goal.getAbility()) && (!Boolean.TRUE.equals(item.getCovered()) || reviewType != null)) {
                 item.setCovered(Boolean.TRUE.equals(item.getCovered()) || "COMPLETE".equals(coverage));
                 item.setTurnNo(turnNo);
-                item.setPerformance("PARTIAL".equals(coverage) ? "partial" : mapPerformance(reviewType));
+                item.setPerformance("PARTIAL".equals(coverage) ? "partial" : this.mapPerformance(reviewType));
                 changed = true;
             }
-            if (Boolean.TRUE.equals(item.getCovered())) {
-                covered++;
-            }
+            if (!Boolean.TRUE.equals(item.getCovered())) continue;
+            ++covered;
         }
         if (!changed) {
             return;
         }
-        String json = serializeJson(items);
-        Map<String, String> payload = new HashMap<>();
+        String json = this.serializeJson(items);
+        HashMap<String, String> payload = new HashMap<String, String>();
         payload.put("coveragePlan", json);
         payload.put("coverageCovered", String.valueOf(covered));
         sessionData.putAll(payload);
         try {
-            writeSessionPatch(sessionId, payload);
-        } catch (Exception ex) {
-            log.warn("Failed to update coverage progress in Redis. sessionId={}, reason={}",
-                    sessionId, ex.getMessage());
+            this.writeSessionPatch(sessionId, payload);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to update coverage progress in Redis. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
         try {
-            interviewSessionMapper.upsertCoveragePlan(sessionId, json);
-        } catch (Exception ex) {
+            this.interviewSessionMapper.upsertCoveragePlan(sessionId, json);
+        }
+        catch (Exception ex) {
             log.warn("Failed to persist coverage progress. sessionId={}, reason={}", sessionId, ex.getMessage());
         }
     }
 
-    /** 本轮评级映射为覆盖表现，最终报告仍以评估阶段的细化为准 */
     private String mapPerformance(String reviewType) {
         if (reviewType == null) {
             return null;
         }
         return switch (reviewType) {
             case "POSITIVE" -> "good";
-            case "IMPROVE" -> "weak";
+            case REVIEW_TYPE_IMPROVE -> "weak";
             default -> "fair";
         };
     }
 
-    /**
-     * 轮次计划视图（T-12）：给前端展示「计划几轮 / 每轮考什么 / 已覆盖多少」。
-     */
     InterviewTurnPlanResponse buildTurnPlanResponse(Map<Object, Object> sessionData) {
-        boolean retrain = isRetrainSession(sessionData);
-        InterviewTurnPolicy policy = resolveTurnPolicy(sessionData);
+        boolean retrain = this.isRetrainSession(sessionData);
+        InterviewTurnPolicy policy = this.resolveTurnPolicy(sessionData);
         InterviewTurnPlan plan = policy.getTurnPlan();
-        List<CoveragePlanItem> items = parseCoveragePlan(sessionData.get("coveragePlan"));
-
+        List<CoveragePlanItem> items = this.parseCoveragePlan(sessionData.get("coveragePlan"));
         InterviewTurnPlanResponse response = new InterviewTurnPlanResponse();
         response.setStrategy(policy.getTurnStrategy());
         response.setTotalTurns(plan == null ? policy.getTurnLimit() : plan.getTotalTurns());
-        response.setPlannedAbilities(isRetrainSession(sessionData) ? 1 : plannedAbilityCount(sessionData));
-        response.setCoveredAbilities(resolveCoveredCount(sessionData));
-        response.setCurrentTurn(parseInteger(sessionData.get("currentTurn")));
-        List<InterviewTurnPlanResponse.Goal> goals = new ArrayList<>();
+        response.setPlannedAbilities(this.isRetrainSession(sessionData) ? 1 : this.plannedAbilityCount(sessionData));
+        response.setCoveredAbilities(this.resolveCoveredCount(sessionData));
+        response.setCurrentTurn(this.parseInteger(sessionData.get("currentTurn")));
+        ArrayList<InterviewTurnPlanResponse.Goal> goals = new ArrayList<InterviewTurnPlanResponse.Goal>();
         if (plan != null) {
             for (InterviewTurnPlan.TurnGoal goal : plan.getGoals()) {
                 InterviewTurnPlanResponse.Goal item = new InterviewTurnPlanResponse.Goal();
@@ -1681,7 +1508,7 @@ public class InterviewService {
                 item.setAbility(goal.getAbility());
                 item.setAngle(goal.getAngle());
                 item.setAngleLabel(goal.getAngleLabel());
-                item.setCovered(findCoveredFlag(items, goal.getAbility()));
+                item.setCovered(this.findCoveredFlag(items, goal.getAbility()));
                 goals.add(item);
             }
         }
@@ -1694,367 +1521,311 @@ public class InterviewService {
             return null;
         }
         for (CoveragePlanItem item : items) {
-            if (item != null && ability.equals(item.getAbility())) {
-                return Boolean.TRUE.equals(item.getCovered());
-            }
+            if (item == null || !ability.equals(item.getAbility())) continue;
+            return Boolean.TRUE.equals(item.getCovered());
         }
         return false;
     }
 
-    /**
-     * 已覆盖的能力项数量（T-12）：优先读 Redis 计数，退化时按清单逐项统计。
-     */
     int resolveCoveredCount(Map<Object, Object> sessionData) {
-        Integer counter = parseInteger(sessionData.get("coverageCovered"));
+        Integer counter = this.parseInteger(sessionData.get("coverageCovered"));
         if (counter != null) {
             return counter;
         }
         int covered = 0;
-        for (CoveragePlanItem item : parseCoveragePlan(sessionData.get("coveragePlan"))) {
-            if (item != null && Boolean.TRUE.equals(item.getCovered())) {
-                covered++;
-            }
+        for (CoveragePlanItem item : this.parseCoveragePlan(sessionData.get("coveragePlan"))) {
+            if (item == null || !Boolean.TRUE.equals(item.getCovered())) continue;
+            ++covered;
         }
         return covered;
     }
 
-    // ────────────────────────── 作答用时（T-09） ──────────────────────────
-
-    /**
-     * 记录本轮作答用时。只写会话 hash，不入库也不入总分：
-     * 报告里的「节奏」是辅助信息，参与评分会让「想得久 = 答得差」变成隐式规则。
-     */
     private void recordQuestionDuration(Long sessionId, Integer turnNo, Long durationMs) {
-        if (sessionId == null || turnNo == null || durationMs == null || durationMs <= 0) {
+        if (sessionId == null || turnNo == null || durationMs == null || durationMs <= 0L) {
             return;
         }
-        // 上限 4 小时：防止前端异常值把统计拉爆
-        long normalized = Math.min(durationMs, Duration.ofHours(4).toMillis());
+        long normalized = Math.min(durationMs, Duration.ofHours(4L).toMillis());
         try {
-            stringRedisTemplate.opsForHash()
-                    .put(SESSION_KEY_PREFIX + sessionId, FIELD_DURATION_PREFIX + turnNo, String.valueOf(normalized));
-            persistRuntimePatch(sessionId, Map.of(FIELD_DURATION_PREFIX + turnNo, String.valueOf(normalized)));
-        } catch (Exception ex) {
+            this.stringRedisTemplate.opsForHash().put((SESSION_KEY_PREFIX + sessionId), (FIELD_DURATION_PREFIX + turnNo), String.valueOf(normalized));
+            this.persistRuntimePatch(sessionId, Map.of(FIELD_DURATION_PREFIX + turnNo, String.valueOf(normalized)));
+        }
+        catch (Exception ex) {
             log.debug("Failed to record question duration. sessionId={}, turnNo={}", sessionId, turnNo);
         }
     }
 
-    /** 各轮用时（T-09），历史会话为空 Map */
     Map<Integer, Long> resolveQuestionDurations(Map<Object, Object> sessionData) {
-        Map<Integer, Long> durations = new LinkedHashMap<>();
+        LinkedHashMap<Integer, Long> durations = new LinkedHashMap<Integer, Long>();
         if (sessionData == null) {
             return durations;
         }
         for (Map.Entry<Object, Object> entry : sessionData.entrySet()) {
-            String field = asString(entry.getKey());
-            if (field == null || !field.startsWith(FIELD_DURATION_PREFIX)) {
-                continue;
-            }
-            Integer turnNo = parseInteger(field.substring(FIELD_DURATION_PREFIX.length()));
-            Long value = parseLong(entry.getValue());
-            if (turnNo != null && value != null) {
-                durations.put(turnNo, value);
-            }
+            String field = this.asString(entry.getKey());
+            if (field == null || !field.startsWith(FIELD_DURATION_PREFIX)) continue;
+            Integer turnNo = this.parseInteger(field.substring(FIELD_DURATION_PREFIX.length()));
+            Long value = this.parseLong(entry.getValue());
+            if (turnNo == null || value == null) continue;
+            durations.put(turnNo, value);
         }
         return durations;
     }
 
-    // ────────────────────────── 训练模式动作（T-10） ──────────────────────────
-
-    /**
-     * 训练辅助小结（T-10）：提示/跳过次数与被跳过的能力项。
-     *
-     * <p>以落库消息的 kind 为准（Redis 里的 actionUsed 只有 2 天 TTL，报告可能很久后才打开）；
-     * 历史会话没有 kind 时回落到 Redis 计数，再没有就是 0。</p>
-     */
     InterviewTrainingSummary resolveTrainingSummary(Long sessionId, Map<Object, Object> sessionData) {
         InterviewTrainingSummary summary = new InterviewTrainingSummary();
-        List<Integer> skippedTurns = new ArrayList<>();
+        ArrayList<Integer> skippedTurns = new ArrayList<Integer>();
         if (sessionId != null) {
             try {
-                List<Map<String, Object>> rows = interviewMessageMapper.selectTrainingMessages(sessionId);
+                List<Map<String, Object>> rows = this.interviewMessageMapper.selectTrainingMessages(sessionId);
                 if (rows != null) {
                     for (Map<String, Object> row : rows) {
-                        if (row == null) {
-                            continue;
-                        }
-                        String kind = asString(row.get("kind"));
+                        if (row == null) continue;
+                        String kind = this.asString(row.get("kind"));
                         if (ACTION_HINT.equalsIgnoreCase(kind)) {
                             summary.setHintCount(summary.getHintCount() + 1);
-                        } else if (ACTION_REPHRASE.equalsIgnoreCase(kind)) {
-                            summary.setSkipCount(summary.getSkipCount() + 1);
-                            Integer turnNo = parseInteger(row.get("turn_no"));
-                            if (turnNo != null) {
-                                skippedTurns.add(turnNo);
-                            }
+                            continue;
                         }
+                        if (!ACTION_REPHRASE.equalsIgnoreCase(kind)) continue;
+                        summary.setSkipCount(summary.getSkipCount() + 1);
+                        Integer turnNo = this.parseInteger(row.get("turn_no"));
+                        if (turnNo == null) continue;
+                        skippedTurns.add(turnNo);
                     }
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 log.debug("Failed to load training messages. sessionId={}, reason={}", sessionId, ex.getMessage());
             }
         }
         if (sessionData != null) {
+            Integer used;
             if (summary.getHintCount() == 0) {
-                Integer used = parseInteger(sessionData.get(FIELD_ACTION_USED_PREFIX + "hint"));
+                used = this.parseInteger(sessionData.get("actionUsed:hint"));
                 summary.setHintCount(used == null ? 0 : used);
             }
             if (summary.getSkipCount() == 0) {
-                Integer used = parseInteger(sessionData.get(FIELD_ACTION_USED_PREFIX + "rephrase"));
+                used = this.parseInteger(sessionData.get("actionUsed:rephrase"));
                 summary.setSkipCount(used == null ? 0 : used);
             }
         }
         if (!skippedTurns.isEmpty()) {
-            List<CoveragePlanItem> plan = parseCoveragePlan(sessionData == null ? null : sessionData.get("coveragePlan"));
+            List<CoveragePlanItem> plan = this.parseCoveragePlan(sessionData == null ? null : sessionData.get("coveragePlan"));
             for (Integer turnNo : skippedTurns) {
-                summary.getSkippedAbilities().add(resolveAbilityOfTurn(plan, turnNo));
+                summary.getSkippedAbilities().add(this.resolveAbilityOfTurn(plan, turnNo));
             }
         }
         return summary;
     }
 
-    /** 轮次 → 能力项；清单缺失或该轮没绑定能力时回落成「第 N 轮」，报告里也能读懂 */
     private String resolveAbilityOfTurn(List<CoveragePlanItem> plan, Integer turnNo) {
         if (plan != null) {
             for (CoveragePlanItem item : plan) {
-                if (item != null && turnNo != null && turnNo.equals(item.getTurnNo()) && item.getAbility() != null) {
-                    return item.getAbility();
-                }
+                if (item == null || turnNo == null || !turnNo.equals(item.getTurnNo()) || item.getAbility() == null) continue;
+                return item.getAbility();
             }
         }
-        return turnNo == null ? "未记录轮次" : "第 " + turnNo + " 轮";
+        return turnNo == null ? "\u672a\u8bb0\u5f55\u8f6e\u6b21" : "\u7b2c " + turnNo + " \u8f6e";
     }
 
-
-    /**
-     * 训练动作：给点提示 / 换个角度问。
-     *
-     * <p>模式、阶段、次数三道校验全部在服务端，全真模式即使直调也拿不到（NFR-08）；
-     * 用过提示的本轮评级上限压到 IMPROVE，避免「靠提示拿到优秀」污染报告。</p>
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
      */
     public InterviewActionResponse runAction(Long userId, Long sessionId, InterviewActionRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        if ("FINISHED".equals(asString(sessionData.get("status")))) {
-            throw new BusinessException("会话已结束，不能使用训练动作");
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        if ("FINISHED".equals(this.asString(sessionData.get("status")))) {
+            throw new BusinessException("\u4f1a\u8bdd\u5df2\u7ed3\u675f\uff0c\u4e0d\u80fd\u4f7f\u7528\u8bad\u7ec3\u52a8\u4f5c");
         }
-        String type = normalizeActionType(request == null ? null : request.getType());
-        if (!Boolean.TRUE.equals(resolveFeatureFlags(sessionData).getTrainingMode())
-                || !SIMULATION_MODE_TRAINING.equals(resolveStoredSimulationMode(sessionData))) {
-            throw new BusinessException(403, "训练动作仅在训练模式下可用，全真模式不允许提示或换角度");
+        String type = this.normalizeActionType(request == null ? null : request.getType());
+        if (!Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getTrainingMode()) || !SIMULATION_MODE_TRAINING.equals(this.resolveStoredSimulationMode(sessionData))) {
+            throw new BusinessException(403, "\u8bad\u7ec3\u52a8\u4f5c\u4ec5\u5728\u8bad\u7ec3\u6a21\u5f0f\u4e0b\u53ef\u7528\uff0c\u5168\u771f\u6a21\u5f0f\u4e0d\u5141\u8bb8\u63d0\u793a\u6216\u6362\u89d2\u5ea6");
         }
-        InterviewPhase phase = resolvePhase(sessionData);
+        InterviewPhase phase = this.resolvePhase(sessionData);
         if (phase == InterviewPhase.REVERSE_QA || phase == InterviewPhase.EVALUATING) {
-            throw new BusinessException(409, "已进入反问或评估阶段，不能再使用训练动作");
+            throw new BusinessException(409, "\u5df2\u8fdb\u5165\u53cd\u95ee\u6216\u8bc4\u4f30\u9636\u6bb5\uff0c\u4e0d\u80fd\u518d\u4f7f\u7528\u8bad\u7ec3\u52a8\u4f5c");
         }
-        ensureContextComplete(sessionData);
-        ensureAnswerablePhase(sessionId, sessionData);
-
-        Integer turnNo = parseInteger(sessionData.get("currentTurn"));
+        this.ensureContextComplete(sessionData);
+        this.ensureAnswerablePhase(sessionId, sessionData);
+        Integer turnNo = this.parseInteger(sessionData.get("currentTurn"));
         if (turnNo == null || turnNo < 1) {
             turnNo = 1;
         }
         String actionLock = SESSION_KEY_PREFIX + sessionId + ":turn-lock:" + turnNo;
-        Boolean acquired = stringRedisTemplate.opsForValue().setIfAbsent(actionLock, "1", Duration.ofMinutes(5));
-        if (!Boolean.TRUE.equals(acquired)) throw new BusinessException(409, "本轮正在处理中，请稍后重试");
+        Boolean acquired = this.stringRedisTemplate.opsForValue().setIfAbsent(actionLock, "1", Duration.ofMinutes(5L));
+        if (!Boolean.TRUE.equals(acquired)) {
+            throw new BusinessException(409, "\u672c\u8f6e\u6b63\u5728\u5904\u7406\u4e2d\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
+        }
         try {
-            Map<Object, Object> latest = getSessionDataWithPermissionCheck(userId, sessionId);
-            if (defaultTurn(latest) != turnNo) throw new BusinessException(409, "题目已更新，请刷新会话");
-            if ("FINISHED".equals(asString(latest.get("status")))) throw new BusinessException(409, "会话已结束");
-            ensureAnswerablePhase(sessionId, latest);
-            beginQaPhase(sessionId);
-        String sessionKey = SESSION_KEY_PREFIX + sessionId;
-        String usedField = FIELD_ACTION_USED_PREFIX + type.toLowerCase(Locale.ROOT);
-        Integer used = parseInteger(stringRedisTemplate.opsForHash().get(sessionKey, usedField));
-        int usedCount = used == null ? 0 : used;
-        if (usedCount >= TRAINING_ACTION_LIMIT) {
-            throw new BusinessException(409, "本场" + actionLabel(type) + "次数已用完");
-        }
-
-        String question = extractQuestionContent(findLatestQuestion(userId, sessionId));
-        String jobTitle = asString(sessionData.get("title"));
-        String jdText = asString(sessionData.get("jdText"));
-        String resumeContext = asString(sessionData.get("resumeContext"));
-
-        boolean degraded = false;
-        String content;
-        try {
-            content = ACTION_HINT.equals(type)
-                    ? deepSeekService.generateHint(jobTitle, jdText, resumeContext, question, turnNo)
-                    : deepSeekService.generateRephrase(jobTitle, question + "\n"
-                            + buildTurnGoalBrief(resolveTurnPolicy(sessionData), turnNo)
-                            + "；只围绕这个能力换角度，不切换能力。", turnNo);
-            content = sanitizeOpening(content);
-        } catch (Exception ex) {
-            log.warn("Training action generation failed, fallback to template. sessionId={}, type={}, reason={}",
-                    sessionId, type, ex.getMessage());
-            content = null;
-        }
-        if (content == null) {
-            degraded = true;
-            content = ACTION_HINT.equals(type) ? buildFallbackHint() : buildFallbackRephrase(question);
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        String nowText = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        int messageTurn = turnNo;
-        if (ACTION_REPHRASE.equals(type)) {
-            persistMessage(sessionId, nextMessageId(), "user", "SKIP", turnNo, "（已跳过本题）", null, null, false, nowText);
-            messageTurn = turnNo + 1;
-            InterviewTurnPlan plan = resolveTurnPolicy(sessionData).getTurnPlan();
-            InterviewTurnPlan.TurnGoal goal = plan.goalOf(turnNo);
-            if (goal != null && goal.getAbility() != null)
-                writeSessionPatch(sessionId, Map.of("turnAbility:" + messageTurn, goal.getAbility()));
-            if (resolveTurnPolicy(sessionData).isTurnLimitReached(turnNo)) {
-                enterReverseQaPhase(sessionId, sessionData, nowText, asString(sessionData.get("mode")));
-                content = "本题已跳过，主体问答结束。现在可以向面试官反问。";
-            } else {
-                updateSessionProgress(sessionId, messageTurn, messageTurn, false, nowText, asString(sessionData.get("mode")));
+            String content;
+            int usedCount;
+            Map<Object, Object> latest = this.getSessionDataWithPermissionCheck(userId, sessionId);
+            if (this.defaultTurn(latest) != turnNo.intValue()) {
+                throw new BusinessException(409, "\u9898\u76ee\u5df2\u66f4\u65b0\uff0c\u8bf7\u5237\u65b0\u4f1a\u8bdd");
             }
+            if ("FINISHED".equals(this.asString(latest.get("status")))) {
+                throw new BusinessException(409, "\u4f1a\u8bdd\u5df2\u7ed3\u675f");
+            }
+            this.ensureAnswerablePhase(sessionId, latest);
+            this.beginQaPhase(sessionId);
+            String sessionKey = SESSION_KEY_PREFIX + sessionId;
+            String usedField = FIELD_ACTION_USED_PREFIX + type.toLowerCase(Locale.ROOT);
+            Integer used = this.parseInteger(this.stringRedisTemplate.opsForHash().get(sessionKey, usedField));
+            int n = usedCount = used == null ? 0 : used;
+            if (usedCount >= 2) {
+                throw new BusinessException(409, "\u672c\u573a" + this.actionLabel(type) + "\u6b21\u6570\u5df2\u7528\u5b8c");
+            }
+            String question = this.extractQuestionContent(this.findLatestQuestion(userId, sessionId));
+            String jobTitle = this.asString(sessionData.get("title"));
+            String jdText = this.asString(sessionData.get("jdText"));
+            String resumeContext = this.asString(sessionData.get("resumeContext"));
+            boolean degraded = false;
+            try {
+                content = ACTION_HINT.equals(type) ? this.deepSeekService.generateHint(jobTitle, jdText, resumeContext, question, turnNo) : this.deepSeekService.generateRephrase(jobTitle, question + "\n" + this.buildTurnGoalBrief(this.resolveTurnPolicy(sessionData), turnNo) + "\uff1b\u53ea\u56f4\u7ed5\u8fd9\u4e2a\u80fd\u529b\u6362\u89d2\u5ea6\uff0c\u4e0d\u5207\u6362\u80fd\u529b\u3002", turnNo);
+                content = this.sanitizeOpening(content);
+            }
+            catch (Exception ex) {
+                log.warn("Training action generation failed, fallback to template. sessionId={}, type={}, reason={}", new Object[]{sessionId, type, ex.getMessage()});
+                content = null;
+            }
+            if (content == null) {
+                degraded = true;
+                content = ACTION_HINT.equals(type) ? this.buildFallbackHint() : this.buildFallbackRephrase(question);
+            }
+            LocalDateTime now = LocalDateTime.now();
+            String nowText = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            int messageTurn = turnNo;
+            if (ACTION_REPHRASE.equals(type)) {
+                this.persistMessage(sessionId, this.nextMessageId(), "user", "SKIP", turnNo, "\uff08\u5df2\u8df3\u8fc7\u672c\u9898\uff09", null, null, false, nowText);
+                messageTurn = turnNo + 1;
+                InterviewTurnPlan plan = this.resolveTurnPolicy(sessionData).getTurnPlan();
+                InterviewTurnPlan.TurnGoal goal = plan.goalOf(turnNo);
+                if (goal != null && goal.getAbility() != null) {
+                    this.writeSessionPatch(sessionId, Map.of("turnAbility:" + messageTurn, goal.getAbility()));
+                }
+                if (this.resolveTurnPolicy(sessionData).isTurnLimitReached(turnNo)) {
+                    this.enterReverseQaPhase(sessionId, sessionData, nowText, this.asString(sessionData.get("mode")));
+                    content = "\u672c\u9898\u5df2\u8df3\u8fc7\uff0c\u4e3b\u4f53\u95ee\u7b54\u7ed3\u675f\u3002\u73b0\u5728\u53ef\u4ee5\u5411\u9762\u8bd5\u5b98\u53cd\u95ee\u3002";
+                } else {
+                    this.updateSessionProgress(sessionId, messageTurn, messageTurn, false, nowText, this.asString(sessionData.get("mode")));
+                }
+            }
+            Long messageId = this.nextMessageId();
+            this.persistMessage(sessionId, messageId, "assistant", type, messageTurn, content, null, null, false, nowText);
+            HashMap<String, String> payload = new HashMap<String, String>();
+            payload.put(usedField, String.valueOf(usedCount + 1));
+            payload.put(FIELD_REVIEW_CAP_PREFIX + turnNo, REVIEW_TYPE_IMPROVE);
+            this.writeSessionPatch(sessionId, payload);
+            InterviewActionResponse response = new InterviewActionResponse();
+            response.setType(type);
+            response.setContent(content);
+            response.setMessageId(messageId);
+            response.setTurnNo(messageTurn);
+            response.setRemaining(2 - usedCount - 1);
+            response.setCapped(true);
+            response.setDegraded(degraded);
+            InterviewActionResponse interviewActionResponse = response;
+            return interviewActionResponse;
         }
-        Long messageId = nextMessageId();
-        persistMessage(sessionId, messageId, "assistant", type, messageTurn, content, null, null, false, nowText);
-
-        // 计数 + 评级封顶一次写入，避免两次往返之间被并发读到旧值
-        Map<String, String> payload = new HashMap<>();
-        payload.put(usedField, String.valueOf(usedCount + 1));
-        payload.put(FIELD_REVIEW_CAP_PREFIX + turnNo, REVIEW_TYPE_IMPROVE);
-        writeSessionPatch(sessionId, payload);
-
-        InterviewActionResponse response = new InterviewActionResponse();
-        response.setType(type);
-        response.setContent(content);
-        response.setMessageId(messageId);
-        response.setTurnNo(messageTurn);
-        response.setRemaining(TRAINING_ACTION_LIMIT - usedCount - 1);
-        response.setCapped(true);
-        response.setDegraded(degraded);
-        return response;
-        } finally {
-            stringRedisTemplate.delete(actionLock);
+        finally {
+            this.stringRedisTemplate.delete(actionLock);
         }
     }
 
     private String normalizeActionType(String raw) {
-        String value = trimToNull(raw);
+        String value = this.trimToNull(raw);
         if (value == null) {
-            throw new BusinessException("参数错误：type 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1atype \u4e0d\u80fd\u4e3a\u7a7a");
         }
         String upper = value.toUpperCase(Locale.ROOT);
         if (!ACTION_HINT.equals(upper) && !ACTION_REPHRASE.equals(upper)) {
-            throw new BusinessException("参数错误：type 仅支持 HINT/REPHRASE");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1atype \u4ec5\u652f\u6301 HINT/REPHRASE");
         }
         return upper;
     }
 
     private String actionLabel(String type) {
-        return ACTION_HINT.equals(type) ? "提示" : "换角度";
+        return ACTION_HINT.equals(type) ? "\u63d0\u793a" : "\u6362\u89d2\u5ea6";
     }
 
     private String buildFallbackHint() {
-        return "先把结论说在前面，再补一个能量化的细节（数字、对比或结果），最后说明你当时做了什么取舍。";
+        return "\u5148\u628a\u7ed3\u8bba\u8bf4\u5728\u524d\u9762\uff0c\u518d\u8865\u4e00\u4e2a\u80fd\u91cf\u5316\u7684\u7ec6\u8282\uff08\u6570\u5b57\u3001\u5bf9\u6bd4\u6216\u7ed3\u679c\uff09\uff0c\u6700\u540e\u8bf4\u660e\u4f60\u5f53\u65f6\u505a\u4e86\u4ec0\u4e48\u53d6\u820d\u3002";
     }
 
     private String buildFallbackRephrase(String question) {
-        if (trimToNull(question) == null) {
-            return "换个角度：如果当时条件反过来，你会怎么设计，为什么？";
+        if (this.trimToNull(question) == null) {
+            return "\u6362\u4e2a\u89d2\u5ea6\uff1a\u5982\u679c\u5f53\u65f6\u6761\u4ef6\u53cd\u8fc7\u6765\uff0c\u4f60\u4f1a\u600e\u4e48\u8bbe\u8ba1\uff0c\u4e3a\u4ec0\u4e48\uff1f";
         }
-        return "换个角度问同一件事：如果重来一次，你会怎么做，为什么？";
+        return "\u6362\u4e2a\u89d2\u5ea6\u95ee\u540c\u4e00\u4ef6\u4e8b\uff1a\u5982\u679c\u91cd\u6765\u4e00\u6b21\uff0c\u4f60\u4f1a\u600e\u4e48\u505a\uff0c\u4e3a\u4ec0\u4e48\uff1f";
     }
 
-    /** 取最近一条面试官提问，作为提示/换角度问的上下文 */
     private String findLatestQuestion(Long userId, Long sessionId) {
-        List<InterviewSessionMessageResponse> messages = getSessionMessages(userId, sessionId, null, 20);
-        for (int i = messages.size() - 1; i >= 0; i--) {
+        List<InterviewSessionMessageResponse> messages = this.getSessionMessages(userId, sessionId, null, 20);
+        for (int i = messages.size() - 1; i >= 0; --i) {
+            String content;
             InterviewSessionMessageResponse message = messages.get(i);
-            if (message == null || !"assistant".equals(message.getRole())) {
-                continue;
-            }
-            String content = trimToNull(message.getContent());
-            if (content != null) {
-                return content;
-            }
+            if (message == null || !"assistant".equals(message.getRole()) || (content = this.trimToNull(message.getContent())) == null) continue;
+            return content;
         }
         return null;
     }
 
-    /**
-     * 从助手消息里取出「问题」部分（去掉点评段），供提示与换角度问引用。
-     */
     String extractQuestionContent(String content) {
         String text = content == null ? "" : content.replace("\r\n", "\n");
-        for (String marker : new String[]{"### 下一问", "### 面试总结"}) {
+        for (String marker : new String[]{"### \u4e0b\u4e00\u95ee", "### \u9762\u8bd5\u603b\u7ed3"}) {
             int idx = text.lastIndexOf(marker);
-            if (idx >= 0) {
-                return text.substring(idx + marker.length()).trim();
-            }
+            if (idx < 0) continue;
+            return text.substring(idx + marker.length()).trim();
         }
-        String review = extractReviewContent("assistant", text);
+        String review = this.extractReviewContent("assistant", text);
         if (review != null) {
-            return text.replace(review, "").replace("### 回答点评", "").trim();
+            return text.replace(review, "").replace("### \u56de\u7b54\u70b9\u8bc4", "").trim();
         }
         return text.trim();
     }
 
-    /**
-     * 训练动作的评级封顶：本轮用过提示，评级不得为 POSITIVE（FR-07 验收口径）。
-     *
-     * <p>只把 POSITIVE 压到 IMPROVE，不把本来就更低的 NEUTRAL/IMPROVE 再往下压——
-     * 否则「用了提示但答得一般」会被误标成待改进，比实际表现更差。</p>
-     */
     String applyReviewTypeCap(Long sessionId, Integer turnNo, String reviewType) {
         if (reviewType == null || turnNo == null || !"POSITIVE".equals(reviewType)) {
             return reviewType;
         }
-        Object cap = stringRedisTemplate.opsForHash()
-                .get(SESSION_KEY_PREFIX + sessionId, FIELD_REVIEW_CAP_PREFIX + turnNo);
+        Object cap = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), (FIELD_REVIEW_CAP_PREFIX + turnNo));
         return cap == null ? reviewType : REVIEW_TYPE_IMPROVE;
     }
 
-    /** 训练动作剩余次数（详情页展示用），非训练模式恒为 0 */
     private int resolveActionRemaining(Map<Object, Object> sessionData, String type) {
-        if (!SIMULATION_MODE_TRAINING.equals(resolveStoredSimulationMode(sessionData))) {
+        if (!SIMULATION_MODE_TRAINING.equals(this.resolveStoredSimulationMode(sessionData))) {
             return 0;
         }
-        Integer used = parseInteger(sessionData.get(FIELD_ACTION_USED_PREFIX + type.toLowerCase(Locale.ROOT)));
+        Integer used = this.parseInteger(sessionData.get(FIELD_ACTION_USED_PREFIX + type.toLowerCase(Locale.ROOT)));
         int usedCount = used == null ? 0 : used;
-        return Math.max(0, TRAINING_ACTION_LIMIT - usedCount);
+        return Math.max(0, 2 - usedCount);
     }
 
     boolean isRetrainSession(Map<Object, Object> sessionData) {
-        return parseLong(sessionData == null ? null : sessionData.get(FIELD_RETRAIN_FROM)) != null;
+        return this.parseLong(sessionData == null ? null : sessionData.get(FIELD_RETRAIN_FROM)) != null;
     }
 
-    // ────────────────────────── 开关与灰度（T-03） ──────────────────────────
-
-    /**
-     * 当前用户可用的功能位（T-03/T-06）：配置页据此决定是否展示训练模式区块。
-     * 与创建会话时同一分桶规则，保证「看到的」和「创建出来的」一致。
-     */
     public InterviewFeatureFlags getFeatureFlags(Long userId) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        return resolveFeatureFlagsForNewSession(userId);
+        return this.resolveFeatureFlagsForNewSession(userId);
     }
 
     private String resolveSimulationMode(String requested, InterviewFeatureFlags featureFlags) {
-        String normalized = trimToNull(requested);
+        String normalized = this.trimToNull(requested);
         if (normalized == null) {
             return SIMULATION_MODE_FULL;
         }
         String upper = normalized.toUpperCase(Locale.ROOT);
         if (!SIMULATION_MODE_FULL.equals(upper) && !SIMULATION_MODE_TRAINING.equals(upper)) {
-            throw new BusinessException("参数错误：simulationMode 仅支持 FULL_SIM/TRAINING");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1asimulationMode \u4ec5\u652f\u6301 FULL_SIM/TRAINING");
         }
         if (SIMULATION_MODE_TRAINING.equals(upper) && !Boolean.TRUE.equals(featureFlags.getTrainingMode())) {
-            // 开关未对该用户放开时，一律按全真处理，不因旧客户端传参而越权
             return SIMULATION_MODE_FULL;
         }
         return upper;
     }
 
     private String resolveStoredSimulationMode(Map<Object, Object> sessionData) {
-        String stored = trimToNull(asString(sessionData == null ? null : sessionData.get(FIELD_SIMULATION_MODE)));
+        String stored = this.trimToNull(this.asString(sessionData == null ? null : sessionData.get(FIELD_SIMULATION_MODE)));
         if (stored == null) {
             return SIMULATION_MODE_FULL;
         }
@@ -2064,30 +1835,22 @@ public class InterviewService {
 
     private InterviewFeatureFlags resolveFeatureFlagsForNewSession(Long userId) {
         InterviewFeatureFlags flags = new InterviewFeatureFlags();
-        flags.setCoverageDriven(interviewFeatureProperties.inRollout(
-                interviewFeatureProperties.getCoverageDriven(), userId));
-        flags.setTrainingMode(interviewFeatureProperties.inRollout(
-                interviewFeatureProperties.getTrainingMode(), userId));
-        flags.setPrescriptionReport(interviewFeatureProperties.inRollout(
-                interviewFeatureProperties.getPrescriptionReport(), userId));
+        flags.setCoverageDriven(this.interviewFeatureProperties.inRollout(this.interviewFeatureProperties.getCoverageDriven(), userId));
+        flags.setTrainingMode(this.interviewFeatureProperties.inRollout(this.interviewFeatureProperties.getTrainingMode(), userId));
+        flags.setPrescriptionReport(this.interviewFeatureProperties.inRollout(this.interviewFeatureProperties.getPrescriptionReport(), userId));
         return flags;
     }
 
-    /**
-     * 读取会话生效位。老会话没落库功能位时按同一分桶规则补算，
-     * 保证「创建时」与「回读时」对同一用户结论一致。
-     */
     private InterviewFeatureFlags resolveFeatureFlags(Map<Object, Object> sessionData) {
         if (sessionData == null || sessionData.get(FIELD_FF_COVERAGE_DRIVEN) == null) {
-            return resolveFeatureFlagsForNewSession(parseLong(sessionData == null ? null : sessionData.get("userId")));
+            return this.resolveFeatureFlagsForNewSession(this.parseLong(sessionData == null ? null : sessionData.get("userId")));
         }
         InterviewFeatureFlags flags = new InterviewFeatureFlags();
-        flags.setCoverageDriven(Boolean.TRUE.equals(parseBoolean(sessionData.get(FIELD_FF_COVERAGE_DRIVEN))));
-        flags.setTrainingMode(Boolean.TRUE.equals(parseBoolean(sessionData.get(FIELD_FF_TRAINING_MODE))));
-        flags.setPrescriptionReport(interviewFeatureProperties.getPrescriptionReport().isEnabled()
-                && Boolean.TRUE.equals(parseBoolean(sessionData.get(FIELD_FF_PRESCRIPTION_REPORT))));
-        flags.setTrainingMode(interviewFeatureProperties.getTrainingMode().isEnabled() && Boolean.TRUE.equals(flags.getTrainingMode()));
-        flags.setCoverageDriven(interviewFeatureProperties.getCoverageDriven().isEnabled() && Boolean.TRUE.equals(flags.getCoverageDriven()));
+        flags.setCoverageDriven(Boolean.TRUE.equals(this.parseBoolean(sessionData.get(FIELD_FF_COVERAGE_DRIVEN))));
+        flags.setTrainingMode(Boolean.TRUE.equals(this.parseBoolean(sessionData.get(FIELD_FF_TRAINING_MODE))));
+        flags.setPrescriptionReport(this.interviewFeatureProperties.getPrescriptionReport().isEnabled() && Boolean.TRUE.equals(this.parseBoolean(sessionData.get(FIELD_FF_PRESCRIPTION_REPORT))));
+        flags.setTrainingMode(this.interviewFeatureProperties.getTrainingMode().isEnabled() && Boolean.TRUE.equals(flags.getTrainingMode()));
+        flags.setCoverageDriven(this.interviewFeatureProperties.getCoverageDriven().isEnabled() && Boolean.TRUE.equals(flags.getCoverageDriven()));
         return flags;
     }
 
@@ -2097,85 +1860,70 @@ public class InterviewService {
         payload.put(FIELD_FF_PRESCRIPTION_REPORT, String.valueOf(Boolean.TRUE.equals(flags.getPrescriptionReport())));
     }
 
-    /**
-     * 补录会话上下文，补录后清除不完整标记并刷新持久化数据。
-     */
-    public InterviewSessionDetailResponse updateSessionContext(Long userId, Long sessionId,
-                                                              UpdateSessionContextRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        if ("FINISHED".equals(asString(sessionData.get("status")))) {
-            throw new BusinessException("会话已结束，仅支持只读回放");
+    public InterviewSessionDetailResponse updateSessionContext(Long userId, Long sessionId, UpdateSessionContextRequest request) {
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        if ("FINISHED".equals(this.asString(sessionData.get("status")))) {
+            throw new BusinessException("\u4f1a\u8bdd\u5df2\u7ed3\u675f\uff0c\u4ec5\u652f\u6301\u53ea\u8bfb\u56de\u653e");
         }
-        String resumeText = trimToNull(request == null ? null : request.getResumeText());
-        String jdText = trimToNull(request == null ? null : request.getJdText());
+        String resumeText = this.trimToNull(request == null ? null : request.getResumeText());
+        String jdText = this.trimToNull(request == null ? null : request.getJdText());
         if (resumeText == null && jdText == null) {
-            throw new BusinessException("参数错误：简历与 JD 不能同时为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1a\u7b80\u5386\u4e0e JD \u4e0d\u80fd\u540c\u65f6\u4e3a\u7a7a");
         }
-        Map<String, String> payload = new HashMap<>();
+        HashMap<String, String> payload = new HashMap<String, String>();
         if (resumeText != null) {
             payload.put("resumeContext", resumeText);
         }
         if (jdText != null) {
             payload.put("jdText", jdText);
         }
-        writeSessionPatch(sessionId, payload);
-        stringRedisTemplate.opsForHash().delete(SESSION_KEY_PREFIX + sessionId, "contextIncomplete");
-        stringRedisTemplate.expire(SESSION_KEY_PREFIX + sessionId, SESSION_TTL);
+        this.writeSessionPatch(sessionId, payload);
+        this.stringRedisTemplate.opsForHash().delete((SESSION_KEY_PREFIX + sessionId), new Object[]{"contextIncomplete"});
+        this.stringRedisTemplate.expire((SESSION_KEY_PREFIX + sessionId), SESSION_TTL);
         try {
-            interviewSessionMapper.updateContext(sessionId, resumeText, jdText);
-        } catch (Exception ex) {
+            this.interviewSessionMapper.updateContext(sessionId, resumeText, jdText);
+        }
+        catch (Exception ex) {
             log.error("Failed to persist session context, sessionId={}, reason={}", sessionId, ex.getMessage());
         }
-        return getSessionInfo(userId, sessionId);
+        return this.getSessionInfo(userId, sessionId);
     }
 
     public List<InterviewSessionMessageResponse> getSessionMessages(Long userId, Long sessionId, Long sinceId, Integer limit) {
-        if (sinceId != null && sinceId < 0) {
-            throw new BusinessException("参数错误：sinceId 非法");
+        if (sinceId != null && sinceId < 0L) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1asinceId \u975e\u6cd5");
         }
-        int normalizedLimit = normalizeLimit(limit);
+        int normalizedLimit = this.normalizeLimit(limit);
         try {
-            return doGetSessionMessages(userId, sessionId, sinceId, normalizedLimit);
-        } catch (Exception ex) {
-            log.error("getSessionMessages 异常 sessionId={}: {}", sessionId, ex.getMessage(), ex);
-            throw new BusinessException(500, "数据服务暂时不可用，请稍后重试");
+            return this.doGetSessionMessages(userId, sessionId, sinceId, normalizedLimit);
+        }
+        catch (Exception ex) {
+            log.error("getSessionMessages \u5f02\u5e38 sessionId={}: {}", new Object[]{sessionId, ex.getMessage(), ex});
+            throw new BusinessException(500, "\u6570\u636e\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
         }
     }
 
     private List<InterviewSessionMessageResponse> doGetSessionMessages(Long userId, Long sessionId, Long sinceId, int normalizedLimit) {
-        getSessionDataWithPermissionCheck(userId, sessionId);
-        String messagesKey = buildSessionMessagesKey(sessionId);
-        List<String> messageIds = stringRedisTemplate.opsForList().range(messagesKey, 0, -1);
+        this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String messagesKey = this.buildSessionMessagesKey(sessionId);
+        List messageIds = this.stringRedisTemplate.opsForList().range(messagesKey, 0L, -1L);
         if (messageIds == null || messageIds.isEmpty()) {
-            // Redis miss — fall back to MySQL
-            List<Map<String, Object>> dbMessages = interviewMessageMapper.selectMessagesBySessionId(sessionId);
+            List<Map<String, Object>> dbMessages = this.interviewMessageMapper.selectMessagesBySessionId(sessionId);
             if (dbMessages == null || dbMessages.isEmpty()) {
                 return List.of();
             }
-            // Rebuild Redis from MySQL and build response
-            List<InterviewSessionMessageResponse> result = new ArrayList<>();
+            List<InterviewSessionMessageResponse> result = new ArrayList<InterviewSessionMessageResponse>();
             for (Map<String, Object> dbMsg : dbMessages) {
-                if (dbMsg == null) {
-                    continue;
-                }
-                Long msgId = ServiceUtils.toLongOrNull(dbMsg.get("id"));
-                if (msgId == null) {
-                    continue;
-                }
-                if (sinceId != null && msgId <= sinceId) {
-                    continue;
-                }
-                String msgRole = defaultString((String) dbMsg.get("role"), "assistant");
-                String msgContent = defaultString((String) dbMsg.get("content"), "");
+                Long msgId;
+                if (dbMsg == null || (msgId = ServiceUtils.toLongOrNull(dbMsg.get("id"))) == null || sinceId != null && msgId <= sinceId) continue;
+                String msgRole = this.defaultString((String)dbMsg.get("role"), "assistant");
+                String msgContent = this.defaultString((String)dbMsg.get("content"), "");
                 Integer turnNo = ServiceUtils.toIntegerOrNull(dbMsg.get("turn_no"));
                 Object createdAtRaw = dbMsg.get("created_at");
                 String createdAt = createdAtRaw != null ? String.valueOf(createdAtRaw) : "";
-                // 消息类型（T-10）：优先读库里的 kind，历史行没有该列值时按角色推断，
-                // 否则训练辅助消息会退化成普通问题、回放的「不计分」标注消失
-                String dbKind = trimToNull(asString(dbMsg.get("kind")));
+                String dbKind = this.trimToNull(this.asString(dbMsg.get("kind")));
                 String msgKind = dbKind != null ? dbKind : ("user".equals(msgRole) ? "ANSWER" : "QUESTION");
-                // Rebuild Redis message hash
-                Map<String, String> payload = new HashMap<>();
+                HashMap<String, String> payload = new HashMap<String, String>();
                 payload.put("id", String.valueOf(msgId));
                 payload.put("sessionId", String.valueOf(sessionId));
                 payload.put("role", msgRole);
@@ -2185,16 +1933,14 @@ public class InterviewService {
                 payload.put("contentFormat", "MARKDOWN");
                 payload.put("typing", "false");
                 payload.put("createdAt", createdAt);
-                // 点评原文（T-08）：历史消息该列为 NULL，回放时按标题切分兜底
-                String dbReviewContent = trimToNull(asString(dbMsg.get("review_content")));
+                String dbReviewContent = this.trimToNull(this.asString(dbMsg.get("review_content")));
                 if (dbReviewContent != null) {
                     payload.put(FIELD_REVIEW_CONTENT, dbReviewContent);
                 }
-                String msgKey = buildSessionMessageKey(sessionId, msgId);
-                stringRedisTemplate.opsForHash().putAll(msgKey, payload);
-                stringRedisTemplate.expire(msgKey, SESSION_TTL);
-                stringRedisTemplate.opsForList().rightPush(messagesKey, String.valueOf(msgId));
-                // Build response item
+                String msgKey = this.buildSessionMessageKey(sessionId, msgId);
+                this.stringRedisTemplate.opsForHash().putAll(msgKey, payload);
+                this.stringRedisTemplate.expire(msgKey, SESSION_TTL);
+                this.stringRedisTemplate.opsForList().rightPush(messagesKey, String.valueOf(msgId));
                 InterviewSessionMessageResponse item = new InterviewSessionMessageResponse();
                 item.setId(msgId);
                 item.setRole(msgRole);
@@ -2207,405 +1953,339 @@ public class InterviewService {
                 item.setCreatedAt(createdAt);
                 result.add(item);
             }
-            stringRedisTemplate.expire(messagesKey, SESSION_TTL);
+            this.stringRedisTemplate.expire(messagesKey, SESSION_TTL);
             if (result.size() > normalizedLimit) {
                 result = result.subList(result.size() - normalizedLimit, result.size());
             }
             return result;
         }
-        // Redis hit — refresh TTL
-        stringRedisTemplate.expire(messagesKey, SESSION_TTL);
-        List<InterviewSessionMessageResponse> result = new ArrayList<>();
-        for (int i = messageIds.size() - 1; i >= 0 && result.size() < normalizedLimit; i--) {
-            Long messageId = parseLong(messageIds.get(i));
-            if (messageId == null) {
-                continue;
-            }
-            if (sinceId != null && messageId <= sinceId) {
-                continue;
-            }
-            Map<Object, Object> messageData = stringRedisTemplate.opsForHash().entries(buildSessionMessageKey(sessionId, messageId));
-            if (messageData == null || messageData.isEmpty()) {
-                continue;
-            }
-            result.add(buildSessionMessageResponse(messageData, messageId));
+        this.stringRedisTemplate.expire(messagesKey, SESSION_TTL);
+        ArrayList<InterviewSessionMessageResponse> result = new ArrayList<InterviewSessionMessageResponse>();
+        for (int i = messageIds.size() - 1; i >= 0 && result.size() < normalizedLimit; --i) {
+            Map messageData;
+            Long messageId = this.parseLong(messageIds.get(i));
+            if (messageId == null || sinceId != null && messageId <= sinceId || (messageData = this.stringRedisTemplate.opsForHash().entries(this.buildSessionMessageKey(sessionId, messageId))) == null || messageData.isEmpty()) continue;
+            result.add(this.buildSessionMessageResponse(messageData, messageId));
         }
         Collections.reverse(result);
         return result;
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     public SubmitInterviewAnswerResponse submitAnswer(Long userId, Long sessionId, SubmitInterviewAnswerRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        String status = asString(sessionData.get("status"));
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String status = this.asString(sessionData.get("status"));
         if ("FINISHED".equals(status)) {
-            throw new BusinessException("会话已结束，不能继续作答");
+            throw new BusinessException("\u4f1a\u8bdd\u5df2\u7ed3\u675f\uff0c\u4e0d\u80fd\u7ee7\u7eed\u4f5c\u7b54");
         }
-        String answerContent = trimToNull(request.getContent());
+        String answerContent = this.trimToNull(request.getContent());
         if (answerContent == null) {
-            throw new BusinessException("参数错误：content 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1acontent \u4e0d\u80fd\u4e3a\u7a7a");
         }
-        ensureContextComplete(sessionData);
-        ensureAnswerablePhase(sessionId, sessionData);
+        this.ensureContextComplete(sessionData);
+        this.ensureAnswerablePhase(sessionId, sessionData);
         Integer requestTurnNo = request.getTurnNo();
         if (requestTurnNo == null || requestTurnNo < 1) {
-            throw new BusinessException("参数错误：turnNo 非法");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1aturnNo \u975e\u6cd5");
         }
-        Integer currentTurnNo = parseInteger(sessionData.get("currentTurn"));
+        Integer currentTurnNo = this.parseInteger(sessionData.get("currentTurn"));
         if (currentTurnNo == null || currentTurnNo < 1) {
             currentTurnNo = 1;
         }
         if (!requestTurnNo.equals(currentTurnNo)) {
-            throw new BusinessException("轮次不匹配，请刷新会话后重试");
+            throw new BusinessException("\u8f6e\u6b21\u4e0d\u5339\u914d\uff0c\u8bf7\u5237\u65b0\u4f1a\u8bdd\u540e\u91cd\u8bd5");
         }
-        // 轮次校验通过后才推进 OPENING → QA，避免一次非法请求把阶段改掉
-        beginQaPhase(sessionId);
-        // 本题用时（T-09）：只记录不参与总分
-        recordQuestionDuration(sessionId, currentTurnNo, request.getDurationMs());
-        // Acquire turn-level lock to prevent concurrent submissions for the same turn
+        this.beginQaPhase(sessionId);
+        this.recordQuestionDuration(sessionId, currentTurnNo, request.getDurationMs());
         String turnLockKey = SESSION_KEY_PREFIX + sessionId + ":turn-lock:" + currentTurnNo;
-        Boolean lockAcquired = stringRedisTemplate.opsForValue().setIfAbsent(turnLockKey, "1", Duration.ofMinutes(5));
-        if (lockAcquired == null || !lockAcquired) {
-            throw new BusinessException("该轮次正在处理中，请稍候重试");
+        Boolean lockAcquired = this.stringRedisTemplate.opsForValue().setIfAbsent(turnLockKey, "1", Duration.ofMinutes(5L));
+        if (lockAcquired == null || !lockAcquired.booleanValue()) {
+            throw new BusinessException("\u8be5\u8f6e\u6b21\u6b63\u5728\u5904\u7406\u4e2d\uff0c\u8bf7\u7a0d\u5019\u91cd\u8bd5");
         }
-        String mode = asString(sessionData.get("mode"));
-        String style = asString(sessionData.get("style"));
-        List<String> algoFlowSteps = parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
+        String mode = this.asString(sessionData.get("mode"));
+        String style = this.asString(sessionData.get("style"));
+        List<String> algoFlowSteps = this.parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
         LocalDateTime now = LocalDateTime.now();
         String nowText = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-
-        Long userAnswerId = nextMessageId();
-        persistMessage(sessionId, userAnswerId, "user", "ANSWER", currentTurnNo, answerContent, null, null, false, nowText);
-        Integer updatedAlgoStep = parseInteger(sessionData.get("algoCurrentStep"));
+        Long userAnswerId = this.nextMessageId();
+        this.persistMessage(sessionId, userAnswerId, "user", "ANSWER", currentTurnNo, answerContent, null, null, false, nowText);
+        Integer updatedAlgoStep = this.parseInteger(sessionData.get("algoCurrentStep"));
         if (updatedAlgoStep == null || updatedAlgoStep < 1) {
             updatedAlgoStep = 1;
         }
-        // 标签由 AI 点评结论决定，无法判定时保持 null（本轮未评定），不再用规则打分兜底。
         String reviewType = null;
         String coverageOutcome = "NONE";
         String requestedNextAbility = null;
         Integer nextTurnNo = currentTurnNo + 1;
-        boolean isFinished = resolveTurnPolicy(sessionData).isTurnLimitReached(currentTurnNo);
+        boolean isFinished = this.resolveTurnPolicy(sessionData).isTurnLimitReached(currentTurnNo);
         updatedAlgoStep = Math.min(updatedAlgoStep + 1, Math.max(1, algoFlowSteps.size()));
-        String reviewContent = buildDegradedReviewContent(currentTurnNo);
-        String followupContent = buildFollowupContent(mode, style, nextTurnNo, updatedAlgoStep, isFinished, algoFlowSteps);
+        String reviewContent = this.buildDegradedReviewContent(currentTurnNo);
+        String followupContent = this.buildFollowupContent(mode, style, nextTurnNo, updatedAlgoStep, isFinished, algoFlowSteps);
         boolean degraded = false;
         try {
             try {
-            String jobTitle = asString(sessionData.get("title"));
-            String jdText = asString(sessionData.get("jdText"));
-            String resumeContext = asString(sessionData.get("resumeContext"));
-            String conversationHistory = buildConversationHistory(userId, sessionId);
-            DeepSeekService.ReviewFollowupResult aiResult = deepSeekService.generateReviewAndFollowup(
-                    jobTitle,
-                    mode,
-                    style,
-                    currentTurnNo,
-                    jdText,
-                    resumeContext,
-                    answerContent,
-                    updatedAlgoStep,
-                    algoFlowSteps,
-                    conversationHistory,
-                    buildNextTurnInstructions(sessionData, currentTurnNo)
-            );
-            if (aiResult == null) {
-                throw new BusinessException(500, "DeepSeek 返回空结果");
+                String aiFollowupContent;
+                String aiReviewContent;
+                String jobTitle = this.asString(sessionData.get("title"));
+                String jdText = this.asString(sessionData.get("jdText"));
+                String resumeContext = this.asString(sessionData.get("resumeContext"));
+                String conversationHistory = this.buildConversationHistory(userId, sessionId);
+                DeepSeekService.ReviewFollowupResult aiResult = this.deepSeekService.generateReviewAndFollowup(jobTitle, mode, style, currentTurnNo, jdText, resumeContext, answerContent, updatedAlgoStep, algoFlowSteps, conversationHistory, this.buildNextTurnInstructions(sessionData, currentTurnNo));
+                if (aiResult == null) {
+                    throw new BusinessException(500, "DeepSeek \u8fd4\u56de\u7a7a\u7ed3\u679c");
+                }
+                coverageOutcome = this.normalizeCoverage(aiResult.getCoverage(), aiResult.getReviewType());
+                requestedNextAbility = aiResult.getNextAbility();
+                String aiReviewType = this.normalizeReviewType(aiResult.getReviewType());
+                if (aiReviewType != null) {
+                    reviewType = this.applyReviewTypeCap(sessionId, currentTurnNo, aiReviewType);
+                }
+                if ((aiReviewContent = this.trimToNull(aiResult.getReviewContent())) != null) {
+                    reviewContent = aiReviewContent;
+                }
+                if ((aiFollowupContent = this.trimToNull(aiResult.getFollowupContent())) != null) {
+                    followupContent = aiFollowupContent;
+                }
             }
-            coverageOutcome = normalizeCoverage(aiResult.getCoverage(), aiResult.getReviewType());
-            requestedNextAbility = aiResult.getNextAbility();
-            String aiReviewType = normalizeReviewType(aiResult.getReviewType());
-            if (aiReviewType != null) {
-                // 训练动作使用过提示的轮次，评级上限压到 IMPROVE（T-10）
-                reviewType = applyReviewTypeCap(sessionId, currentTurnNo, aiReviewType);
+            catch (Exception ex) {
+                degraded = true;
+                log.warn("DeepSeek review/followup generation failed, fallback to template. sessionId={}, turnNo={}, reason={}", new Object[]{sessionId, currentTurnNo, ex.getMessage()});
             }
-            String aiReviewContent = trimToNull(aiResult.getReviewContent());
-            if (aiReviewContent != null) {
-                reviewContent = aiReviewContent;
+            this.markCoverageProgress(sessionId, sessionData, currentTurnNo, this.resolveTurnPolicy(sessionData), reviewType, coverageOutcome);
+            followupContent = this.bindNextAbility(sessionId, sessionData, currentTurnNo, requestedNextAbility, coverageOutcome, followupContent);
+            InterviewTurnPolicy completedPolicy = this.resolveTurnPolicy(sessionData);
+            isFinished = completedPolicy.shouldFinish(currentTurnNo, this.resolveCoveredCount(sessionData), this.plannedAbilityCount(sessionData));
+            if ("ALGORITHM".equals(mode)) {
+                int totalAlgoSteps;
+                int n = totalAlgoSteps = algoFlowSteps.isEmpty() ? 5 : algoFlowSteps.size();
+                if (updatedAlgoStep < 1) {
+                    updatedAlgoStep = 1;
+                } else if (updatedAlgoStep > totalAlgoSteps) {
+                    updatedAlgoStep = totalAlgoSteps;
+                }
+                if (isFinished) {
+                    updatedAlgoStep = totalAlgoSteps;
+                }
+            } else if (isFinished) {
+                followupContent = "\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u5b8c\u6210\u3002\u5efa\u8bae\u4f60\u57fa\u4e8e\u672c\u6b21\u95ee\u7b54\u56de\u987e\u5173\u952e\u5931\u5206\u70b9\uff0c\u5e76\u6574\u7406\u6210\u53ef\u590d\u7528\u7684\u7b54\u9898\u6a21\u677f\u3002";
             }
-            String aiFollowupContent = trimToNull(aiResult.getFollowupContent());
-            if (aiFollowupContent != null) {
-                followupContent = aiFollowupContent;
-            }
-        } catch (Exception ex) {
-            degraded = true;
-            log.warn("DeepSeek review/followup generation failed, fallback to template. sessionId={}, turnNo={}, reason={}",
-                    sessionId, currentTurnNo, ex.getMessage());
-        }
-        markCoverageProgress(sessionId, sessionData, currentTurnNo, resolveTurnPolicy(sessionData), reviewType, coverageOutcome);
-        followupContent = bindNextAbility(sessionId, sessionData, currentTurnNo, requestedNextAbility, coverageOutcome, followupContent);
-        InterviewTurnPolicy completedPolicy = resolveTurnPolicy(sessionData);
-        isFinished = completedPolicy.shouldFinish(currentTurnNo, resolveCoveredCount(sessionData),
-                plannedAbilityCount(sessionData));
-        if ("ALGORITHM".equals(mode)) {
-            int totalAlgoSteps = algoFlowSteps.isEmpty() ? 5 : algoFlowSteps.size();
-            if (updatedAlgoStep < 1) {
-                updatedAlgoStep = 1;
-            } else if (updatedAlgoStep > totalAlgoSteps) {
-                updatedAlgoStep = totalAlgoSteps;
-            }
+            String assistantContent = this.buildAssistantMarkdownContent(reviewContent, followupContent, isFinished);
+            Long assistantMessageId = this.nextMessageId();
+            this.persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, assistantContent, null, reviewType, false, nowText, degraded);
             if (isFinished) {
-                updatedAlgoStep = totalAlgoSteps;
+                this.enterReverseQaPhase(sessionId, sessionData, nowText, mode);
+            } else {
+                this.updateSessionProgress(sessionId, nextTurnNo, updatedAlgoStep, false, nowText, mode);
             }
-        } else if (isFinished) {
-            followupContent = "本场模拟面试已完成。建议你基于本次问答回顾关键失分点，并整理成可复用的答题模板。";
+            SubmitInterviewAnswerResponse response = new SubmitInterviewAnswerResponse();
+            response.setAssistantMessage(this.buildAssistantMessage(assistantMessageId, nextTurnNo, assistantContent, false, nowText));
+            response.setAlgoFlow(this.buildSubmitAnswerAlgoFlow(mode, updatedAlgoStep, algoFlowSteps));
+            response.setIsFinished(isFinished);
+            response.setInterviewPhase(isFinished ? InterviewPhase.REVERSE_QA.name() : InterviewPhase.QA.name());
+            SubmitInterviewAnswerResponse submitInterviewAnswerResponse = response;
+            return submitInterviewAnswerResponse;
         }
-        String assistantContent = buildAssistantMarkdownContent(reviewContent, followupContent, isFinished);
-        Long assistantMessageId = nextMessageId();
-        persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, assistantContent,
-                null, reviewType, false, nowText, degraded);
-
-        if (isFinished) {
-            // T-13：主体问答结束后先进入反问环节，反问结束（或跳过）才收尾
-            enterReverseQaPhase(sessionId, sessionData, nowText, mode);
-        } else {
-            updateSessionProgress(sessionId, nextTurnNo, updatedAlgoStep, false, nowText, mode);
-        }
-
-        SubmitInterviewAnswerResponse response = new SubmitInterviewAnswerResponse();
-        response.setAssistantMessage(buildAssistantMessage(assistantMessageId, nextTurnNo, assistantContent, false, nowText));
-        response.setAlgoFlow(buildSubmitAnswerAlgoFlow(mode, updatedAlgoStep, algoFlowSteps));
-        response.setIsFinished(isFinished);
-        // T-13：主体问答结束后进入反问阶段
-        response.setInterviewPhase(isFinished ? InterviewPhase.REVERSE_QA.name() : InterviewPhase.QA.name());
-        return response;
-        } finally {
-            stringRedisTemplate.delete(turnLockKey);
+        finally {
+            this.stringRedisTemplate.delete(turnLockKey);
         }
     }
 
     public SseEmitter streamAnswer(Long userId, Long sessionId, SubmitInterviewAnswerRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        String status = asString(sessionData.get("status"));
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String status = this.asString(sessionData.get("status"));
         if ("FINISHED".equals(status)) {
-            throw new BusinessException("会话已结束，不能继续作答");
+            throw new BusinessException("\u4f1a\u8bdd\u5df2\u7ed3\u675f\uff0c\u4e0d\u80fd\u7ee7\u7eed\u4f5c\u7b54");
         }
-        String answerContent = trimToNull(request.getContent());
+        String answerContent = this.trimToNull(request.getContent());
         if (answerContent == null) {
-            throw new BusinessException("参数错误：content 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1acontent \u4e0d\u80fd\u4e3a\u7a7a");
         }
-        ensureContextComplete(sessionData);
-        ensureAnswerablePhase(sessionId, sessionData);
+        this.ensureContextComplete(sessionData);
+        this.ensureAnswerablePhase(sessionId, sessionData);
         Integer requestTurnNo = request.getTurnNo();
         if (requestTurnNo == null || requestTurnNo < 1) {
-            throw new BusinessException("参数错误：turnNo 非法");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1aturnNo \u975e\u6cd5");
         }
-        final String requestId = trimToNull(request.getRequestId());
-        // 幂等键只在「生成落库后」写入（IM-06）。此处命中说明该轮确实产出过，
-        // 直接提示刷新让前端走恢复流程，而不是误报「请勿重复提交」。
-        if (requestId != null && hasProcessedRequest(sessionId, requestTurnNo, requestId)) {
-            throw new BusinessException("本轮点评已生成，请刷新会话查看");
+        String requestId = this.trimToNull(request.getRequestId());
+        if (requestId != null && this.hasProcessedRequest(sessionId, requestTurnNo, requestId)) {
+            throw new BusinessException("\u672c\u8f6e\u70b9\u8bc4\u5df2\u751f\u6210\uff0c\u8bf7\u5237\u65b0\u4f1a\u8bdd\u67e5\u770b");
         }
-        Integer rawTurn = parseInteger(sessionData.get("currentTurn"));
-        final Integer currentTurnNo = (rawTurn != null && rawTurn >= 1) ? rawTurn : 1;
+        Integer rawTurn = this.parseInteger(sessionData.get("currentTurn"));
+        Integer currentTurnNo = rawTurn != null && rawTurn >= 1 ? rawTurn : 1;
         if (!requestTurnNo.equals(currentTurnNo)) {
-            throw new BusinessException("轮次不匹配，请刷新会话后重试");
+            throw new BusinessException("\u8f6e\u6b21\u4e0d\u5339\u914d\uff0c\u8bf7\u5237\u65b0\u4f1a\u8bdd\u540e\u91cd\u8bd5");
         }
-        // 轮次校验通过后才推进 OPENING → QA，避免一次非法请求把阶段改掉
-        beginQaPhase(sessionId);
-
-        // Acquire turn-level lock to prevent concurrent submissions for the same turn
+        this.beginQaPhase(sessionId);
         String turnLockKey = SESSION_KEY_PREFIX + sessionId + ":turn-lock:" + currentTurnNo;
-        Boolean lockAcquired = stringRedisTemplate.opsForValue().setIfAbsent(turnLockKey, "1", Duration.ofMinutes(5));
-        if (lockAcquired == null || !lockAcquired) {
-            throw new BusinessException("该轮次正在处理中，请稍候重试");
+        Boolean lockAcquired = this.stringRedisTemplate.opsForValue().setIfAbsent(turnLockKey, "1", Duration.ofMinutes(5L));
+        if (lockAcquired == null || !lockAcquired.booleanValue()) {
+            throw new BusinessException("\u8be5\u8f6e\u6b21\u6b63\u5728\u5904\u7406\u4e2d\uff0c\u8bf7\u7a0d\u5019\u91cd\u8bd5");
         }
-
         try {
-            final String mode = asString(sessionData.get("mode"));
-            final String style = asString(sessionData.get("style"));
-            final List<String> algoFlowSteps = parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
-            final String jobTitle = asString(sessionData.get("title"));
-            final String jdText = asString(sessionData.get("jdText"));
-            final String resumeContext = asString(sessionData.get("resumeContext"));
+            String mode = this.asString(sessionData.get("mode"));
+            String style = this.asString(sessionData.get("style"));
+            List<String> algoFlowSteps = this.parseAlgoFlowSteps(sessionData.get("algoFlowSteps"));
+            String jobTitle = this.asString(sessionData.get("title"));
+            String jdText = this.asString(sessionData.get("jdText"));
+            String resumeContext = this.asString(sessionData.get("resumeContext"));
             boolean pressure = "PRESSURE".equalsIgnoreCase(style);
-            Integer rawAlgoStep = parseInteger(sessionData.get("algoCurrentStep"));
-            final Integer updatedAlgoStep = (rawAlgoStep != null && rawAlgoStep >= 1) ? rawAlgoStep : 1;
-            final int totalAlgoSteps = algoFlowSteps.isEmpty() ? 5 : algoFlowSteps.size();
-            final String stepsText = algoFlowSteps.isEmpty() ? "无" : String.join(" -> ", algoFlowSteps);
-
+            Integer rawAlgoStep = this.parseInteger(sessionData.get("algoCurrentStep"));
+            Integer updatedAlgoStep = rawAlgoStep != null && rawAlgoStep >= 1 ? rawAlgoStep : 1;
+            int totalAlgoSteps = algoFlowSteps.isEmpty() ? 5 : algoFlowSteps.size();
+            String stepsText = algoFlowSteps.isEmpty() ? "\u65e0" : String.join((CharSequence)" -> ", algoFlowSteps);
             LocalDateTime now = LocalDateTime.now();
-            final String nowText = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-
-            if (!isAnswerAlreadyPersisted(userId, sessionId, currentTurnNo, answerContent)) {
-                Long userAnswerId = nextMessageId();
-                persistMessage(sessionId, userAnswerId, "user", "ANSWER", currentTurnNo, answerContent, null, null, false, nowText);
+            String nowText = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            if (!this.isAnswerAlreadyPersisted(userId, sessionId, currentTurnNo, answerContent)) {
+                Long userAnswerId = this.nextMessageId();
+                this.persistMessage(sessionId, userAnswerId, "user", "ANSWER", currentTurnNo, answerContent, null, null, false, nowText);
             }
-
-            String conversationHistory = buildConversationHistory(userId, sessionId);
-            String systemPrompt = buildStreamingSystemPrompt(mode, pressure)
-                    + "\n正文必须按 ### 回答点评 与 ### 下一问 输出。最后另起一行输出隐藏元数据："
-                    + "<!-- IM_META:{\"reviewType\":\"POSITIVE|IMPROVE|NEUTRAL\",\"coverage\":\"COMPLETE|PARTIAL|NONE\",\"nextAbility\":\"下一问绑定的能力名称\"} -->"
-                    + "覆盖只依据本轮实际回答判断，不能把问过直接算完全覆盖；不得输出结束标记。";
-            String userPrompt = buildStreamingUserPrompt(jobTitle, mode, style, currentTurnNo,
-                    updatedAlgoStep, totalAlgoSteps, stepsText, jdText, resumeContext, answerContent,
-                    conversationHistory) + "\n" + buildNextTurnInstructions(sessionData, currentTurnNo);
-            recordQuestionDuration(sessionId, currentTurnNo, request.getDurationMs());
-
-            SseEmitter emitter = new SseEmitter(120000L);
+            String conversationHistory = this.buildConversationHistory(userId, sessionId);
+            String systemPrompt = this.buildStreamingSystemPrompt(mode, pressure) + "\n\u6b63\u6587\u5fc5\u987b\u6309 ### \u56de\u7b54\u70b9\u8bc4 \u4e0e ### \u4e0b\u4e00\u95ee \u8f93\u51fa\u3002\u6700\u540e\u53e6\u8d77\u4e00\u884c\u8f93\u51fa\u9690\u85cf\u5143\u6570\u636e\uff1a<!-- IM_META:{\"reviewType\":\"POSITIVE|IMPROVE|NEUTRAL\",\"coverage\":\"COMPLETE|PARTIAL|NONE\",\"nextAbility\":\"\u4e0b\u4e00\u95ee\u7ed1\u5b9a\u7684\u80fd\u529b\u540d\u79f0\"} -->\u8986\u76d6\u53ea\u4f9d\u636e\u672c\u8f6e\u5b9e\u9645\u56de\u7b54\u5224\u65ad\uff0c\u4e0d\u80fd\u628a\u95ee\u8fc7\u76f4\u63a5\u7b97\u5b8c\u5168\u8986\u76d6\uff1b\u4e0d\u5f97\u8f93\u51fa\u7ed3\u675f\u6807\u8bb0\u3002";
+            String userPrompt = this.buildStreamingUserPrompt(jobTitle, mode, style, currentTurnNo, updatedAlgoStep, totalAlgoSteps, stepsText, jdText, resumeContext, answerContent, conversationHistory) + "\n" + this.buildNextTurnInstructions(sessionData, currentTurnNo);
+            this.recordQuestionDuration(sessionId, currentTurnNo, request.getDurationMs());
+            SseEmitter emitter = new SseEmitter(Long.valueOf(120000L));
             StringBuilder fullContent = new StringBuilder();
-            java.util.concurrent.atomic.AtomicInteger emittedCharacters = new java.util.concurrent.atomic.AtomicInteger();
+            AtomicInteger emittedCharacters = new AtomicInteger();
             AtomicBoolean completed = new AtomicBoolean(false);
-
-            log.info("Starting DeepSeek streaming call. sessionId={}, turnNo={}, model={}",
-                    sessionId, currentTurnNo, deepSeekService.getModelName());
-
-            Disposable disposable = deepSeekService.streamRawCompletion(systemPrompt, userPrompt, 0.7)
-                    .delayElements(Duration.ofMillis(30))
-                    .subscribe(
-                            rawLine -> {
-                                if (completed.get()) {
-                                    return;
-                                }
-                                if ("[DONE]".equals(rawLine)) {
-                                    if (completed.compareAndSet(false, true)) {
-                                        log.info("DeepSeek streaming completed [DONE]. sessionId={}, turnNo={}, contentLength={}",
-                                                sessionId, currentTurnNo, fullContent.length());
-                                        Integer nextTurnNo = currentTurnNo + 1;
-                                        boolean isAlgoMode = "ALGORITHM".equals(mode);
-                                        Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
-                                        finishStreamedMessage(emitter, sessionId, sessionData, fullContent.toString(),
-                                                nextTurnNo, nextAlgoStep, isAlgoMode, algoFlowSteps, nowText, mode,
-                                                currentTurnNo, answerContent, requestId);
-                                    }
-                                } else {
-                                    String delta = extractDeltaContent(rawLine);
-                                    if (delta != null && !delta.isEmpty()) {
-                                        fullContent.append(delta);
-                                        try {
-                                            String raw = fullContent.toString();
-                                            int marker = raw.indexOf("<!-- IM_META:");
-                                            int visibleEnd = marker >= 0 ? marker : Math.max(0, raw.length() - 32);
-                                            int emitted = emittedCharacters.get();
-                                            if (visibleEnd > emitted) {
-                                                emitter.send(SseEmitter.event().name("delta").data(Map.of("content", raw.substring(emitted, visibleEnd))));
-                                                emittedCharacters.set(visibleEnd);
-                                            }
-                                        } catch (Exception ex) {
-                                            log.warn("Failed to send delta SSE event. sessionId={}", sessionId, ex);
-                                        }
-                                    }
-                                }
-                            },
-                            error -> {
-                                log.warn("DeepSeek streaming error. sessionId={}, turnNo={}, errorClass={}, message={}",
-                                        sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error);
-                                if (completed.compareAndSet(false, true)) {
-                                    handleStreamError(emitter, sessionId, sessionData, fullContent.toString(),
-                                            currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent,
-                                            error, requestId);
-                                }
-                            },
-                            () -> {
-                                if (completed.compareAndSet(false, true)) {
-                                    log.info("DeepSeek streaming onComplete (no [DONE]). sessionId={}, turnNo={}, contentLength={}",
-                                            sessionId, currentTurnNo, fullContent.length());
-                                    Integer nextTurnNo = currentTurnNo + 1;
-                                    boolean isAlgoMode = "ALGORITHM".equals(mode);
-                                    Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
-                                    finishStreamedMessage(emitter, sessionId, sessionData, fullContent.toString(),
-                                            nextTurnNo, nextAlgoStep, isAlgoMode, algoFlowSteps, nowText, mode,
-                                            currentTurnNo, answerContent, requestId);
-                                }
+            log.info("Starting DeepSeek streaming call. sessionId={}, turnNo={}, model={}", new Object[]{sessionId, currentTurnNo, this.deepSeekService.getModelName()});
+            Disposable disposable = this.deepSeekService.streamRawCompletion(systemPrompt, userPrompt, 0.7).delayElements(Duration.ofMillis(30L)).subscribe(rawLine -> {
+                if (completed.get()) {
+                    return;
+                }
+                if ("[DONE]".equals(rawLine)) {
+                    if (completed.compareAndSet(false, true)) {
+                        log.info("DeepSeek streaming completed [DONE]. sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
+                        Integer nextTurnNo = currentTurnNo + 1;
+                        boolean isAlgoMode = "ALGORITHM".equals(mode);
+                        Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
+                        this.finishStreamedMessage(emitter, sessionId, sessionData, fullContent.toString(), nextTurnNo, nextAlgoStep, isAlgoMode, algoFlowSteps, nowText, mode, currentTurnNo, answerContent, requestId);
+                    }
+                } else {
+                    String delta = this.extractDeltaContent((String)rawLine);
+                    if (delta != null && !delta.isEmpty()) {
+                        fullContent.append(delta);
+                        try {
+                            String raw = fullContent.toString();
+                            int marker = raw.indexOf("<!-- IM_META:");
+                            int visibleEnd = marker >= 0 ? marker : Math.max(0, raw.length() - 32);
+                            int emitted = emittedCharacters.get();
+                            if (visibleEnd > emitted) {
+                                emitter.send(SseEmitter.event().name("delta").data(Map.of("content", raw.substring(emitted, visibleEnd))));
+                                emittedCharacters.set(visibleEnd);
                             }
-                    );
-
+                        }
+                        catch (Exception ex) {
+                            log.warn("Failed to send delta SSE event. sessionId={}", sessionId, ex);
+                        }
+                    }
+                }
+            }, error -> {
+                log.warn("DeepSeek streaming error. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
+                if (completed.compareAndSet(false, true)) {
+                    this.handleStreamError(emitter, sessionId, sessionData, fullContent.toString(), currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, (Throwable)error, requestId);
+                }
+            }, () -> {
+                if (completed.compareAndSet(false, true)) {
+                    log.info("DeepSeek streaming onComplete (no [DONE]). sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
+                    Integer nextTurnNo = currentTurnNo + 1;
+                    boolean isAlgoMode = "ALGORITHM".equals(mode);
+                    Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
+                    this.finishStreamedMessage(emitter, sessionId, sessionData, fullContent.toString(), nextTurnNo, nextAlgoStep, isAlgoMode, algoFlowSteps, nowText, mode, currentTurnNo, answerContent, requestId);
+                }
+            });
             Runnable onClientGone = () -> {
                 if (!completed.compareAndSet(false, true)) {
                     return;
                 }
-                log.info("SSE client disconnected. sessionId={}, turnNo={}, contentLength={}",
-                        sessionId, currentTurnNo, fullContent.length());
+                log.info("SSE client disconnected. sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
                 disposable.dispose();
                 try {
-                    handleClientDisconnect(sessionId, sessionData, fullContent.toString(), currentTurnNo,
-                            updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, requestId);
-                } catch (Exception ex) {
-                    log.warn("Failed to persist interrupted turn. sessionId={}, turnNo={}", sessionId, currentTurnNo, ex);
+                    this.handleClientDisconnect(sessionId, sessionData, fullContent.toString(), currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, requestId);
+                }
+                catch (Exception ex) {
+                    log.warn("Failed to persist interrupted turn. sessionId={}, turnNo={}", new Object[]{sessionId, currentTurnNo, ex});
                 }
             };
             emitter.onCompletion(onClientGone);
             emitter.onError(ex -> onClientGone.run());
             emitter.onTimeout(() -> {
                 if (completed.compareAndSet(false, true)) {
-                    handleStreamTimeout(emitter, sessionId, sessionData, fullContent.toString(),
-                            currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, requestId);
+                    this.handleStreamTimeout(emitter, sessionId, sessionData, fullContent.toString(), currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, requestId);
                 }
                 disposable.dispose();
             });
-
             return emitter;
-        } catch (Exception ex) {
-            stringRedisTemplate.delete(turnLockKey);
-            throw ex;
+        }
+        catch (Exception ex2) {
+            this.stringRedisTemplate.delete(turnLockKey);
+            throw ex2;
         }
     }
 
     public FinishInterviewResponse finishSession(Long userId, Long sessionId, FinishInterviewRequest request) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-        String existedFinishedAt = asString(sessionData.get("finishedAt"));
-        String status = asString(sessionData.get("status"));
         String finishedAt;
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String existedFinishedAt = this.asString(sessionData.get("finishedAt"));
+        String status = this.asString(sessionData.get("status"));
         if ("FINISHED".equals(status) && existedFinishedAt != null && !existedFinishedAt.isBlank()) {
             finishedAt = existedFinishedAt;
         } else {
-            // Prevent duplicate async evaluations from concurrent finishSession calls
             String finishLockKey = SESSION_KEY_PREFIX + sessionId + ":finish_lock";
-            Boolean finishLocked = stringRedisTemplate.opsForValue().setIfAbsent(finishLockKey, "1", Duration.ofSeconds(10));
-            if (finishLocked == null || !finishLocked) {
-                Object currentFinishedAt = stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, "finishedAt");
+            Boolean finishLocked = this.stringRedisTemplate.opsForValue().setIfAbsent(finishLockKey, "1", Duration.ofSeconds(10L));
+            if (finishLocked == null || !finishLocked.booleanValue()) {
+                Object currentFinishedAt = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), "finishedAt");
                 FinishInterviewResponse response = new FinishInterviewResponse();
                 response.setSessionId(sessionId);
                 response.setStatus("FINISHED");
                 response.setFinishedAt(currentFinishedAt != null ? currentFinishedAt.toString() : null);
                 return response;
             }
-            // Double-check: status may have been set to FINISHED by a concurrent request
-            Object currentStatus = stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, "status");
+            Object currentStatus = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), "status");
             if ("FINISHED".equals(currentStatus)) {
-                finishedAt = asString(stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, "finishedAt"));
+                finishedAt = this.asString(this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), "finishedAt"));
                 if (finishedAt == null || finishedAt.isBlank()) {
                     finishedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
                 }
             } else {
+                String reason;
                 LocalDateTime now = LocalDateTime.now();
                 finishedAt = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-                Map<String, String> payload = new HashMap<>();
+                HashMap<String, String> payload = new HashMap<String, String>();
                 payload.put("status", "FINISHED");
                 payload.put("finishedAt", finishedAt);
                 payload.put("updatedAt", finishedAt);
-                String reason = request == null ? null : trimToNull(request.getReason());
+                String string = reason = request == null ? null : this.trimToNull(request.getReason());
                 if (reason != null) {
                     payload.put("finishReason", reason);
                 }
-                writeSessionPatch(sessionId, payload);
-                Integer turnNo = parseInteger(sessionData.get("currentTurn"));
+                this.writeSessionPatch(sessionId, payload);
+                Integer turnNo = this.parseInteger(sessionData.get("currentTurn"));
                 if (turnNo == null || turnNo < 1) {
                     turnNo = 1;
                 }
-                Long messageId = nextMessageId();
-                String content = reason == null ? "本场模拟面试已结束。" : "本场模拟面试已结束。结束原因：" + reason;
-                persistMessage(sessionId, messageId, "system", "SYSTEM", turnNo, content, null, null, false, finishedAt);
+                Long messageId = this.nextMessageId();
+                Object content = reason == null ? "\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u7ed3\u675f\u3002" : "\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u7ed3\u675f\u3002\u7ed3\u675f\u539f\u56e0\uff1a" + reason;
+                this.persistMessage(sessionId, messageId, "system", "SYSTEM", turnNo, (String)content, null, null, false, finishedAt);
             }
         }
-        syncFinishedSessionToDatabase(sessionId, sessionData, finishedAt);
-        // 13-A：有效面试场次变化，首页摘要缓存随之失效
-        DashboardCacheSupport.invalidate(stringRedisTemplate, userId);
-        // 结束即进入评估阶段，后续作答请求会被阶段校验拦下（T-02）
-        advancePhase(sessionId, InterviewPhase.EVALUATING);
-
-        // Trigger async evaluation — fire and forget, result persisted to Redis + MySQL
+        this.syncFinishedSessionToDatabase(sessionId, sessionData, finishedAt);
+        DashboardCacheSupport.invalidate(this.stringRedisTemplate, userId);
+        this.advancePhase(sessionId, InterviewPhase.EVALUATING);
         try {
             CompletableFuture.runAsync(() -> {
                 try {
-                    evaluate(userId, sessionId);
-                } catch (Exception ex) {
+                    this.evaluate(userId, sessionId);
+                }
+                catch (Exception ex) {
                     log.warn("Async evaluation failed for sessionId={}", sessionId, ex);
                 }
             }, ASYNC_EXECUTOR);
-        } catch (RejectedExecutionException ex) {
+        }
+        catch (RejectedExecutionException ex) {
             log.warn("Async evaluation rejected (pool full), sessionId={}", sessionId);
         }
-
         FinishInterviewResponse response = new FinishInterviewResponse();
         response.setSessionId(sessionId);
         response.setStatus("FINISHED");
@@ -2613,223 +2293,193 @@ public class InterviewService {
         return response;
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     public EvaluateInterviewResponse evaluate(Long userId, Long sessionId) {
-        Map<Object, Object> sessionData = getSessionDataWithPermissionCheck(userId, sessionId);
-
-        // Return cached evaluation if already exists
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
         Object cachedJson = sessionData.get("evaluation");
         if (cachedJson != null && !cachedJson.toString().isBlank()) {
             try {
-                EvaluateInterviewResponse cached = objectMapper.readValue(cachedJson.toString(),
-                        EvaluateInterviewResponse.class);
+                EvaluateInterviewResponse cached = (EvaluateInterviewResponse)this.objectMapper.readValue(cachedJson.toString(), EvaluateInterviewResponse.class);
                 if (cached != null && cached.getTotalScore() != null) {
                     return cached;
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 log.warn("Failed to deserialize cached evaluation, will regenerate. sessionId={}", sessionId);
             }
         }
-
-        // Prevent concurrent evaluation — only one worker generates, others wait and re-read
         String lockKey = SESSION_KEY_PREFIX + sessionId + ":eval_lock";
-        Boolean acquired = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, "1", Duration.ofSeconds(120));
-        if (acquired == null || !acquired) {
-            throw new BusinessException(202, "评估正在生成中，请稍后再查看");
+        Boolean acquired = this.stringRedisTemplate.opsForValue().setIfAbsent(lockKey, "1", Duration.ofSeconds(120L));
+        if (acquired == null || !acquired.booleanValue()) {
+            throw new BusinessException(202, "\u8bc4\u4f30\u6b63\u5728\u751f\u6210\u4e2d\uff0c\u8bf7\u7a0d\u540e\u518d\u67e5\u770b");
         }
         try {
-            String mode = asString(sessionData.get("mode"));
-            String jobTitle = asString(sessionData.get("title"));
-            String resumeContext = asString(sessionData.get("resumeContext"));
-
-            List<InterviewSessionMessageResponse> allMessages = getSessionMessages(userId, sessionId, null, 100);
+            String json;
+            boolean retrain;
+            String mode = this.asString(sessionData.get("mode"));
+            String jobTitle = this.asString(sessionData.get("title"));
+            String resumeContext = this.asString(sessionData.get("resumeContext"));
+            List<InterviewSessionMessageResponse> allMessages = this.getSessionMessages(userId, sessionId, null, 100);
             StringBuilder conversationBuilder = new StringBuilder();
             int degradedTurns = 0;
             for (InterviewSessionMessageResponse msg : allMessages) {
                 String role = msg.getRole();
-                if ("system".equals(role) || List.of("HINT", "REPHRASE", "SKIP", "REVERSE_ANSWER").contains(defaultString(msg.getKind(), ""))) {
-                    continue;
-                }
-                // 降级回合的「点评」是模板文案而非真实面试官输出，计入评估会污染总分。
+                if ("system".equals(role) || List.of(ACTION_HINT, ACTION_REPHRASE, "SKIP", "REVERSE_ANSWER").contains(this.defaultString(msg.getKind(), ""))) continue;
                 if (!"user".equals(role) && Boolean.TRUE.equals(msg.getDegraded())) {
-                    degradedTurns++;
+                    ++degradedTurns;
                     continue;
                 }
-                String label = "user".equals(role) ? "候选人" : "面试官";
-                conversationBuilder.append("[").append(label).append(" 第").append(msg.getTurnNo()).append("轮] ")
-                        .append(defaultString(msg.getContent(), "")).append("\n\n");
+                String label = "user".equals(role) ? "\u5019\u9009\u4eba" : "\u9762\u8bd5\u5b98";
+                conversationBuilder.append("[").append(label).append(" \u7b2c").append(msg.getTurnNo()).append("\u8f6e] ").append(this.defaultString(msg.getContent(), "")).append("\n\n");
             }
-            String conversationText = "[面试场景] " + resolveScene(sessionData).describe() + "\n" + conversationBuilder.toString().trim();
-            if (conversationText.isEmpty()) {
-                conversationText = "（无对话记录）";
+            Object conversationText = "[\u9762\u8bd5\u573a\u666f] " + this.resolveScene(sessionData).describe() + "\n" + conversationBuilder.toString().trim();
+            if (((String)conversationText).isEmpty()) {
+                conversationText = "\uff08\u65e0\u5bf9\u8bdd\u8bb0\u5f55\uff09";
             } else if (degradedTurns > 0) {
-                conversationText = conversationText + "\n\n（说明：本场有 " + degradedTurns
-                        + " 轮 AI 点评不可用，相关轮次的面试官点评未计入评估，候选人回答照常计入。）";
+                conversationText = (String)conversationText + "\n\n\uff08\u8bf4\u660e\uff1a\u672c\u573a\u6709 " + degradedTurns + " \u8f6e AI \u70b9\u8bc4\u4e0d\u53ef\u7528\uff0c\u76f8\u5173\u8f6e\u6b21\u7684\u9762\u8bd5\u5b98\u70b9\u8bc4\u672a\u8ba1\u5165\u8bc4\u4f30\uff0c\u5019\u9009\u4eba\u56de\u7b54\u7167\u5e38\u8ba1\u5165\u3002\uff09";
             }
-
-            // IM-08：把已生成的覆盖清单一起送进评估，让模型逐项判定本场是否覆盖到
-            // T-14：降级场次不送清单——清单没生效时再判覆盖率只会给出误导性结论
-            List<CoveragePlanItem> coveragePlan = isCoverageDrivenEnabled(sessionData)
-                    ? parseCoveragePlan(sessionData.get("coveragePlan"))
-                    : List.of();
-            EvaluateInterviewResponse evaluation = deepSeekService.evaluateInterview(
-                    mode, conversationText, jobTitle, resumeContext, coveragePlan, null);
+            List<CoveragePlanItem> coveragePlan = this.isCoverageDrivenEnabled(sessionData) ? this.parseCoveragePlan(sessionData.get("coveragePlan")) : List.of();
+            EvaluateInterviewResponse evaluation = this.deepSeekService.evaluateInterview(mode, (String)conversationText, jobTitle, resumeContext, coveragePlan, null);
             if (evaluation == null) {
-                throw new BusinessException(500, "AI 评分失败，请稍后重试");
+                throw new BusinessException(500, "AI \u8bc4\u5206\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
             }
             if (evaluation.getTotalScore() == null) {
-                evaluation.setTotalScore(0);
+                evaluation.setTotalScore(Integer.valueOf(0));
             }
-            // T-16：专项续练的完成进度（中途手动结束也要标注 N/3）
-            boolean retrain = isRetrainSession(sessionData);
-            if (retrain) {
-                Integer nextTurn = parseInteger(sessionData.get("currentTurn"));
+            if (retrain = this.isRetrainSession(sessionData)) {
+                Integer nextTurn = this.parseInteger(sessionData.get("currentTurn"));
                 int completed = nextTurn == null ? 0 : Math.max(0, nextTurn - 1);
-                evaluation.setRetrainSession(true);
-                evaluation.setRetrainCompletedTurns(completed);
-                evaluation.setRetrainTotalTurns(RETRAIN_TOTAL_TURNS);
-                if (completed < RETRAIN_TOTAL_TURNS) {
-                    evaluation.setRetrainNotice("未完成专项（" + completed + "/" + RETRAIN_TOTAL_TURNS + " 轮）");
+                evaluation.setRetrainSession(Boolean.valueOf(true));
+                evaluation.setRetrainCompletedTurns(Integer.valueOf(completed));
+                evaluation.setRetrainTotalTurns(Integer.valueOf(3));
+                if (completed < 3) {
+                    evaluation.setRetrainNotice("\u672a\u5b8c\u6210\u4e13\u9879\uff08" + completed + "/3 \u8f6e\uff09");
                 }
             }
-            // T-14：降级状态写进评估，报告页要能说明「本场按固定轮次进行」
-            boolean degraded = isSessionDegraded(sessionData);
-            evaluation.setSessionDegraded(degraded);
-            evaluation.setSessionDegradedNotice(degraded
-                    ? "本场资料预检未完成或功能位未放开，已按固定轮次进行；评分不参考岗位能力覆盖清单，覆盖率不参与本次结论。"
-                    : null);
-
-            // Persist to Redis
+            boolean degraded = this.isSessionDegraded(sessionData);
+            evaluation.setSessionDegraded(Boolean.valueOf(degraded));
+            evaluation.setSessionDegradedNotice(degraded ? "\u672c\u573a\u8d44\u6599\u9884\u68c0\u672a\u5b8c\u6210\u6216\u529f\u80fd\u4f4d\u672a\u653e\u5f00\uff0c\u5df2\u6309\u56fa\u5b9a\u8f6e\u6b21\u8fdb\u884c\uff1b\u8bc4\u5206\u4e0d\u53c2\u8003\u5c97\u4f4d\u80fd\u529b\u8986\u76d6\u6e05\u5355\uff0c\u8986\u76d6\u7387\u4e0d\u53c2\u4e0e\u672c\u6b21\u7ed3\u8bba\u3002" : null);
             try {
-                String json = objectMapper.writeValueAsString(evaluation);
-                stringRedisTemplate.opsForHash().put(SESSION_KEY_PREFIX + sessionId, "evaluation", json);
-            } catch (Exception ex) {
+                json = this.objectMapper.writeValueAsString(evaluation);
+                this.stringRedisTemplate.opsForHash().put((SESSION_KEY_PREFIX + sessionId), "evaluation", json);
+            }
+            catch (Exception ex) {
                 log.warn("Failed to save evaluation to Redis. sessionId={}", sessionId, ex);
             }
-
-            // Persist to MySQL
             try {
-                String json = objectMapper.writeValueAsString(evaluation);
-                interviewSessionMapper.upsertEvaluation(sessionId, json);
-            } catch (Exception ex) {
+                json = this.objectMapper.writeValueAsString(evaluation);
+                this.interviewSessionMapper.upsertEvaluation(sessionId, json);
+            }
+            catch (Exception ex) {
                 log.warn("Failed to save evaluation to MySQL. sessionId={}", sessionId, ex);
             }
-
-            // T-15：总分落库后异步生成最低两项的参考答法（不阻塞总分返回）
-            scheduleSampleAnswers(sessionId, sessionData, evaluation);
-
-            // 覆盖结果回写清单：报告页与再次进入会话都能看到哪些能力被覆盖
+            this.scheduleSampleAnswers(sessionId, sessionData, evaluation);
             if (evaluation.getCoveragePlan() != null && !evaluation.getCoveragePlan().isEmpty()) {
                 try {
-                    String planJson = objectMapper.writeValueAsString(evaluation.getCoveragePlan());
-                    stringRedisTemplate.opsForHash().put(SESSION_KEY_PREFIX + sessionId, "coveragePlan", planJson);
-                    interviewSessionMapper.upsertCoveragePlan(sessionId, planJson);
-                } catch (Exception ex) {
+                    String planJson = this.objectMapper.writeValueAsString(evaluation.getCoveragePlan());
+                    this.stringRedisTemplate.opsForHash().put((SESSION_KEY_PREFIX + sessionId), "coveragePlan", planJson);
+                    this.interviewSessionMapper.upsertCoveragePlan(sessionId, planJson);
+                }
+                catch (Exception ex) {
                     log.warn("Failed to persist coverage result. sessionId={}", sessionId, ex);
                 }
             }
-
-            return evaluation;
-        } finally {
-            stringRedisTemplate.delete(lockKey);
+            EvaluateInterviewResponse evaluateInterviewResponse = evaluation;
+            return evaluateInterviewResponse;
+        }
+        finally {
+            this.stringRedisTemplate.delete(lockKey);
         }
     }
 
     public List<InterviewReportListResponse.ReportItem> getTrendScores(Long userId, int limit) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
         int safeLimit = Math.min(Math.max(limit, 1), 30);
-        List<Map<String, Object>> rows = interviewSessionMapper.listLatestScoredSessions(userId, safeLimit);
-        List<InterviewReportListResponse.ReportItem> items = new ArrayList<>();
+        List<Map<String, Object>> rows = this.interviewSessionMapper.listLatestScoredSessions(userId, safeLimit);
+        ArrayList<InterviewReportListResponse.ReportItem> items = new ArrayList<InterviewReportListResponse.ReportItem>();
         if (rows != null) {
-            java.util.Collections.reverse(rows);
+            Collections.reverse(rows);
             for (Map<String, Object> row : rows) {
                 InterviewReportListResponse.ReportItem item = new InterviewReportListResponse.ReportItem();
                 item.setSessionId(ServiceUtils.toLongOrNull(row.get("id")));
-                item.setTitle(asString(row.get("title")));
-                item.setMode(difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty"))));
-                item.setStyle(focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus"))));
-                item.setTotalScore(extractTotalScore(asString(row.get("evaluation"))));
-                item.setFinishedAt(asString(row.get("finished_at")));
+                item.setTitle(this.asString(row.get("title")));
+                item.setMode(this.difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty"))));
+                item.setStyle(this.focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus"))));
+                item.setTotalScore(this.extractTotalScore(this.asString(row.get("evaluation"))));
+                item.setFinishedAt(this.asString(row.get("finished_at")));
                 item.setTurnCount(ServiceUtils.toIntegerOrNull(row.get("answeredTurns")));
-                item.setCoverageRate(extractCoverageRate(asString(row.get("evaluation"))));
-                item.setIsRetrain(row.get("retrainFromSessionId") != null);
-                item.setRetrainFromSessionId(ServiceUtils.toLongOrNull(row.get("retrainFromSessionId")));
+                item.setCoverageRate(this.extractCoverageRate(this.asString(row.get("evaluation"))));
+                item.setIsRetrain(row.get(FIELD_RETRAIN_FROM) != null);
+                item.setRetrainFromSessionId(ServiceUtils.toLongOrNull(row.get(FIELD_RETRAIN_FROM)));
                 items.add(item);
             }
         }
         return items;
     }
 
-    /**
-     * 来源会话衍生的专项列表（T-17）：只有来源报告才展示专项结论。
-     */
     public DerivedSessionsResponse getDerivedSessions(Long userId, Long sessionId) {
-        getSessionDataWithPermissionCheck(userId, sessionId);
+        this.getSessionDataWithPermissionCheck(userId, sessionId);
         DerivedSessionsResponse response = new DerivedSessionsResponse();
-        List<Map<String, Object>> rows = interviewSessionMapper.listDerivedRetrainSessions(userId, sessionId);
+        List<Map<String, Object>> rows = this.interviewSessionMapper.listDerivedRetrainSessions(userId, sessionId);
         if (rows == null) {
             return response;
         }
         for (Map<String, Object> row : rows) {
             DerivedSessionsResponse.Item item = new DerivedSessionsResponse.Item();
             item.setSessionId(ServiceUtils.toLongOrNull(row.get("id")));
-            item.setTitle(asString(row.get("title")));
-            item.setFinishedAt(asString(row.get("finished_at")));
+            item.setTitle(this.asString(row.get("title")));
+            item.setFinishedAt(this.asString(row.get("finished_at")));
             item.setTurnCount(ServiceUtils.toIntegerOrNull(row.get("answeredTurns")));
-            item.setTotalScore(extractTotalScore(asString(row.get("evaluation"))));
+            item.setTotalScore(this.extractTotalScore(this.asString(row.get("evaluation"))));
             response.getItems().add(item);
         }
         return response;
     }
 
-    /** 专项来源会话 ID（普通会话为 null） */
     Long resolveRetrainSourceSessionId(Map<Object, Object> sessionData) {
         if (sessionData == null) {
             return null;
         }
-        Object raw = sessionData.get("retrainFromSessionId");
+        Object raw = sessionData.get(FIELD_RETRAIN_FROM);
         if (raw == null) {
             return null;
         }
         return ServiceUtils.toLongOrNull(raw);
     }
 
-    /**
-     * 覆盖率读取（T-17）：从评估 JSON 里取，脏数据按 0 处理。
-     */
     Integer extractCoverageRate(String evaluationJson) {
         if (evaluationJson == null || evaluationJson.isBlank()) {
             return null;
         }
         try {
-            EvaluateInterviewResponse evaluation = objectMapper.readValue(evaluationJson,
-                    EvaluateInterviewResponse.class);
+            EvaluateInterviewResponse evaluation = (EvaluateInterviewResponse)this.objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
             return evaluation == null ? null : evaluation.getCoverageRate();
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             return null;
         }
     }
 
     public ResumeOptimizeResponse optimizeResume(Long userId, ResumeOptimizeRequest request) {
-        if (userId == null) {
-            throw new BusinessException(401, "未登录");
-        }
-        // 参数校验前置到扣减之前，避免空内容也消耗额度
-        String resumeText = requireResumeText(request);
-        String quotaHold = consumeResumeQuota(userId);
-        List<String> interviewInsights = collectInterviewInsights(userId);
-
         ResumeOptimizeResponse result;
+        if (userId == null) {
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
+        }
+        String resumeText = this.requireResumeText(request);
+        String quotaHold = this.consumeResumeQuota(userId);
+        List<String> interviewInsights = this.collectInterviewInsights(userId);
         try {
-            result = deepSeekService.optimizeResume(
-                    resumeText, request.getJobDescription(), interviewInsights);
+            result = this.deepSeekService.optimizeResume(resumeText, request.getJobDescription(), interviewInsights);
             if (result == null) {
-                throw new BusinessException(500, "AI 简历分析失败，请稍后重试");
+                throw new BusinessException(500, "AI \u7b80\u5386\u5206\u6790\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
             }
-        } catch (RuntimeException ex) {
-            // 同步路径失败同样退还额度
-            releaseResumeQuota(userId, quotaHold);
+        }
+        catch (RuntimeException ex) {
+            this.releaseResumeQuota(userId, quotaHold);
             throw ex;
         }
         if (result.getOverallScore() == null) {
@@ -2840,69 +2490,65 @@ public class InterviewService {
 
     public ResumeOptimizeAsyncResponse optimizeResumeAsync(Long userId, ResumeOptimizeRequest request) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        // 参数校验前置到扣减之前，避免空内容也消耗额度
-        String resumeText = requireResumeText(request);
-        List<String> interviewInsights = collectInterviewInsights(userId);
+        String resumeText = this.requireResumeText(request);
+        List<String> interviewInsights = this.collectInterviewInsights(userId);
         String taskId = "ro_" + userId + "_" + UUID.randomUUID().toString().replace("-", "");
-        InterviewService proxy = applicationContext.getBean(InterviewService.class);
+        InterviewService proxy = (InterviewService)this.applicationContext.getBean(InterviewService.class);
         proxy.prepareResumeTask(userId, taskId, request, resumeText);
         try {
-            // Cache initial status in Redis for fast polling（缓存失败不影响主流程）
             try {
                 ResumeOptimizeResultResponse initial = new ResumeOptimizeResultResponse();
                 initial.setStatus("PROCESSING");
-                stringRedisTemplate.opsForValue().set(
-                        "resume:optimize:result:" + userId + ":" + taskId,
-                        serializeJson(initial),
-                        Duration.ofMinutes(30));
-            } catch (Exception ex) {
+                this.stringRedisTemplate.opsForValue().set(("resume:optimize:result:" + userId + ":" + taskId), this.serializeJson(initial), Duration.ofMinutes(30L));
+            }
+            catch (Exception ex) {
                 log.warn("Failed to cache initial resume status. taskId={}", taskId, ex);
             }
-
-            // Must go through Spring proxy for @Async to work — direct same-class call bypasses AOP.
             proxy.processResumeOptimizeAsync(taskId, userId, resumeText, request.getJobDescription(), interviewInsights);
-        } catch (RuntimeException ex) {
+        }
+        catch (RuntimeException ex) {
             ResumeOptimizeResultResponse failed = new ResumeOptimizeResultResponse();
             failed.setStatus("FAILED");
-            failed.setErrorMessage("任务派发失败，请稍后重试");
-            if (resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED",
-                    serializeJson(failed), failed.getErrorMessage()) == 1) {
-                refundResumeQuota(userId, taskId);
+            failed.setErrorMessage("\u4efb\u52a1\u6d3e\u53d1\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
+            if (this.resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED", this.serializeJson(failed), failed.getErrorMessage()) == 1) {
+                this.refundResumeQuota(userId, taskId);
             }
             throw ex;
         }
-
         ResumeOptimizeAsyncResponse response = new ResumeOptimizeAsyncResponse();
         response.setTaskId(taskId);
         return response;
     }
 
-    /** 赠送额度与建单同事务。每日计数最后扣，避免占用写入或建单失败时还要依赖 Redis 退款。 */
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public void prepareResumeTask(Long userId, String taskId, ResumeOptimizeRequest request, String resumeText) {
-        boolean extra = userMapper.decrementExtraResumeQuota(userId) > 0;
+        boolean extra = this.userMapper.decrementExtraResumeQuota(userId) > 0;
         LocalDate day = LocalDate.now();
-        String hold = extra ? QUOTA_HOLD_EXTRA : QUOTA_HOLD_DAILY + "|" + day;
+        String hold = extra ? QUOTA_HOLD_EXTRA : "DAILY|" + String.valueOf(day);
         try {
-            rememberQuotaHold(taskId, hold);
+            this.rememberQuotaHold(taskId, hold);
             ResumeOptimization record = new ResumeOptimization();
             record.setUserId(userId);
             record.setTaskId(taskId);
-            record.setResumeName(resolveResumeName(request, LocalDateTime.now()));
-            record.setTargetJob(trimToNull(request.getTargetJob()));
+            record.setResumeName(this.resolveResumeName(request, LocalDateTime.now()));
+            record.setTargetJob(this.trimToNull(request.getTargetJob()));
             record.setResumeText(resumeText);
             record.setJobDescription(request.getJobDescription());
             record.setStatus("PROCESSING");
-            if (resumeOptimizationMapper.insert(record) != 1) throw new BusinessException(500, "简历任务创建失败");
-        } catch (RuntimeException ex) {
-            // 同一事务回滚是最终保障，兼容非代理调用时的显式补偿。
-            if (extra) releaseResumeQuota(userId, hold);
+            if (this.resumeOptimizationMapper.insert(record) != 1) {
+                throw new BusinessException(500, "\u7b80\u5386\u4efb\u52a1\u521b\u5efa\u5931\u8d25");
+            }
+        }
+        catch (RuntimeException ex) {
+            if (extra) {
+                this.releaseResumeQuota(userId, hold);
+            }
             throw ex;
         }
         if (!extra) {
-            consumeDailyResumeQuota(userId, day);
+            this.consumeDailyResumeQuota(userId, day);
             if (TransactionSynchronizationManager.isSynchronizationActive()) {
                 TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                     @Override
@@ -2916,139 +2562,122 @@ public class InterviewService {
         }
     }
 
-    /**
-     * 收集近期已评分的面试洞察，作为简历优化的输入。
-     */
     private List<String> collectInterviewInsights(Long userId) {
-        List<String> interviewInsights = new ArrayList<>();
+        ArrayList<String> interviewInsights = new ArrayList<String>();
         try {
-            List<Map<String, Object>> recentSessions =
-                    interviewSessionMapper.listLatestScoredSessions(userId, 5);
+            List<Map<String, Object>> recentSessions = this.interviewSessionMapper.listLatestScoredSessions(userId, 5);
             if (recentSessions != null) {
                 for (Map<String, Object> row : recentSessions) {
-                    String evaluationJson = asString(row.get("evaluation"));
-                    if (evaluationJson != null && !evaluationJson.isBlank()) {
-                        Map<String, Object> eval = objectMapper.readValue(evaluationJson,
-                                new TypeReference<Map<String, Object>>() {});
-                        String improvements = asString(eval.get("improvements"));
-                        String summary = asString(eval.get("summary"));
-                        if (improvements != null && !improvements.isBlank()) {
-                            String title = asString(row.get("title"));
-                            String prefix = title != null ? "[" + title + "面试] " : "";
-                            interviewInsights.add(prefix + "改进方向：" + improvements);
-                        } else if (summary != null && !summary.isBlank()) {
-                            String title = asString(row.get("title"));
-                            String prefix = title != null ? "[" + title + "面试] " : "";
-                            interviewInsights.add(prefix + summary);
-                        }
+                    Object prefix;
+                    String title;
+                    String evaluationJson = this.asString(row.get("evaluation"));
+                    if (evaluationJson == null || evaluationJson.isBlank()) continue;
+                    Map eval = (Map)this.objectMapper.readValue(evaluationJson, new TypeReference<Map<String, Object>>() {});
+                    String improvements = this.asString(eval.get("improvements"));
+                    String summary = this.asString(eval.get("summary"));
+                    if (improvements != null && !improvements.isBlank()) {
+                        title = this.asString(row.get("title"));
+                        prefix = title != null ? "[" + title + "\u9762\u8bd5] " : "";
+                        interviewInsights.add((String)prefix + "\u6539\u8fdb\u65b9\u5411\uff1a" + improvements);
+                        continue;
                     }
+                    if (summary == null || summary.isBlank()) continue;
+                    title = this.asString(row.get("title"));
+                    prefix = title != null ? "[" + title + "\u9762\u8bd5] " : "";
+                    interviewInsights.add((String)prefix + summary);
                 }
             }
-        } catch (Exception e) {
+        }
+        catch (Exception e) {
             log.warn("Failed to gather interview insights for resume optimization. userId={}", userId, e);
         }
         return interviewInsights;
     }
 
     private String requireResumeText(ResumeOptimizeRequest request) {
-        String resumeText = request == null ? null : request.getResumeText();
+        String resumeText;
+        String string = resumeText = request == null ? null : request.getResumeText();
         if (resumeText == null || resumeText.isBlank()) {
-            throw new BusinessException(400, "简历内容不能为空");
+            throw new BusinessException(400, "\u7b80\u5386\u5185\u5bb9\u4e0d\u80fd\u4e3a\u7a7a");
         }
         return resumeText.trim();
     }
 
     private String buildResumeDailyKey(Long userId) {
-        return buildResumeDailyKey(userId, LocalDate.now());
+        return this.buildResumeDailyKey(userId, LocalDate.now());
     }
 
-    /**
-     * 按指定日期构造每日额度键（B02）：退还时必须回到扣减当天，
-     * 否则跨零点失败会退到第二天，两边计数都不对。
-     */
     private String buildResumeDailyKey(Long userId, LocalDate date) {
-        return RESUME_DAILY_KEY_PREFIX + userId + ":" + date;
+        return RESUME_DAILY_KEY_PREFIX + userId + ":" + String.valueOf(date);
     }
 
-    /**
-     * 消耗一次简历优化额度：优先扣赠送额度，其次扣每日基础次数。
-     *
-     * @return 额度占用类型（{@link #QUOTA_HOLD_EXTRA} / {@link #QUOTA_HOLD_DAILY}），用于失败退还
-     */
     private String consumeResumeQuota(Long userId) {
-        // 优先消耗管理员发放的额外配额（赠送额度），不占用每日基础次数
-        if (userMapper.decrementExtraResumeQuota(userId) > 0) {
+        if (this.userMapper.decrementExtraResumeQuota(userId) > 0) {
             return QUOTA_HOLD_EXTRA;
         }
         LocalDate today = LocalDate.now();
-        consumeDailyResumeQuota(userId, today);
-        return QUOTA_HOLD_DAILY + "|" + today;
+        this.consumeDailyResumeQuota(userId, today);
+        return "DAILY|" + String.valueOf(today);
     }
 
     private void consumeDailyResumeQuota(Long userId, LocalDate today) {
-        String dailyKey = buildResumeDailyKey(userId, today);
-        Long dailyCount = redisUtil.incrementWithExpiry(dailyKey, Duration.ofDays(1));
-        if (dailyCount == null) throw new BusinessException(503, "暂时无法确认额度，请稍后再试");
-        if (dailyCount > RESUME_BASE_MAX_DAILY) {
-            try {
-                stringRedisTemplate.opsForValue().decrement(dailyKey);
-            } catch (Exception ignored) {
-            }
-            throw new BusinessException("今日简历优化次数已用完（每天最多" + RESUME_BASE_MAX_DAILY + "次），请明天再来");
+        String dailyKey = this.buildResumeDailyKey(userId, today);
+        Long dailyCount = this.redisUtil.incrementWithExpiry(dailyKey, Duration.ofDays(1L));
+        if (dailyCount == null) {
+            throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
         }
-
+        if (dailyCount > 5L) {
+            try {
+                this.stringRedisTemplate.opsForValue().decrement(dailyKey);
+            }
+            catch (Exception exception) {
+                // empty catch block
+            }
+            throw new BusinessException("\u4eca\u65e5\u7b80\u5386\u4f18\u5316\u6b21\u6570\u5df2\u7528\u5b8c\uff08\u6bcf\u5929\u6700\u591a5\u6b21\uff09\uff0c\u8bf7\u660e\u5929\u518d\u6765");
+        }
     }
 
     private void rememberQuotaHold(String taskId, String quotaHold) {
-        stringRedisTemplate.opsForValue().set(
-                RESUME_QUOTA_HOLD_PREFIX + taskId, quotaHold, RESUME_QUOTA_MEMO_TTL);
+        this.stringRedisTemplate.opsForValue().set((RESUME_QUOTA_HOLD_PREFIX + taskId), quotaHold, RESUME_QUOTA_MEMO_TTL);
     }
 
-    /**
-     * 退还一次额度（B02）。
-     *
-     * <p>按占用记录里的来源与日期退还：赠送额度回补数据库计数，每日次数回到扣减当天。
-     * 返回是否成功，失败时由调用方保留可重试状态，不能当作已退。</p>
-     */
     private boolean releaseResumeQuota(Long userId, String quotaHold) {
         if (quotaHold == null || quotaHold.isBlank()) {
             return false;
         }
         try {
             if (quotaHold.startsWith(QUOTA_HOLD_EXTRA)) {
-                return userMapper.incrementExtraResumeQuota(userId) > 0;
+                return this.userMapper.incrementExtraResumeQuota(userId) > 0;
             }
             LocalDate holdDate = LocalDate.now();
-            int separator = quotaHold.indexOf('|');
+            int separator = quotaHold.indexOf(124);
             if (separator > 0) {
                 String rawDate = quotaHold.substring(separator + 1).trim();
                 try {
                     holdDate = LocalDate.parse(rawDate);
-                } catch (Exception ignored) {
-                    // 兼容旧格式（只有 DAILY），退回当天
+                }
+                catch (Exception exception) {
+                    // empty catch block
                 }
             }
-            return stringRedisTemplate.opsForValue().decrement(buildResumeDailyKey(userId, holdDate)) != null;
-        } catch (Exception ex) {
-            log.error("Failed to release resume quota. userId={}, hold={}", userId, quotaHold, ex);
+            return this.stringRedisTemplate.opsForValue().decrement(this.buildResumeDailyKey(userId, holdDate)) != null;
+        }
+        catch (Exception ex) {
+            log.error("Failed to release resume quota. userId={}, hold={}", new Object[]{userId, quotaHold, ex});
             return false;
         }
     }
 
-    /**
-     * 按 taskId 幂等退还额度：同一任务重复失败回调只退还一次。
-     *
-     * @return true 表示本次确实执行了退还
-     */
     private boolean refundResumeQuota(Long userId, String taskId) {
+        String quotaHold;
         if (userId == null || taskId == null) {
             return false;
         }
         String holdKey = RESUME_QUOTA_HOLD_PREFIX + taskId;
-        String quotaHold;
         try {
-            quotaHold = stringRedisTemplate.opsForValue().get(holdKey);
-        } catch (Exception ex) {
+            quotaHold = (String)this.stringRedisTemplate.opsForValue().get(holdKey);
+        }
+        catch (Exception ex) {
             log.warn("Failed to read resume quota hold. taskId={}", taskId, ex);
             return false;
         }
@@ -3057,50 +2686,51 @@ public class InterviewService {
         }
         String refundKey = RESUME_QUOTA_REFUNDED_PREFIX + taskId;
         try {
-            Boolean firstRefund = stringRedisTemplate.opsForValue().setIfAbsent(
-                    refundKey, "1", RESUME_QUOTA_MEMO_TTL);
+            Boolean firstRefund = this.stringRedisTemplate.opsForValue().setIfAbsent(refundKey, "1", RESUME_QUOTA_MEMO_TTL);
             if (!Boolean.TRUE.equals(firstRefund)) {
                 return false;
             }
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to acquire resume refund lock. taskId={}", taskId, ex);
             return false;
         }
-        // 先真正退还成功，再保留「已退」事实；退失败则撤掉标记，允许后续重试
-        if (!releaseResumeQuota(userId, quotaHold)) {
+        if (!this.releaseResumeQuota(userId, quotaHold)) {
             try {
-                stringRedisTemplate.delete(refundKey);
-            } catch (Exception ignored) {
+                this.stringRedisTemplate.delete(refundKey);
+            }
+            catch (Exception exception) {
+                // empty catch block
             }
             log.warn("Resume quota refund failed, keep retryable. taskId={}, hold={}", taskId, quotaHold);
             return false;
         }
         try {
-            stringRedisTemplate.delete(holdKey);
-        } catch (Exception ignored) {
+            this.stringRedisTemplate.delete(holdKey);
         }
-        log.info("Resume quota refunded. userId={}, taskId={}, hold={}", userId, taskId, quotaHold);
+        catch (Exception exception) {
+            // empty catch block
+        }
+        log.info("Resume quota refunded. userId={}, taskId={}, hold={}", new Object[]{userId, taskId, quotaHold});
         return true;
     }
 
-    /** 结果缓存写入：失败只记录日志，不影响已经落库的终态和额度退还（B02）。 */
     private void writeResumeResultCache(String resultKey, String payload, String taskId) {
         try {
-            stringRedisTemplate.opsForValue().set(resultKey, payload, Duration.ofMinutes(30));
-        } catch (Exception ex) {
+            this.stringRedisTemplate.opsForValue().set(resultKey, payload, Duration.ofMinutes(30L));
+        }
+        catch (Exception ex) {
             log.warn("Failed to cache resume result. taskId={}", taskId, ex);
         }
     }
 
-    @Async("resumeOptimizeExecutor")
-    public void processResumeOptimizeAsync(String taskId, Long userId, String resumeText,
-                                           String jobDescription, List<String> interviewInsights) {
+    @Async(value="resumeOptimizeExecutor")
+    public void processResumeOptimizeAsync(String taskId, Long userId, String resumeText, String jobDescription, List<String> interviewInsights) {
         String resultKey = "resume:optimize:result:" + userId + ":" + taskId;
         try {
-            ResumeOptimizeResponse result = deepSeekService.optimizeResume(
-                    resumeText, jobDescription, interviewInsights);
+            ResumeOptimizeResponse result = this.deepSeekService.optimizeResume(resumeText, jobDescription, interviewInsights);
             if (result == null) {
-                throw new RuntimeException("AI 简历分析返回空结果");
+                throw new RuntimeException("AI \u7b80\u5386\u5206\u6790\u8fd4\u56de\u7a7a\u7ed3\u679c");
             }
             if (result.getOverallScore() == null) {
                 result.setOverallScore(0);
@@ -3108,69 +2738,70 @@ public class InterviewService {
             ResumeOptimizeResultResponse done = new ResumeOptimizeResultResponse();
             done.setStatus("DONE");
             done.setResult(result);
-            String resultJson = serializeJson(done);
-            // 先提交库：只有仍处于 PROCESSING 的任务才能写入终态
-            int affected = resumeOptimizationMapper.updateResultByTaskId(taskId, "DONE", resultJson, null);
+            String resultJson = this.serializeJson(done);
+            int affected = this.resumeOptimizationMapper.updateResultByTaskId(taskId, "DONE", resultJson, null);
             if (affected == 0) {
                 log.warn("Resume task already finalized, skip DONE overwrite. taskId={}, userId={}", taskId, userId);
                 return;
             }
-            writeResumeResultCache(resultKey, resultJson, taskId);
-        } catch (Exception e) {
-            log.error("Async resume optimization failed. taskId={}, userId={}", taskId, userId, e);
+            this.writeResumeResultCache(resultKey, resultJson, taskId);
+        }
+        catch (Exception e) {
+            log.error("Async resume optimization failed. taskId={}, userId={}", new Object[]{taskId, userId, e});
             ResumeOptimizeResultResponse failed = new ResumeOptimizeResultResponse();
             failed.setStatus("FAILED");
             failed.setErrorMessage(e.getMessage());
-            String resultJson = serializeJson(failed);
-            int affected = resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED", resultJson, e.getMessage());
+            String resultJson = this.serializeJson(failed);
+            int affected = this.resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED", resultJson, e.getMessage());
             if (affected == 0) {
                 log.warn("Resume task already finalized, skip FAILED overwrite. taskId={}, userId={}", taskId, userId);
                 return;
             }
-            // 未获得服务却扣了额度会直接伤害信任，失败必须退还；缓存写入不能挡住退款
-            refundResumeQuota(userId, taskId);
-            writeResumeResultCache(resultKey, resultJson, taskId);
+            this.refundResumeQuota(userId, taskId);
+            this.writeResumeResultCache(resultKey, resultJson, taskId);
         }
     }
 
     public ResumeOptimizeResultResponse getOptimizeResult(Long userId, String taskId) {
+        ResumeOptimization record;
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        // Try Redis first for fast polling
         String resultKey = "resume:optimize:result:" + userId + ":" + taskId;
         String json = null;
         try {
-            json = stringRedisTemplate.opsForValue().get(resultKey);
-        } catch (RuntimeException ex) {
+            json = (String)this.stringRedisTemplate.opsForValue().get(resultKey);
+        }
+        catch (RuntimeException ex) {
             log.warn("Resume result cache unavailable. taskId={}", taskId, ex);
         }
         if (json != null && !json.isBlank()) {
             try {
-                ResumeOptimizeResultResponse cached = objectMapper.readValue(json, ResumeOptimizeResultResponse.class);
+                ResumeOptimizeResultResponse cached = (ResumeOptimizeResultResponse)this.objectMapper.readValue(json, ResumeOptimizeResultResponse.class);
                 if (cached != null && "DONE".equals(cached.getStatus())) {
                     return cached;
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e) {
                 log.warn("Failed to deserialize optimize result from Redis. taskId={}", taskId, e);
             }
         }
-        // Fallback to DB in case Redis expired — 必须按 taskId + userId 精确查询，
-        // 否则用户先后提交任务 A、B 后轮询 A 会永久返回 NOT_FOUND。
-        ResumeOptimization record = resumeOptimizationMapper.selectByTaskIdAndUserId(taskId, userId);
-        if (record == null) {
+        if ((record = this.resumeOptimizationMapper.selectByTaskIdAndUserId(taskId, userId)) == null) {
             ResumeOptimizeResultResponse notFound = new ResumeOptimizeResultResponse();
             notFound.setStatus("NOT_FOUND");
             return notFound;
         }
-        if ("FAILED".equals(record.getStatus())) refundResumeQuota(userId, taskId);
-        if ("PROCESSING".equals(record.getStatus()) && isResumeTaskTimedOut(record)) {
-            return markResumeTaskTimedOut(userId, taskId, record, resultKey);
+        if ("FAILED".equals(record.getStatus())) {
+            this.refundResumeQuota(userId, taskId);
+        }
+        if ("PROCESSING".equals(record.getStatus()) && this.isResumeTaskTimedOut(record)) {
+            return this.markResumeTaskTimedOut(userId, taskId, record, resultKey);
         }
         if (record.getResultJson() != null && !record.getResultJson().isBlank()) {
             try {
-                return objectMapper.readValue(record.getResultJson(), ResumeOptimizeResultResponse.class);
-            } catch (Exception e) {
+                return (ResumeOptimizeResultResponse)this.objectMapper.readValue(record.getResultJson(), ResumeOptimizeResultResponse.class);
+            }
+            catch (Exception e) {
                 log.warn("Failed to deserialize optimize result from DB. taskId={}", taskId, e);
             }
         }
@@ -3182,61 +2813,51 @@ public class InterviewService {
     }
 
     private boolean isResumeTaskTimedOut(ResumeOptimization record) {
-        LocalDateTime base = record.getUpdatedAt() != null ? record.getUpdatedAt() : record.getCreatedAt();
+        LocalDateTime base;
+        LocalDateTime localDateTime = base = record.getUpdatedAt() != null ? record.getUpdatedAt() : record.getCreatedAt();
         if (base == null) {
             return false;
         }
         return base.plus(RESUME_TASK_TIMEOUT).isBefore(LocalDateTime.now());
     }
 
-    /**
-     * PROCESSING 超过 30 分钟无终态：判定超时失败、退还额度，避免用户白扣次数。
-     *
-     * <p>终态判定以数据库条件更新（{@code WHERE status = 'PROCESSING'}）为准，
-     * 并发轮询里只有一个请求能写入；Redis 只做结果缓存，不可用时不能挡住超时收尾，
-     * 否则故障期间用户会一直看到 PROCESSING，额度也退不回来。</p>
-     */
-    private ResumeOptimizeResultResponse markResumeTaskTimedOut(Long userId, String taskId,
-                                                               ResumeOptimization record, String resultKey) {
-        String message = "分析超时，请刷新查看剩余额度";
+    private ResumeOptimizeResultResponse markResumeTaskTimedOut(Long userId, String taskId, ResumeOptimization record, String resultKey) {
+        int affected;
+        String message = "\u5206\u6790\u8d85\u65f6\uff0c\u8bf7\u5237\u65b0\u67e5\u770b\u5269\u4f59\u989d\u5ea6";
         ResumeOptimizeResultResponse failed = new ResumeOptimizeResultResponse();
         failed.setStatus("FAILED");
         failed.setErrorMessage(message);
         failed.setResumeText(record.getResumeText());
         failed.setJobDescription(record.getJobDescription());
-        String failedJson = serializeJson(failed);
-
-        int affected;
+        String failedJson = this.serializeJson(failed);
         try {
-            // 先提交库，再刷新缓存：条件写失败说明已有终态，不覆盖结果
-            affected = resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED", failedJson, message);
-        } catch (Exception ex) {
-            // 数据库暂时不可用：本次仍按超时返回，不能让用户继续对着 PROCESSING 空等；
-            // 库恢复后任意一次轮询会重新尝试落终态并退款。
-            log.warn("Failed to persist resume timeout state. taskId={}, userId={}", taskId, userId, ex);
-            failed.setErrorMessage("分析超时，正在核对额度，请稍后刷新查看");
+            affected = this.resumeOptimizationMapper.updateResultByTaskId(taskId, "FAILED", failedJson, message);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to persist resume timeout state. taskId={}, userId={}", new Object[]{taskId, userId, ex});
+            failed.setErrorMessage("\u5206\u6790\u8d85\u65f6\uff0c\u6b63\u5728\u6838\u5bf9\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u5237\u65b0\u67e5\u770b");
             return failed;
         }
         if (affected == 0) {
             log.warn("Resume task already finalized, skip timeout overwrite. taskId={}, userId={}", taskId, userId);
-            return readFinalResumeState(userId, taskId);
+            return this.readFinalResumeState(userId, taskId);
         }
-        // 库已进入终态：退款失败只记日志；之后任意一次读取 FAILED 都会重试退款
-        if (refundResumeQuota(userId, taskId)) {
-            failed.setErrorMessage("分析超时，本次未消耗次数，请重新分析");
-            failedJson = serializeJson(failed);
+        if (this.refundResumeQuota(userId, taskId)) {
+            failed.setErrorMessage("\u5206\u6790\u8d85\u65f6\uff0c\u672c\u6b21\u672a\u6d88\u8017\u6b21\u6570\uff0c\u8bf7\u91cd\u65b0\u5206\u6790");
+            failedJson = this.serializeJson(failed);
         }
-        writeResumeResultCache(resultKey, failedJson, taskId);
+        this.writeResumeResultCache(resultKey, failedJson, taskId);
         log.warn("Resume task timed out, marked FAILED. taskId={}, userId={}", taskId, userId);
         return failed;
     }
 
     private ResumeOptimizeResultResponse readFinalResumeState(Long userId, String taskId) {
-        ResumeOptimization row = resumeOptimizationMapper.selectByTaskIdAndUserId(taskId, userId);
+        ResumeOptimization row = this.resumeOptimizationMapper.selectByTaskIdAndUserId(taskId, userId);
         if (row != null && row.getResultJson() != null) {
             try {
-                return objectMapper.readValue(row.getResultJson(), ResumeOptimizeResultResponse.class);
-            } catch (Exception ex) {
+                return (ResumeOptimizeResultResponse)this.objectMapper.readValue(row.getResultJson(), ResumeOptimizeResultResponse.class);
+            }
+            catch (Exception ex) {
                 log.warn("Cannot read final resume state. taskId={}", taskId, ex);
             }
         }
@@ -3247,46 +2868,42 @@ public class InterviewService {
 
     public ResumeOptimizeResultResponse getLatestOptimization(Long userId) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        ResumeOptimization record = resumeOptimizationMapper.selectLatestByUserId(userId);
+        ResumeOptimization record = this.resumeOptimizationMapper.selectLatestByUserId(userId);
         if (record == null) {
             return null;
         }
         ResumeOptimizeResultResponse response = new ResumeOptimizeResultResponse();
-        if ("FAILED".equals(record.getStatus())) refundResumeQuota(userId, record.getTaskId());
+        if ("FAILED".equals(record.getStatus())) {
+            this.refundResumeQuota(userId, record.getTaskId());
+        }
         response.setStatus(record.getStatus());
         response.setResumeText(record.getResumeText());
         response.setJobDescription(record.getJobDescription());
         response.setTaskId(record.getTaskId());
         if (record.getResultJson() != null && !record.getResultJson().isBlank()) {
             try {
-                ResumeOptimizeResultResponse parsed = objectMapper.readValue(
-                        record.getResultJson(), ResumeOptimizeResultResponse.class);
+                ResumeOptimizeResultResponse parsed = (ResumeOptimizeResultResponse)this.objectMapper.readValue(record.getResultJson(), ResumeOptimizeResultResponse.class);
                 response.setResult(parsed.getResult());
                 response.setErrorMessage(parsed.getErrorMessage());
-            } catch (Exception e) {
+            }
+            catch (Exception e) {
                 log.warn("Failed to parse stored result. recordId={}", record.getId(), e);
                 response.setStatus("FAILED");
-                response.setErrorMessage("结果解析失败");
+                response.setErrorMessage("\u7ed3\u679c\u89e3\u6790\u5931\u8d25");
             }
         }
         return response;
     }
 
-    /**
-     * 简历历史版本列表（RS-05）。
-     *
-     * <p>返回已完成的优化记录，按时间倒序。前端并列展示多份简历，
-     * 选中任意两条即可对比维度分变化，因此这里带上 dimensions。</p>
-     */
     public List<ResumeHistoryItemResponse> listResumeHistory(Long userId, Integer limit) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        int size = (limit == null || limit < 1) ? 20 : Math.min(limit, 50);
-        List<ResumeOptimization> records = resumeOptimizationMapper.listDoneByUserId(userId, size);
-        List<ResumeHistoryItemResponse> items = new ArrayList<>();
+        int size = limit == null || limit < 1 ? 20 : Math.min(limit, 50);
+        List<ResumeOptimization> records = this.resumeOptimizationMapper.listDoneByUserId(userId, size);
+        ArrayList<ResumeHistoryItemResponse> items = new ArrayList<ResumeHistoryItemResponse>();
         if (records == null) {
             return items;
         }
@@ -3295,60 +2912,56 @@ public class InterviewService {
             item.setTaskId(record.getTaskId());
             item.setTargetJob(record.getTargetJob());
             item.setStatus(record.getStatus());
-            item.setCreatedAt(record.getCreatedAt() == null ? null
-                    : record.getCreatedAt().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            item.setCreatedAt(record.getCreatedAt() == null ? null : record.getCreatedAt().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             String resultJson = record.getResultJson();
             if (resultJson != null && !resultJson.isBlank()) {
                 try {
-                    ResumeOptimizeResultResponse parsed =
-                            objectMapper.readValue(resultJson, ResumeOptimizeResultResponse.class);
+                    ResumeOptimizeResultResponse parsed = (ResumeOptimizeResultResponse)this.objectMapper.readValue(resultJson, ResumeOptimizeResultResponse.class);
                     ResumeOptimizeResponse result = parsed.getResult();
                     if (result != null) {
                         item.setOverallScore(result.getOverallScore());
                         item.setSummary(result.getSummary());
                         item.setDimensions(result.getDimensions());
                     }
-                } catch (Exception ex) {
+                }
+                catch (Exception ex) {
                     log.warn("Failed to parse resume history result. taskId={}", record.getTaskId(), ex);
                 }
             }
-            item.setResumeName(resolveResumeNameForDisplay(record));
+            item.setResumeName(this.resolveResumeNameForDisplay(record));
             items.add(item);
         }
         return items;
     }
 
-    /**
-     * 版本展示名：优先用用户命名；存量数据为空时按「目标岗位 + 创建日期」补一个可读名称，
-     * 避免历史列表出现一排空白标题。
-     */
     private String resolveResumeNameForDisplay(ResumeOptimization record) {
-        String name = trimToNull(record.getResumeName());
+        String dateText;
+        String name = this.trimToNull(record.getResumeName());
         if (name != null) {
             return name;
         }
-        String targetJob = trimToNull(record.getTargetJob());
-        String dateText = record.getCreatedAt() == null ? ""
-                : record.getCreatedAt().format(DateTimeFormatter.ofPattern("MM-dd"));
+        String targetJob = this.trimToNull(record.getTargetJob());
+        String string = dateText = record.getCreatedAt() == null ? "" : record.getCreatedAt().format(DateTimeFormatter.ofPattern("MM-dd"));
         if (targetJob != null) {
-            return dateText.isEmpty() ? targetJob : targetJob + " · " + dateText;
+            return dateText.isEmpty() ? targetJob : targetJob + " \u00b7 " + dateText;
         }
-        return dateText.isEmpty() ? "未命名简历" : "简历 · " + dateText;
+        return dateText.isEmpty() ? "\u672a\u547d\u540d\u7b80\u5386" : "\u7b80\u5386 \u00b7 " + dateText;
     }
 
     private String resolveResumeName(ResumeOptimizeRequest request, LocalDateTime now) {
-        String name = request == null ? null : trimToNull(request.getResumeName());
+        String name;
+        String string = name = request == null ? null : this.trimToNull(request.getResumeName());
         if (name != null) {
             return name.length() > 64 ? name.substring(0, 64) : name;
         }
-        String targetJob = request == null ? null : trimToNull(request.getTargetJob());
+        String targetJob = request == null ? null : this.trimToNull(request.getTargetJob());
         String dateText = now.format(DateTimeFormatter.ofPattern("MM-dd HH:mm"));
         if (targetJob != null) {
             String generated = targetJob.length() > 40 ? targetJob.substring(0, 40) : targetJob;
-            generated = generated + " · " + dateText;
+            generated = generated + " \u00b7 " + dateText;
             return generated.length() > 64 ? generated.substring(0, 64) : generated;
         }
-        return "简历 · " + dateText;
+        return "\u7b80\u5386 \u00b7 " + dateText;
     }
 
     private BigDecimal toBigDecimal(Object value) {
@@ -3357,86 +2970,88 @@ public class InterviewService {
         }
         try {
             return new BigDecimal(value.toString());
-        } catch (NumberFormatException ex) {
+        }
+        catch (NumberFormatException ex) {
             return null;
         }
     }
 
     private String serializeJson(Object obj) {
         try {
-            return objectMapper.writeValueAsString(obj);
-        } catch (Exception e) {
+            return this.objectMapper.writeValueAsString(obj);
+        }
+        catch (Exception e) {
             throw new RuntimeException("JSON serialization failed", e);
         }
     }
 
     public QuotaInfoResponse getResumeQuota(Long userId) {
-        String dailyKey = buildResumeDailyKey(userId);
-        String usedStr = stringRedisTemplate.opsForValue().get(dailyKey);
+        User user;
+        String dailyKey = this.buildResumeDailyKey(userId);
+        String usedStr = (String)this.stringRedisTemplate.opsForValue().get(dailyKey);
         int used = 0;
         if (usedStr != null) {
             try {
                 used = Integer.parseInt(usedStr);
-            } catch (NumberFormatException ignored) {
+            }
+            catch (NumberFormatException numberFormatException) {
+                // empty catch block
             }
         }
-        User user = userMapper.selectById(userId);
-        int extraQuota = (user != null && user.getExtraResumeQuota() != null) ? user.getExtraResumeQuota() : 0;
-        int baseRemaining = Math.max(0, RESUME_BASE_MAX_DAILY - Math.max(0, used));
+        int extraQuota = (user = (User)this.userMapper.selectById(userId)) != null && user.getExtraResumeQuota() != null ? user.getExtraResumeQuota() : 0;
+        int baseRemaining = Math.max(0, 5 - Math.max(0, used));
         int totalRemaining = baseRemaining + Math.max(0, extraQuota);
         QuotaInfoResponse response = new QuotaInfoResponse();
-        // 拆分口径（RS-03）：避免出现「剩余 10/5」这种越界比例
         response.setBaseRemaining(baseRemaining);
         response.setExtraRemaining(Math.max(0, extraQuota));
         response.setTotalRemaining(totalRemaining);
         response.setRemainingResumeOptimizations(totalRemaining);
-        response.setMaxResumeOptimizations(RESUME_BASE_MAX_DAILY);
+        response.setMaxResumeOptimizations(5);
         return response;
     }
 
     public InterviewReportListResponse listReports(Long userId, Integer page, Integer size, String mode) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
         int pageNum = ServiceUtils.pageOrDefault(page);
         int pageSize = ServiceUtils.pageSizeOrDefault(size);
-        String normalizedMode = normalizeReportMode(mode);
-        Integer difficulty = modeToDifficulty(normalizedMode);
-        long total = interviewSessionMapper.countCompletedSessions(userId, normalizedMode, difficulty);
+        String normalizedMode = this.normalizeReportMode(mode);
+        Integer difficulty = this.modeToDifficulty(normalizedMode);
+        long total = this.interviewSessionMapper.countCompletedSessions(userId, normalizedMode, difficulty);
         int offset = (pageNum - 1) * pageSize;
-        List<Map<String, Object>> rows = interviewSessionMapper.listCompletedSessions(userId, normalizedMode, difficulty, offset, pageSize);
-        List<InterviewReportListResponse.ReportItem> items = new ArrayList<>();
-        // 统计值按筛选条件全量聚合，与分页无关（IM-04）
+        List<Map<String, Object>> rows = this.interviewSessionMapper.listCompletedSessions(userId, normalizedMode, difficulty, offset, pageSize);
+        ArrayList<InterviewReportListResponse.ReportItem> items = new ArrayList<InterviewReportListResponse.ReportItem>();
         int scoredCount = 0;
         int avgScore = 0;
         int maxScore = 0;
         try {
-            Map<String, Object> agg = interviewSessionMapper.aggregateScores(userId, normalizedMode, difficulty);
+            Map<String, Object> agg = this.interviewSessionMapper.aggregateScores(userId, normalizedMode, difficulty);
             if (agg != null) {
                 Integer count = ServiceUtils.toIntegerOrNull(agg.get("scoredCount"));
                 scoredCount = count == null ? 0 : count;
-                BigDecimal avg = toBigDecimal(agg.get("avgScore"));
-                BigDecimal max = toBigDecimal(agg.get("maxScore"));
+                BigDecimal avg = this.toBigDecimal(agg.get("avgScore"));
+                BigDecimal max = this.toBigDecimal(agg.get("maxScore"));
                 avgScore = avg == null ? 0 : avg.setScale(0, RoundingMode.HALF_UP).intValue();
                 maxScore = max == null ? 0 : max.setScale(0, RoundingMode.HALF_UP).intValue();
             }
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to aggregate report scores. userId={}", userId, ex);
         }
         if (rows != null) {
             for (Map<String, Object> row : rows) {
                 InterviewReportListResponse.ReportItem item = new InterviewReportListResponse.ReportItem();
                 item.setSessionId(ServiceUtils.toLongOrNull(row.get("id")));
-                item.setTitle(asString(row.get("title")));
-                item.setMode(difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty"))));
-                item.setStyle(focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus"))));
-                item.setTotalScore(extractTotalScore(asString(row.get("evaluation"))));
-                item.setFinishedAt(asString(row.get("finished_at")));
-                // T-17：轮次 / 覆盖率 / 专项标记（专项已在 SQL 层排除，这里只做标注）
+                item.setTitle(this.asString(row.get("title")));
+                item.setMode(this.difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty"))));
+                item.setStyle(this.focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus"))));
+                item.setTotalScore(this.extractTotalScore(this.asString(row.get("evaluation"))));
+                item.setFinishedAt(this.asString(row.get("finished_at")));
                 item.setTurnCount(ServiceUtils.toIntegerOrNull(row.get("answeredTurns")));
-                item.setCoverageRate(extractCoverageRate(asString(row.get("evaluation"))));
-                item.setIsRetrain(row.get("retrainFromSessionId") != null);
-                item.setRetrainFromSessionId(ServiceUtils.toLongOrNull(row.get("retrainFromSessionId")));
+                item.setCoverageRate(this.extractCoverageRate(this.asString(row.get("evaluation"))));
+                item.setIsRetrain(row.get(FIELD_RETRAIN_FROM) != null);
+                item.setRetrainFromSessionId(ServiceUtils.toLongOrNull(row.get(FIELD_RETRAIN_FROM)));
                 items.add(item);
             }
         }
@@ -3453,198 +3068,193 @@ public class InterviewService {
 
     public EvaluateInterviewResponse getReportDetail(Long userId, Long sessionId) {
         if (userId == null) {
-            throw new BusinessException(401, "未登录");
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-        if (sessionId == null || sessionId <= 0) {
-            throw new BusinessException("参数错误：sessionId 非法");
+        if (sessionId == null || sessionId <= 0L) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1asessionId \u975e\u6cd5");
         }
-        Map<String, Object> row = interviewSessionMapper.selectSessionById(sessionId);
+        Map<String, Object> row = this.interviewSessionMapper.selectSessionById(sessionId);
         if (row == null || row.isEmpty()) {
-            throw new BusinessException(404, "面试记录不存在");
+            throw new BusinessException(404, "\u9762\u8bd5\u8bb0\u5f55\u4e0d\u5b58\u5728");
         }
         Long ownerId = ServiceUtils.toLongOrNull(row.get("user_id"));
         if (!userId.equals(ownerId)) {
-            throw new BusinessException(403, "无权查看该面试记录");
+            throw new BusinessException(403, "\u65e0\u6743\u67e5\u770b\u8be5\u9762\u8bd5\u8bb0\u5f55");
         }
-        String evaluationJson = asString(row.get("evaluation"));
+        String evaluationJson = this.asString(row.get("evaluation"));
         if (evaluationJson == null || evaluationJson.isBlank()) {
-            throw new BusinessException(40401, "该面试尚未生成评估报告");
+            throw new BusinessException(40401, "\u8be5\u9762\u8bd5\u5c1a\u672a\u751f\u6210\u8bc4\u4f30\u62a5\u544a");
         }
         try {
-            EvaluateInterviewResponse report = objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
+            EvaluateInterviewResponse report = (EvaluateInterviewResponse)this.objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
             return report;
-        } catch (Exception ex) {
-            throw new BusinessException(500, "评估报告解析失败");
+        }
+        catch (Exception ex) {
+            throw new BusinessException(500, "\u8bc4\u4f30\u62a5\u544a\u89e3\u6790\u5931\u8d25");
         }
     }
 
     public byte[] generateReportPdf(Long userId, Long sessionId) {
-        if (userId == null) throw new BusinessException(401, "未登录");
-        if (sessionId == null || sessionId <= 0) throw new BusinessException("参数错误：sessionId 非法");
-
-        Map<String, Object> row = interviewSessionMapper.selectSessionById(sessionId);
-        if (row == null || row.isEmpty()) throw new BusinessException(404, "面试记录不存在");
-        Long ownerId = ServiceUtils.toLongOrNull(row.get("user_id"));
-        if (!userId.equals(ownerId)) throw new BusinessException(403, "无权查看该面试记录");
-        String title = asString(row.get("title"));
-        if (title == null || title.isBlank()) title = "面试报告";
-        String mode = difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty")));
-        String style = focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus")));
-        String date = asString(row.get("started_at"));
-        if (date != null && date.contains("T")) {
-            date = date.substring(0, date.indexOf('T'));
+        if (userId == null) {
+            throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
-
-        String evaluationJson = asString(row.get("evaluation"));
+        if (sessionId == null || sessionId <= 0L) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1asessionId \u975e\u6cd5");
+        }
+        Map<String, Object> row = this.interviewSessionMapper.selectSessionById(sessionId);
+        if (row == null || row.isEmpty()) {
+            throw new BusinessException(404, "\u9762\u8bd5\u8bb0\u5f55\u4e0d\u5b58\u5728");
+        }
+        Long ownerId = ServiceUtils.toLongOrNull(row.get("user_id"));
+        if (!userId.equals(ownerId)) {
+            throw new BusinessException(403, "\u65e0\u6743\u67e5\u770b\u8be5\u9762\u8bd5\u8bb0\u5f55");
+        }
+        String title = this.asString(row.get("title"));
+        if (title == null || title.isBlank()) {
+            title = "\u9762\u8bd5\u62a5\u544a";
+        }
+        String mode = this.difficultyToModeString(ServiceUtils.toIntegerOrNull(row.get("difficulty")));
+        String style = this.focusToStyleString(ServiceUtils.toIntegerOrNull(row.get("focus")));
+        String date = this.asString(row.get("started_at"));
+        if (date != null && date.contains("T")) {
+            date = date.substring(0, date.indexOf(84));
+        }
+        String evaluationJson = this.asString(row.get("evaluation"));
         EvaluateInterviewResponse ev = null;
         if (evaluationJson != null && !evaluationJson.isBlank()) {
             try {
-                ev = objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
-            } catch (Exception ex) {
+                ev = (EvaluateInterviewResponse)this.objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
+            }
+            catch (Exception ex) {
                 log.warn("Failed to parse evaluation JSON for PDF. sessionId={}", sessionId);
             }
         }
-
-        List<InterviewSessionMessageResponse> allMessages = getSessionMessages(userId, sessionId, null, 100);
-        return renderPdf(title, ev, allMessages, mode, style, date);
+        List<InterviewSessionMessageResponse> allMessages = this.getSessionMessages(userId, sessionId, null, 100);
+        return this.renderPdf(title, ev, allMessages, mode, style, date);
     }
 
-    // ══════════════════════════════════════════════════════════════
-    //  PDF Report Generation — Plain Text Layout
-    // ══════════════════════════════════════════════════════════════
-
-    private static final float M = 52;            // page margin
-    private static final float PW = PDRectangle.A4.getWidth();   // 595
-    private static final float PH = PDRectangle.A4.getHeight();  // 842
-    private static final float CW = PW - 2 * M;                  // content width ~491
-
-    // color palette (minimal)
-    private static final int C_DARK   = 0x1e293b;
-    private static final int C_GRAY   = 0x64748b;
-    private static final int C_LIGHT  = 0x94a3b8;
-    private static final int C_BLUE   = 0x2563eb;
-    private static final int C_GREEN  = 0x059669;
-    private static final int C_AMBER  = 0xd97706;
-    private static final int C_RED    = 0xdc2626;
-    private static final int C_PURPLE = 0x7c3aed;
-
-    private byte[] renderPdf(String title, EvaluateInterviewResponse ev,
-                              List<InterviewSessionMessageResponse> messages,
-                              String mode, String style, String date) {
-        try (PDDocument doc = new PDDocument();
-             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-
-            PDType0Font f = loadChineseFont(doc);
-            PDType0Font fb = loadChineseBoldFont(doc);
-            if (fb == null) fb = f; // 回退到普通字体
-            if (f == null) throw new BusinessException(500, "PDF 字体加载失败");
-
-            float y = PH - M;
-            PDPage page = new PDPage(PDRectangle.A4);
-            doc.addPage(page);
-            PDPageContentStream cs = new PDPageContentStream(doc, page);
-            final int[] pageNum = {1};
-
-            // 标题（加粗）
-            y = drawCentered(cs, fb, 20, "面试评估报告", y, C_DARK);
-            y -= 16;
-
-            // 元信息
-            String modeLabel = "ALGORITHM".equalsIgnoreCase(mode) ? "算法面试" : "综合面试";
-            String styleLabel = "PRESSURE".equalsIgnoreCase(style) ? "压力式" : "引导式";
-            String meta = title + " | " + modeLabel + " · " + styleLabel;
-            if (date != null && !date.isBlank()) meta += " | " + date;
-            y = drawCentered(cs, f, 9, meta, y, C_GRAY);
-            y -= 20;
-
-            // 分数
-            if (ev != null && ev.getTotalScore() != null) {
-                int sc = ev.getTotalScore();
-                String label = scoreLabel(sc);
-                y = drawCentered(cs, fb, 18, sc + " / 100  (" + label + ")", y, scoreColor(sc));
-                y -= 20;
-
-                // 总结
-                String summary = nn(ev.getSummary());
-                if (!summary.isBlank()) {
-                    for (String line : wrapLines(summary, (int)CW, f, 10f)) {
-                        if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                        drawTextAbs(cs, f, 10, line, M, y, C_GRAY);
-                        y -= 14;
-                    }
+    /*
+     * Enabled aggressive exception aggregation
+     */
+    private byte[] renderPdf(String title, EvaluateInterviewResponse ev, List<InterviewSessionMessageResponse> messages, String mode, String style, String date) {
+        try (PDDocument doc = new PDDocument();){
+            byte[] byArray;
+            try (ByteArrayOutputStream baos = new ByteArrayOutputStream();){
+                PDType0Font f = this.loadChineseFont(doc);
+                PDType0Font fb = this.loadChineseBoldFont(doc);
+                if (fb == null) {
+                    fb = f;
                 }
-                y -= 14;
-
-                // 维度
-                if (ev.getDimensions() != null && !ev.getDimensions().isEmpty()) {
-                    drawTextAbs(cs, f, 10, "各维度得分", M, y, C_DARK);
-                    y -= 14;
-
-                    for (EvaluateInterviewResponse.DimensionScore d : ev.getDimensions()) {
-                        if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                        Integer dmax = d.getMaxScore();
-                        String dName = d.getName() != null ? d.getName() : "";
-                        int pct = dmax != null && dmax > 0 ? d.getScore() * 100 / dmax : 0;
-                        drawTextAbs(cs, f, 10, dName + "  " + d.getScore() + "/" + (dmax != null ? dmax : "—"), M, y, barColor(pct));
-                        y -= 12;
-                        String cmt = d.getComment() != null ? d.getComment() : "";
-                        if (!cmt.isBlank()) {
-                            for (String cl : wrapLines(cmt, (int)CW, f, 8f)) {
-                                if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                                drawTextAbs(cs, f, 8, cl, M, y, C_GRAY);
-                                y -= 10;
+                if (f == null) {
+                    throw new BusinessException(500, "PDF \u5b57\u4f53\u52a0\u8f7d\u5931\u8d25");
+                }
+                float y = PH - 52.0f;
+                PDPage page = new PDPage(PDRectangle.A4);
+                doc.addPage(page);
+                PDPageContentStream cs = new PDPageContentStream(doc, page);
+                int[] pageNum = new int[]{1};
+                y = this.drawCentered(cs, fb, 20.0f, "\u9762\u8bd5\u8bc4\u4f30\u62a5\u544a", y, 1976635);
+                y -= 16.0f;
+                String modeLabel = "ALGORITHM".equalsIgnoreCase(mode) ? "\u7b97\u6cd5\u9762\u8bd5" : "\u7efc\u5408\u9762\u8bd5";
+                String styleLabel = "PRESSURE".equalsIgnoreCase(style) ? "\u538b\u529b\u5f0f" : "\u5f15\u5bfc\u5f0f";
+                String meta = title + " | " + modeLabel + " \u00b7 " + styleLabel;
+                if (date != null && !date.isBlank()) {
+                    meta = meta + " | " + date;
+                }
+                y = this.drawCentered(cs, f, 9.0f, meta, y, 6583435);
+                y -= 20.0f;
+                if (ev != null && ev.getTotalScore() != null) {
+                    int sc = ev.getTotalScore();
+                    String label = this.scoreLabel(sc);
+                    y = this.drawCentered(cs, fb, 18.0f, sc + " / 100  (" + label + ")", y, this.scoreColor(sc));
+                    y -= 20.0f;
+                    String summary = this.nn(ev.getSummary());
+                    if (!summary.isBlank()) {
+                        for (String line : this.wrapLines(summary, (int)CW, f, 10.0f)) {
+                            if (y < 60.0f) {
+                                cs = this.newPage(cs, doc, page, pageNum);
+                                y = PH - 52.0f;
                             }
+                            this.drawTextAbs(cs, f, 10.0f, line, 52.0f, y, 6583435);
+                            y -= 14.0f;
                         }
-                        y -= 6;
                     }
-                    y -= 6;
-                }
-
-                // 评估区块
-                y = printSection(cs, f, y, doc, page, pageNum, "总体评价", nn(ev.getSummary()));
-                y = printSection(cs, f, y, doc, page, pageNum, "亮点", ev.getHighlights());
-                y = printSection(cs, f, y, doc, page, pageNum, "改进方向", ev.getImprovements());
-                y = printSection(cs, f, y, doc, page, pageNum, "学习建议", ev.getSuggestion());
-                y = printSection(cs, f, y, doc, page, pageNum, "简历优化建议", ev.getResumeAdvice());
-            }
-
-            // 对话记录
-            if (messages != null && !messages.isEmpty()) {
-                if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                y -= 6;
-                drawTextAbs(cs, f, 11, "面试对话记录", M, y, C_DARK);
-                y -= 14;
-
-                for (InterviewSessionMessageResponse msg : messages) {
-                    if ("system".equalsIgnoreCase(msg.getRole())) continue;
-                    String content = msg.getContent();
-                    if (content == null || content.isBlank()) continue;
-
-                    boolean isUser = "user".equalsIgnoreCase(msg.getRole());
-                    String role = isUser ? "候选人" : "AI 面试官";
-
-                    if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                    drawTextAbs(cs, f, 9, role + " · 第" + msg.getTurnNo() + "轮", M, y, isUser ? C_BLUE : C_PURPLE);
-                    y -= 12;
-
-                    for (String line : wrapLines(content, (int)CW, f, 9f)) {
-                        if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-                        drawTextAbs(cs, f, 9, line, M, y, C_DARK);
-                        y -= 12;
+                    y -= 14.0f;
+                    if (ev.getDimensions() != null && !ev.getDimensions().isEmpty()) {
+                        this.drawTextAbs(cs, f, 10.0f, "\u5404\u7ef4\u5ea6\u5f97\u5206", 52.0f, y, 1976635);
+                        y -= 14.0f;
+                        for (EvaluateInterviewResponse.DimensionScore d : ev.getDimensions()) {
+                            String cmt;
+                            if (y < 60.0f) {
+                                cs = this.newPage(cs, doc, page, pageNum);
+                                y = PH - 52.0f;
+                            }
+                            Integer dmax = d.getMaxScore();
+                            String dName = d.getName() != null ? d.getName() : "";
+                            int pct = dmax != null && dmax > 0 ? d.getScore() * 100 / dmax : 0;
+                            this.drawTextAbs(cs, f, 10.0f, dName + "  " + d.getScore() + "/" + String.valueOf(dmax != null ? dmax : "\u2014"), 52.0f, y, this.barColor(pct));
+                            y -= 12.0f;
+                            String string = cmt = d.getComment() != null ? d.getComment() : "";
+                            if (!cmt.isBlank()) {
+                                for (String cl : this.wrapLines(cmt, (int)CW, f, 8.0f)) {
+                                    if (y < 60.0f) {
+                                        cs = this.newPage(cs, doc, page, pageNum);
+                                        y = PH - 52.0f;
+                                    }
+                                    this.drawTextAbs(cs, f, 8.0f, cl, 52.0f, y, 6583435);
+                                    y -= 10.0f;
+                                }
+                            }
+                            y -= 6.0f;
+                        }
+                        y -= 6.0f;
                     }
-                    y -= 8;
+                    y = this.printSection(cs, f, y, doc, page, pageNum, "\u603b\u4f53\u8bc4\u4ef7", this.nn(ev.getSummary()));
+                    y = this.printSection(cs, f, y, doc, page, pageNum, "\u4eae\u70b9", ev.getHighlights());
+                    y = this.printSection(cs, f, y, doc, page, pageNum, "\u6539\u8fdb\u65b9\u5411", ev.getImprovements());
+                    y = this.printSection(cs, f, y, doc, page, pageNum, "\u5b66\u4e60\u5efa\u8bae", ev.getSuggestion());
+                    y = this.printSection(cs, f, y, doc, page, pageNum, "\u7b80\u5386\u4f18\u5316\u5efa\u8bae", ev.getResumeAdvice());
                 }
+                if (messages != null && !messages.isEmpty()) {
+                    if (y < 60.0f) {
+                        cs = this.newPage(cs, doc, page, pageNum);
+                        y = PH - 52.0f;
+                    }
+                    this.drawTextAbs(cs, f, 11.0f, "\u9762\u8bd5\u5bf9\u8bdd\u8bb0\u5f55", 52.0f, y -= 6.0f, 1976635);
+                    y -= 14.0f;
+                    for (InterviewSessionMessageResponse msg : messages) {
+                        String role;
+                        String content;
+                        if ("system".equalsIgnoreCase(msg.getRole()) || (content = msg.getContent()) == null || content.isBlank()) continue;
+                        boolean isUser = "user".equalsIgnoreCase(msg.getRole());
+                        String string = role = isUser ? "\u5019\u9009\u4eba" : "AI \u9762\u8bd5\u5b98";
+                        if (y < 60.0f) {
+                            cs = this.newPage(cs, doc, page, pageNum);
+                            y = PH - 52.0f;
+                        }
+                        this.drawTextAbs(cs, f, 9.0f, role + " \u00b7 \u7b2c" + msg.getTurnNo() + "\u8f6e", 52.0f, y, isUser ? 2450411 : 8141549);
+                        y -= 12.0f;
+                        for (String line : this.wrapLines(content, (int)CW, f, 9.0f)) {
+                            if (y < 60.0f) {
+                                cs = this.newPage(cs, doc, page, pageNum);
+                                y = PH - 52.0f;
+                            }
+                            this.drawTextAbs(cs, f, 9.0f, line, 52.0f, y, 1976635);
+                            y -= 12.0f;
+                        }
+                        y -= 8.0f;
+                    }
+                }
+                this.drawTextAbs(cs, f, 8.0f, "- " + pageNum[0] + " -", PW / 2.0f - 12.0f, 30.0f, 9741240);
+                cs.close();
+                doc.save((OutputStream)baos);
+                byArray = baos.toByteArray();
             }
-
-            // 页码
-            drawTextAbs(cs, f, 8, "- " + pageNum[0] + " -", PW / 2 - 12, 30, C_LIGHT);
-
-            cs.close();
-            doc.save(baos);
-            return baos.toByteArray();
-        } catch (IOException e) {
+            return byArray;
+        }
+        catch (IOException e) {
             log.error("PDF generation failed. title={}", title, e);
-            throw new BusinessException(500, "PDF 生成失败");
+            throw new BusinessException(500, "PDF \u751f\u6210\u5931\u8d25");
         }
     }
 
@@ -3652,173 +3262,184 @@ public class InterviewService {
         cs.close();
         page = new PDPage(PDRectangle.A4);
         doc.addPage(page);
-        pageNum[0]++;
+        pageNum[0] = pageNum[0] + 1;
         return new PDPageContentStream(doc, page);
     }
 
-    private float printSection(PDPageContentStream cs, PDType0Font f, float y,
-                               PDDocument doc, PDPage page, int[] pageNum,
-                               String title, String content) throws IOException {
-        if (content == null || content.isBlank()) return y;
-        if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-        drawTextAbs(cs, f, 10, title, M, y, C_DARK);
-        y -= 12;
-        for (String line : wrapLines(content, (int)CW, f, 9f)) {
-            if (y < 60) { cs = newPage(cs, doc, page, pageNum); y = PH - M; }
-            drawTextAbs(cs, f, 9, line, M, y, C_GRAY);
-            y -= 12;
+    private float printSection(PDPageContentStream cs, PDType0Font f, float y, PDDocument doc, PDPage page, int[] pageNum, String title, String content) throws IOException {
+        if (content == null || content.isBlank()) {
+            return y;
         }
-        y -= 8;
-        return y;
+        if (y < 60.0f) {
+            cs = this.newPage(cs, doc, page, pageNum);
+            y = PH - 52.0f;
+        }
+        this.drawTextAbs(cs, f, 10.0f, title, 52.0f, y, 1976635);
+        y -= 12.0f;
+        for (String line : this.wrapLines(content, (int)CW, f, 9.0f)) {
+            if (y < 60.0f) {
+                cs = this.newPage(cs, doc, page, pageNum);
+                y = PH - 52.0f;
+            }
+            this.drawTextAbs(cs, f, 9.0f, line, 52.0f, y, 6583435);
+            y -= 12.0f;
+        }
+        return y -= 8.0f;
     }
 
-    // ═══════ drawing primitives ═══════
-
-    private float drawTextAbs(PDPageContentStream cs, PDType0Font f, float size,
-                              String text, float x, float y, int color) throws IOException {
+    private float drawTextAbs(PDPageContentStream cs, PDType0Font f, float size, String text, float x, float y, int color) throws IOException {
         cs.beginText();
-        cs.setFont(f, size);
-        cs.setNonStrokingColor(cf(color >> 16), cf(color >> 8), cf(color));
+        cs.setFont((PDFont)f, size);
+        cs.setNonStrokingColor(InterviewService.cf(color >> 16), InterviewService.cf(color >> 8), InterviewService.cf(color));
         cs.newLineAtOffset(x, y);
         cs.showText(text != null ? text : "");
         cs.endText();
-        return y; // absolute — caller manages spacing
+        return y;
     }
 
-    private float drawCentered(PDPageContentStream cs, PDType0Font f, float size,
-                               String text, float y, int color) throws IOException {
-        float tw = stringWidth(f, size, text);
-        return drawTextAbs(cs, f, size, text, (PW - tw) / 2, y, color);
+    private float drawCentered(PDPageContentStream cs, PDType0Font f, float size, String text, float y, int color) throws IOException {
+        float tw = this.stringWidth(f, size, text);
+        return this.drawTextAbs(cs, f, size, text, (PW - tw) / 2.0f, y, color);
     }
 
     private float stringWidth(PDType0Font f, float size, String text) throws IOException {
-        return f.getStringWidth(text != null ? text : "") / 1000f * size;
+        return f.getStringWidth(text != null ? text : "") / 1000.0f * size;
     }
-
-    // ═══════ page / text helpers ═══════
 
     private PDPage newPage(PDDocument doc) {
         PDPage p = new PDPage(PDRectangle.A4);
         doc.addPage(p);
         return p;
     }
+
     private PDPageContentStream newStream(PDDocument doc, PDPage page) throws IOException {
         return new PDPageContentStream(doc, page);
     }
 
     private List<String> wrapLines(String text, int maxWidthPt, PDType0Font f, float fontSize) {
-        List<String> result = new ArrayList<>();
-        if (text == null || text.isEmpty()) return result;
+        ArrayList<String> result = new ArrayList<String>();
+        if (text == null || text.isEmpty()) {
+            return result;
+        }
         StringBuilder line = new StringBuilder();
-        float currentWidth = 0;
+        float currentWidth = 0.0f;
         for (char c : text.toCharArray()) {
             if (c == '\n') {
                 result.add(line.toString());
                 line.setLength(0);
-                currentWidth = 0;
+                currentWidth = 0.0f;
                 continue;
             }
             line.append(c);
             try {
-                currentWidth += f.getStringWidth(String.valueOf(c)) / 1000f * fontSize;
-            } catch (IOException e) {
-                currentWidth += fontSize; // fallback
+                currentWidth += f.getStringWidth(String.valueOf(c)) / 1000.0f * fontSize;
             }
-            if (currentWidth >= maxWidthPt) {
-                result.add(line.toString());
-                line.setLength(0);
-                currentWidth = 0;
+            catch (IOException e) {
+                currentWidth += fontSize;
             }
+            if (!(currentWidth >= (float)maxWidthPt)) continue;
+            result.add(line.toString());
+            line.setLength(0);
+            currentWidth = 0.0f;
         }
-        if (line.length() > 0) result.add(line.toString());
+        if (line.length() > 0) {
+            result.add(line.toString());
+        }
         return result;
     }
 
     private String truncate(String s, int max) {
-        if (s == null || s.length() <= max) return s;
-        return s.substring(0, max) + "…";
+        if (s == null || s.length() <= max) {
+            return s;
+        }
+        return s.substring(0, max) + "\u2026";
     }
 
-    private String nn(String s) { return s == null ? "" : s; }
-
-    // ═══════ font loading ═══════
+    private String nn(String s) {
+        return s == null ? "" : s;
+    }
 
     private PDType0Font loadChineseFont(PDDocument doc) {
-        String[] paths = {
-            "C:/Windows/Fonts/simhei.ttf",
-            "C:/Windows/Fonts/msyh.ttc",
-            "C:/Windows/Fonts/simsun.ttc",
-            "/System/Library/Fonts/PingFang.ttc",
-            "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-            "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        };
-        for (String p : paths) {
-            java.io.File file = new java.io.File(p);
+        String[] paths;
+        for (String p : paths = new String[]{"C:/Windows/Fonts/simhei.ttf", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simsun.ttc", "/System/Library/Fonts/PingFang.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"}) {
+            File file = new File(p);
             log.info("Checking font file: {} exists={}", p, file.exists());
-            if (file.exists()) {
-                try {
-                    org.apache.fontbox.ttf.TrueTypeFont ttf = new org.apache.fontbox.ttf.TTFParser().parse(file);
-                    PDType0Font font = PDType0Font.load(doc, ttf, false);
-                    log.info("Successfully loaded font: {}", p);
-                    return font;
-                } catch (IOException e) {
-                    log.warn("Failed to load font {}: {}", p, e.getMessage());
-                }
+            if (!file.exists()) continue;
+            try {
+                TrueTypeFont ttf = new TTFParser().parse(file);
+                PDType0Font font = PDType0Font.load((PDDocument)doc, (TrueTypeFont)ttf, (boolean)false);
+                log.info("Successfully loaded font: {}", p);
+                return font;
+            }
+            catch (IOException e) {
+                log.warn("Failed to load font {}: {}", p, e.getMessage());
             }
         }
         return null;
     }
 
     private PDType0Font loadChineseBoldFont(PDDocument doc) {
-        String[] paths = {
-            "C:/Windows/Fonts/msyhbd.ttc",
-            "C:/Windows/Fonts/simhei.ttf",
-            "/System/Library/Fonts/STHeiti Light.ttc",
-            "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
-            "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-        };
-        for (String p : paths) {
-            java.io.File file = new java.io.File(p);
-            if (file.exists()) {
-                try {
-                    org.apache.fontbox.ttf.TrueTypeFont ttf = new org.apache.fontbox.ttf.TTFParser().parse(file);
-                    return PDType0Font.load(doc, ttf, false);
-                } catch (IOException e) {
-                    log.warn("Failed to load bold font {}: {}", p, e.getMessage());
-                }
+        String[] paths;
+        for (String p : paths = new String[]{"C:/Windows/Fonts/msyhbd.ttc", "C:/Windows/Fonts/simhei.ttf", "/System/Library/Fonts/STHeiti Light.ttc", "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"}) {
+            File file = new File(p);
+            if (!file.exists()) continue;
+            try {
+                TrueTypeFont ttf = new TTFParser().parse(file);
+                return PDType0Font.load((PDDocument)doc, (TrueTypeFont)ttf, (boolean)false);
+            }
+            catch (IOException e) {
+                log.warn("Failed to load bold font {}: {}", p, e.getMessage());
             }
         }
         return null;
     }
 
-    // ═══════ color helpers ═══════
-
-    private static float cf(int c) { return (c & 0xff) / 255.0f; }
+    private static float cf(int c) {
+        return (float)(c & 0xFF) / 255.0f;
+    }
 
     private void setFill(PDPageContentStream cs, int hex) throws IOException {
-        cs.setNonStrokingColor(cf(hex >> 16), cf(hex >> 8), cf(hex));
+        cs.setNonStrokingColor(InterviewService.cf(hex >> 16), InterviewService.cf(hex >> 8), InterviewService.cf(hex));
     }
+
     private void setStroke(PDPageContentStream cs, int hex) throws IOException {
-        cs.setStrokingColor(cf(hex >> 16), cf(hex >> 8), cf(hex));
+        cs.setStrokingColor(InterviewService.cf(hex >> 16), InterviewService.cf(hex >> 8), InterviewService.cf(hex));
     }
 
     private int scoreColor(int s) {
-        if (s >= 90) return 0x059669;
-        if (s >= 75) return 0x2563eb;
-        if (s >= 60) return 0xd97706;
-        return 0xdc2626;
+        if (s >= 90) {
+            return 366185;
+        }
+        if (s >= 75) {
+            return 2450411;
+        }
+        if (s >= 60) {
+            return 14251782;
+        }
+        return 14427686;
     }
+
     private String scoreLabel(int s) {
-        if (s >= 90) return "优秀";
-        if (s >= 75) return "良好";
-        if (s >= 60) return "一般";
-        return "需努力";
+        if (s >= 90) {
+            return "\u4f18\u79c0";
+        }
+        if (s >= 75) {
+            return "\u826f\u597d";
+        }
+        if (s >= 60) {
+            return "\u4e00\u822c";
+        }
+        return "\u9700\u52aa\u529b";
     }
+
     private int barColor(int pct) {
-        if (pct >= 75) return 0x059669;
-        if (pct >= 50) return 0xd97706;
-        return 0xdc2626;
+        if (pct >= 75) {
+            return 366185;
+        }
+        if (pct >= 50) {
+            return 14251782;
+        }
+        return 14427686;
     }
 
     private String normalizeReportMode(String mode) {
@@ -3827,7 +3448,7 @@ public class InterviewService {
         }
         String value = mode.trim().toUpperCase(Locale.ROOT);
         if (!"COMPREHENSIVE".equals(value) && !"ALGORITHM".equals(value)) {
-            throw new BusinessException("参数错误：mode 仅支持 COMPREHENSIVE/ALGORITHM");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1amode \u4ec5\u652f\u6301 COMPREHENSIVE/ALGORITHM");
         }
         return value;
     }
@@ -3861,40 +3482,41 @@ public class InterviewService {
             return null;
         }
         try {
-            EvaluateInterviewResponse eval = objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
+            EvaluateInterviewResponse eval = (EvaluateInterviewResponse)this.objectMapper.readValue(evaluationJson, EvaluateInterviewResponse.class);
             return eval == null ? null : eval.getTotalScore();
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             return null;
         }
     }
 
     public SseEmitter streamSession(Long userId, Long sessionId, String streamId, Long messageId) {
-        getSessionDataWithPermissionCheck(userId, sessionId);
-        String normalizedStreamId = trimToNull(streamId);
+        this.getSessionDataWithPermissionCheck(userId, sessionId);
+        String normalizedStreamId = this.trimToNull(streamId);
         if (normalizedStreamId != null) {
-            return streamSingleMessageByStreamId(sessionId, normalizedStreamId);
+            return this.streamSingleMessageByStreamId(sessionId, normalizedStreamId);
         }
-        Map<String, Object> streamTarget = messageId == null
-                ? getLatestStreamMessage(sessionId)
-                : getStreamMessageById(sessionId, messageId);
+        Map<String, Object> streamTarget = messageId == null ? this.getLatestStreamMessage(sessionId) : this.getStreamMessageById(sessionId, messageId);
         String content = streamTarget.get("content").toString();
-        SseEmitter emitter = new SseEmitter(30000L);
-        String systemPrompt = "你是输出通道。请逐字输出用户提供的文本，不要改写，不要添加任何额外说明。";
-        String userPrompt = "请逐字输出以下文本：\n" + content;
+        SseEmitter emitter = new SseEmitter(Long.valueOf(30000L));
+        String systemPrompt = "\u4f60\u662f\u8f93\u51fa\u901a\u9053\u3002\u8bf7\u9010\u5b57\u8f93\u51fa\u7528\u6237\u63d0\u4f9b\u7684\u6587\u672c\uff0c\u4e0d\u8981\u6539\u5199\uff0c\u4e0d\u8981\u6dfb\u52a0\u4efb\u4f55\u989d\u5916\u8bf4\u660e\u3002";
+        String userPrompt = "\u8bf7\u9010\u5b57\u8f93\u51fa\u4ee5\u4e0b\u6587\u672c\uff1a\n" + content;
         AtomicBoolean completed = new AtomicBoolean(false);
-        Disposable disposable = deepSeekService.streamRawCompletion(systemPrompt, userPrompt, 0D).subscribe(data -> {
-            try {
-                if (completed.get()) {
-                    return;
+        Disposable disposable = this.deepSeekService.streamRawCompletion(systemPrompt, userPrompt, 0.0).subscribe(data -> {
+            block4: {
+                try {
+                    if (completed.get()) {
+                        return;
+                    }
+                    emitter.send(SseEmitter.event().data(data));
+                    if ("[DONE]".equals(data)) {
+                        completed.set(true);
+                        emitter.complete();
+                    }
                 }
-                emitter.send(SseEmitter.event().data(data));
-                if ("[DONE]".equals(data)) {
-                    completed.set(true);
-                    emitter.complete();
-                }
-            } catch (Exception ex) {
-                if (completed.compareAndSet(false, true)) {
-                    emitter.completeWithError(ex);
+                catch (Exception ex) {
+                    if (!completed.compareAndSet(false, true)) break block4;
+                    emitter.completeWithError((Throwable)ex);
                 }
             }
         }, ex -> {
@@ -3905,7 +3527,9 @@ public class InterviewService {
             if (completed.compareAndSet(false, true)) {
                 try {
                     emitter.send(SseEmitter.event().data("[DONE]"));
-                } catch (Exception ignored) {
+                }
+                catch (Exception exception) {
+                    // empty catch block
                 }
                 emitter.complete();
             }
@@ -3929,67 +3553,61 @@ public class InterviewService {
     }
 
     private SseEmitter streamSingleMessageByStreamId(Long sessionId, String streamId) {
-        Map<String, Object> streamData = getStreamDataById(sessionId, streamId);
-        Long targetMessageId = parseLong(streamData.get("targetMessageId"));
-        if (targetMessageId == null || targetMessageId <= 0) {
-            throw new BusinessException(404, "流目标消息不存在");
+        Map<String, Object> streamData = this.getStreamDataById(sessionId, streamId);
+        Long targetMessageId = this.parseLong(streamData.get("targetMessageId"));
+        if (targetMessageId == null || targetMessageId <= 0L) {
+            throw new BusinessException(404, "\u6d41\u76ee\u6807\u6d88\u606f\u4e0d\u5b58\u5728");
         }
-        Map<Object, Object> messageData = stringRedisTemplate.opsForHash().entries(buildSessionMessageKey(sessionId, targetMessageId));
+        Map messageData = this.stringRedisTemplate.opsForHash().entries(this.buildSessionMessageKey(sessionId, targetMessageId));
         if (messageData == null || messageData.isEmpty()) {
-            throw new BusinessException(404, "消息不存在");
+            throw new BusinessException(404, "\u6d88\u606f\u4e0d\u5b58\u5728");
         }
-        String content = defaultString(asString(messageData.get("content")), "");
-        Integer turnNo = parseInteger(messageData.get("turnNo"));
-        Boolean finished = parseBoolean(streamData.get("finished"));
-        SseEmitter emitter = new SseEmitter(30000L);
+        String content = this.defaultString(this.asString(messageData.get("content")), "");
+        Integer turnNo = this.parseInteger(messageData.get("turnNo"));
+        Boolean finished = this.parseBoolean(streamData.get("finished"));
+        SseEmitter emitter = new SseEmitter(Long.valueOf(30000L));
         emitter.onTimeout(() -> {
             try {
-                emitter.send(SseEmitter.event()
-                        .name("error")
-                        .data(buildErrorEventData(targetMessageId, "MODEL_TIMEOUT", "模型响应超时，已回退到兜底文案")));
-            } catch (Exception ignored) {
+                emitter.send(SseEmitter.event().name("error").data(this.buildErrorEventData(targetMessageId, "MODEL_TIMEOUT", "\u6a21\u578b\u54cd\u5e94\u8d85\u65f6\uff0c\u5df2\u56de\u9000\u5230\u515c\u5e95\u6587\u6848")));
+            }
+            catch (Exception exception) {
+                // empty catch block
             }
             emitter.complete();
         });
         try {
             ASYNC_EXECUTOR.execute(() -> {
                 try {
-                    emitter.send(SseEmitter.event()
-                            .name("message_start")
-                            .data(buildMessageStartEventData(targetMessageId, turnNo)));
-                    for (String chunk : splitMarkdownContent(content)) {
-                        emitter.send(SseEmitter.event()
-                                .name("delta")
-                                .data(buildDeltaEventData(targetMessageId, chunk)));
+                    emitter.send(SseEmitter.event().name("message_start").data(this.buildMessageStartEventData(targetMessageId, turnNo)));
+                    for (String chunk : this.splitMarkdownContent(content)) {
+                        emitter.send(SseEmitter.event().name("delta").data(this.buildDeltaEventData(targetMessageId, chunk)));
                         Thread.sleep(35L);
                     }
-                    emitter.send(SseEmitter.event()
-                            .name("message_done")
-                            .data(buildMessageDoneEventData(targetMessageId)));
-                    emitter.send(SseEmitter.event()
-                            .name("done")
-                            .data(buildDoneEventData(streamId, Boolean.TRUE.equals(finished))));
+                    emitter.send(SseEmitter.event().name("message_done").data(this.buildMessageDoneEventData(targetMessageId)));
+                    emitter.send(SseEmitter.event().name("done").data(this.buildDoneEventData(streamId, Boolean.TRUE.equals(finished))));
                     emitter.complete();
-                } catch (Exception ex) {
+                }
+                catch (Exception ex) {
                     if (ex instanceof InterruptedException) {
                         Thread.currentThread().interrupt();
                     }
                     try {
-                        emitter.send(SseEmitter.event()
-                                .name("error")
-                                .data(buildErrorEventData(targetMessageId, resolveStreamErrorCode(ex), resolveStreamErrorMessage(ex))));
-                    } catch (Exception ignored) {
+                        emitter.send(SseEmitter.event().name("error").data(this.buildErrorEventData(targetMessageId, this.resolveStreamErrorCode(ex), this.resolveStreamErrorMessage(ex))));
                     }
-                    emitter.completeWithError(ex);
+                    catch (Exception exception) {
+                        // empty catch block
+                    }
+                    emitter.completeWithError((Throwable)ex);
                 }
             });
-        } catch (RejectedExecutionException ex) {
+        }
+        catch (RejectedExecutionException ex) {
             log.warn("SSE fallback rejected (pool full), sessionId={}", sessionId);
             try {
-                emitter.send(SseEmitter.event()
-                        .name("error")
-                        .data(buildErrorEventData(targetMessageId, "SERVER_BUSY", "服务器繁忙，请稍后重试")));
-            } catch (Exception ignored) {
+                emitter.send(SseEmitter.event().name("error").data(this.buildErrorEventData(targetMessageId, "SERVER_BUSY", "\u670d\u52a1\u5668\u7e41\u5fd9\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5")));
+            }
+            catch (Exception exception) {
+                // empty catch block
             }
             emitter.complete();
         }
@@ -4001,27 +3619,29 @@ public class InterviewService {
             return null;
         }
         try {
-            Map<String, Object> map = objectMapper.readValue(rawLine, new TypeReference<Map<String, Object>>() {});
+            List choices;
+            Map map = (Map)this.objectMapper.readValue(rawLine, new TypeReference<Map<String, Object>>() {});
             Object choicesObj = map.get("choices");
-            if (!(choicesObj instanceof List<?> choices) || choices.isEmpty()) {
+            if (!(choicesObj instanceof List) || (choices = (List)choicesObj).isEmpty()) {
                 return null;
             }
             Object firstChoice = choices.get(0);
-            if (!(firstChoice instanceof Map<?, ?> choice)) {
+            if (!(firstChoice instanceof Map)) {
                 return null;
             }
+            Map choice = (Map)firstChoice;
             Object deltaObj = choice.get("delta");
-            if (!(deltaObj instanceof Map<?, ?> delta)) {
+            if (!(deltaObj instanceof Map)) {
                 return null;
             }
+            Map delta = (Map)deltaObj;
             Object contentObj = delta.get("content");
             if (contentObj != null && !contentObj.toString().isEmpty()) {
                 return contentObj.toString();
             }
-            // Never fall back to reasoning_content — it contains the model's
-            // internal chain-of-thought and would leak into the interview chat.
             return null;
-        } catch (Exception ignored) {
+        }
+        catch (Exception ignored) {
             return null;
         }
     }
@@ -4029,321 +3649,298 @@ public class InterviewService {
     record TurnOutcome(String content, String reviewType, String coverage, String nextAbility) {}
 
     TurnOutcome parseTurnOutcome(String raw) {
-        if (raw == null) return new TurnOutcome(null, null, "NONE", null);
+        if (raw == null) {
+            return new TurnOutcome(null, null, "NONE", null);
+        }
         int marker = raw.indexOf("<!-- IM_META:");
-        if (marker < 0) return new TurnOutcome(raw, null, "NONE", null);
+        if (marker < 0) {
+            return new TurnOutcome(raw, null, "NONE", null);
+        }
         String content = raw.substring(0, marker).trim();
         int end = raw.indexOf("-->", marker);
-        if (end < 0) return new TurnOutcome(content, null, "NONE", null);
+        if (end < 0) {
+            return new TurnOutcome(content, null, "NONE", null);
+        }
         try {
-            Map<String, Object> meta = objectMapper.readValue(raw.substring(marker + "<!-- IM_META:".length(), end).trim(),
-                    new TypeReference<Map<String, Object>>() {});
-            String review = normalizeReviewType(asString(meta.get("reviewType")));
-            return new TurnOutcome(content, review, normalizeCoverage(asString(meta.get("coverage")), review),
-                    trimToNull(asString(meta.get("nextAbility"))));
-        } catch (Exception ex) { return new TurnOutcome(content, null, "NONE", null); }
+            Map meta = (Map)this.objectMapper.readValue(raw.substring(marker + "<!-- IM_META:".length(), end).trim(), new TypeReference<Map<String, Object>>() {});
+            String review = this.normalizeReviewType(this.asString(meta.get("reviewType")));
+            return new TurnOutcome(content, review, this.normalizeCoverage(this.asString(meta.get("coverage")), review), this.trimToNull(this.asString(meta.get("nextAbility"))));
+        }
+        catch (Exception ex) {
+            return new TurnOutcome(content, null, "NONE", null);
+        }
     }
 
     private String normalizeCoverage(String coverage, String review) {
-        String value = coverage == null ? "" : coverage.trim().toUpperCase(Locale.ROOT);
-        if (List.of("COMPLETE", "PARTIAL", "NONE").contains(value)) return value;
-        return "POSITIVE".equals(review) ? "COMPLETE" : review == null ? "NONE" : "PARTIAL";
+        String value;
+        String string = value = coverage == null ? "" : coverage.trim().toUpperCase(Locale.ROOT);
+        if (List.of("COMPLETE", "PARTIAL", "NONE").contains(value)) {
+            return value;
+        }
+        return "POSITIVE".equals(review) ? "COMPLETE" : (review == null ? "NONE" : "PARTIAL");
     }
 
     private String selectNextAbility(Map<Object, Object> data, int answeredTurn) {
-        InterviewTurnPolicy policy = resolveTurnPolicy(data);
-        if (policy.isRetrain()) return policy.getTurnPlan().goalOf(1).getAbility();
+        InterviewTurnPolicy policy = this.resolveTurnPolicy(data);
+        if (policy.isRetrain()) {
+            return policy.getTurnPlan().goalOf(1).getAbility();
+        }
         InterviewTurnPlan.TurnGoal current = policy.getTurnPlan().goalOf(answeredTurn);
         String currentAbility = current == null ? null : current.getAbility();
-        List<CoveragePlanItem> items = parseCoveragePlan(data.get("coveragePlan"));
+        List<CoveragePlanItem> items = this.parseCoveragePlan(data.get("coveragePlan"));
         for (CoveragePlanItem item : items) {
-            if (!Boolean.TRUE.equals(item.getCovered()) && !java.util.Objects.equals(currentAbility, item.getAbility()))
-                return item.getAbility();
+            if (Boolean.TRUE.equals(item.getCovered()) || Objects.equals(currentAbility, item.getAbility())) continue;
+            return item.getAbility();
         }
-        for (CoveragePlanItem item : items) if (!Boolean.TRUE.equals(item.getCovered())) return item.getAbility();
+        for (CoveragePlanItem item : items) {
+            if (Boolean.TRUE.equals(item.getCovered())) continue;
+            return item.getAbility();
+        }
         return null;
     }
 
-    private String bindNextAbility(Long sessionId, Map<Object, Object> data, int answeredTurn,
-                                   String requested, String coverage, String generated) {
-        InterviewTurnPolicy policy = resolveTurnPolicy(data);
-        if (policy.isRetrain() || !isCoverageDrivenEnabled(data) || policy.isTurnLimitReached(answeredTurn)) return generated;
-        String selected = selectNextAbility(data, answeredTurn);
+    private String bindNextAbility(Long sessionId, Map<Object, Object> data, int answeredTurn, String requested, String coverage, String generated) {
+        InterviewTurnPolicy policy = this.resolveTurnPolicy(data);
+        if (policy.isRetrain() || !this.isCoverageDrivenEnabled(data) || policy.isTurnLimitReached(answeredTurn)) {
+            return generated;
+        }
+        String selected = this.selectNextAbility(data, answeredTurn);
         InterviewTurnPlan.TurnGoal current = policy.getTurnPlan().goalOf(answeredTurn);
         InterviewTurnPlan.TurnGoal previous = policy.getTurnPlan().goalOf(answeredTurn - 1);
         boolean valid = false;
-        for (CoveragePlanItem item : parseCoveragePlan(data.get("coveragePlan"))) {
+        for (CoveragePlanItem item : this.parseCoveragePlan(data.get("coveragePlan"))) {
             if (requested == null || !requested.equals(item.getAbility()) || Boolean.TRUE.equals(item.getCovered())) continue;
             boolean same = current != null && requested.equals(current.getAbility());
             boolean repeated = same && previous != null && requested.equals(previous.getAbility());
-            valid = !same || ("PARTIAL".equals(coverage) && !repeated);
-            if (valid) selected = requested;
+            valid = !same || "PARTIAL".equals(coverage) && !repeated;
+            if (!valid) continue;
+            selected = requested;
         }
-        if (selected == null) return generated;
+        if (selected == null) {
+            return generated;
+        }
         Map<String, String> patch = Map.of("turnAbility:" + (answeredTurn + 1), selected);
-        writeSessionPatch(sessionId, patch);
+        this.writeSessionPatch(sessionId, patch);
         data.putAll(patch);
-        // Invalid/legacy metadata may not silently bind an unrelated generated question.
         if (!valid) {
-            String next = "请结合你自己的项目，说明「" + selected + "」的实现方式、依据及适用边界。";
-            int heading = generated == null ? -1 : generated.indexOf("### 下一问");
-            return heading >= 0 ? generated.substring(0, heading) + "### 下一问\n" + next : next;
+            String next = "\u8bf7\u7ed3\u5408\u4f60\u81ea\u5df1\u7684\u9879\u76ee\uff0c\u8bf4\u660e\u300c" + selected + "\u300d\u7684\u5b9e\u73b0\u65b9\u5f0f\u3001\u4f9d\u636e\u53ca\u9002\u7528\u8fb9\u754c\u3002";
+            int heading = generated == null ? -1 : generated.indexOf("### \u4e0b\u4e00\u95ee");
+            return heading >= 0 ? generated.substring(0, heading) + "### \u4e0b\u4e00\u95ee\n" + next : next;
         }
         return generated;
     }
 
     private int plannedAbilityCount(Map<Object, Object> data) {
-        return (int) parseCoveragePlan(data.get("coveragePlan")).stream().filter(item -> item.getAbility() != null)
-                .map(CoveragePlanItem::getAbility).distinct().count();
+        return (int)this.parseCoveragePlan(data.get("coveragePlan")).stream().filter(item -> item.getAbility() != null).map(CoveragePlanItem::getAbility).distinct().count();
     }
 
     private int defaultTurn(Map<Object, Object> data) {
-        Integer value = parseInteger(data.get("currentTurn"));
+        Integer value = this.parseInteger(data.get("currentTurn"));
         return value == null ? 1 : value;
     }
 
     String buildNextTurnInstructions(Map<Object, Object> data, int answeredTurn) {
-        InterviewTurnPolicy policy = resolveTurnPolicy(data);
-        StringBuilder instruction = new StringBuilder(resolveScene(data).describe());
-        instruction.append("\n轮次由服务端控制，上限 ").append(policy.getTurnLimit()).append(" 轮；禁止自行提前结束。");
-        instruction.append("\n当前作答目标：").append(buildTurnGoalBrief(policy, answeredTurn));
+        InterviewTurnPolicy policy = this.resolveTurnPolicy(data);
+        StringBuilder instruction = new StringBuilder(this.resolveScene(data).describe());
+        instruction.append("\n\u8f6e\u6b21\u7531\u670d\u52a1\u7aef\u63a7\u5236\uff0c\u4e0a\u9650 ").append(policy.getTurnLimit()).append(" \u8f6e\uff1b\u7981\u6b62\u81ea\u884c\u63d0\u524d\u7ed3\u675f\u3002");
+        instruction.append("\n\u5f53\u524d\u4f5c\u7b54\u76ee\u6807\uff1a").append(this.buildTurnGoalBrief(policy, answeredTurn));
         if (policy.isTurnLimitReached(answeredTurn)) {
-            instruction.append("\n已达本场上限。只给本轮点评和面试总结，不再提新问题。");
+            instruction.append("\n\u5df2\u8fbe\u672c\u573a\u4e0a\u9650\u3002\u53ea\u7ed9\u672c\u8f6e\u70b9\u8bc4\u548c\u9762\u8bd5\u603b\u7ed3\uff0c\u4e0d\u518d\u63d0\u65b0\u95ee\u9898\u3002");
         } else {
-            instruction.append("\n优先下一问能力：").append(selectNextAbility(data, answeredTurn));
-            instruction.append("；下一轮角度：").append(InterviewTurnPlan.angleLabel(switch (answeredTurn % 3) {
-                case 1 -> InterviewTurnPlan.ANGLE_EXECUTION; case 2 -> InterviewTurnPlan.ANGLE_TRADEOFF;
-                default -> InterviewTurnPlan.ANGLE_PRINCIPLE;
+            instruction.append("\n\u4f18\u5148\u4e0b\u4e00\u95ee\u80fd\u529b\uff1a").append(this.selectNextAbility(data, answeredTurn));
+            StringBuilder stringBuilder = instruction.append("\uff1b\u4e0b\u4e00\u8f6e\u89d2\u5ea6\uff1a");
+            stringBuilder.append(InterviewTurnPlan.angleLabel(switch (answeredTurn % 3) {
+                case 1 -> "EXECUTION";
+                case 2 -> "TRADEOFF";
+                default -> "PRINCIPLE";
             }));
-            instruction.append("\n可选能力清单：").append(serializeJson(parseCoveragePlan(data.get("coveragePlan"))));
-            instruction.append("\n本轮为PARTIAL时允许对当前能力换角度追问一次，已连续两轮相同则必须换项；nextAbility必须与实际下一问一致。");
+            instruction.append("\n\u53ef\u9009\u80fd\u529b\u6e05\u5355\uff1a").append(this.serializeJson(this.parseCoveragePlan(data.get("coveragePlan"))));
+            instruction.append("\n\u672c\u8f6e\u4e3aPARTIAL\u65f6\u5141\u8bb8\u5bf9\u5f53\u524d\u80fd\u529b\u6362\u89d2\u5ea6\u8ffd\u95ee\u4e00\u6b21\uff0c\u5df2\u8fde\u7eed\u4e24\u8f6e\u76f8\u540c\u5219\u5fc5\u987b\u6362\u9879\uff1bnextAbility\u5fc5\u987b\u4e0e\u5b9e\u9645\u4e0b\u4e00\u95ee\u4e00\u81f4\u3002");
         }
-        InterviewBrief brief = parseBrief(data.get(FIELD_BRIEF));
+        InterviewBrief brief = this.parseBrief(data.get(FIELD_BRIEF));
         if (brief != null && brief.getAnswers() != null) {
-            instruction.append("\n候选人已确认的事实：").append(serializeJson(brief.getAnswers()));
+            instruction.append("\n\u5019\u9009\u4eba\u5df2\u786e\u8ba4\u7684\u4e8b\u5b9e\uff1a").append(this.serializeJson(brief.getAnswers()));
         }
-        if (policy.isRetrain()) instruction.append("\n专项下一问目标：").append(buildTurnGoalBrief(policy, answeredTurn + 1));
+        if (policy.isRetrain()) {
+            instruction.append("\n\u4e13\u9879\u4e0b\u4e00\u95ee\u76ee\u6807\uff1a").append(this.buildTurnGoalBrief(policy, answeredTurn + 1));
+        }
         return instruction.toString();
     }
 
     private String buildStreamingSystemPrompt(String mode, boolean pressure) {
-        return "你是主持模拟面试的技术面试官。以第一人称直接对候选人说话，不输出思考过程。"
-                + ("ALGORITHM".equals(mode) ? "本场关注算法思路、复杂度与边界。" : "本场围绕岗位、项目和工程能力。")
-                + (pressure ? "风格严谨直接，要求可验证的证据和取舍。" : "风格专业平和，帮助候选人表达清楚。")
-                + "题目能力与角度只遵循服务端轮次指令，不固定为6轮或5步，不自行宣布提前结束。"
-                + "正文只使用以下两个Markdown标题：\n### 回答点评\n"
-                + "依据本轮原话评价，包含点评结论、参考思路、具体改进建议。\n### 下一问\n"
-                + "严格针对指定能力与角度，只问一个问题。服务端要求收尾时用 ### 面试总结 代替下一问。";
+        return "\u4f60\u662f\u4e3b\u6301\u6a21\u62df\u9762\u8bd5\u7684\u6280\u672f\u9762\u8bd5\u5b98\u3002\u4ee5\u7b2c\u4e00\u4eba\u79f0\u76f4\u63a5\u5bf9\u5019\u9009\u4eba\u8bf4\u8bdd\uff0c\u4e0d\u8f93\u51fa\u601d\u8003\u8fc7\u7a0b\u3002" + ("ALGORITHM".equals(mode) ? "\u672c\u573a\u5173\u6ce8\u7b97\u6cd5\u601d\u8def\u3001\u590d\u6742\u5ea6\u4e0e\u8fb9\u754c\u3002" : "\u672c\u573a\u56f4\u7ed5\u5c97\u4f4d\u3001\u9879\u76ee\u548c\u5de5\u7a0b\u80fd\u529b\u3002") + (pressure ? "\u98ce\u683c\u4e25\u8c28\u76f4\u63a5\uff0c\u8981\u6c42\u53ef\u9a8c\u8bc1\u7684\u8bc1\u636e\u548c\u53d6\u820d\u3002" : "\u98ce\u683c\u4e13\u4e1a\u5e73\u548c\uff0c\u5e2e\u52a9\u5019\u9009\u4eba\u8868\u8fbe\u6e05\u695a\u3002") + "\u9898\u76ee\u80fd\u529b\u4e0e\u89d2\u5ea6\u53ea\u9075\u5faa\u670d\u52a1\u7aef\u8f6e\u6b21\u6307\u4ee4\uff0c\u4e0d\u56fa\u5b9a\u4e3a6\u8f6e\u62165\u6b65\uff0c\u4e0d\u81ea\u884c\u5ba3\u5e03\u63d0\u524d\u7ed3\u675f\u3002\u6b63\u6587\u53ea\u4f7f\u7528\u4ee5\u4e0b\u4e24\u4e2aMarkdown\u6807\u9898\uff1a\n### \u56de\u7b54\u70b9\u8bc4\n\u4f9d\u636e\u672c\u8f6e\u539f\u8bdd\u8bc4\u4ef7\uff0c\u5305\u542b\u70b9\u8bc4\u7ed3\u8bba\u3001\u53c2\u8003\u601d\u8def\u3001\u5177\u4f53\u6539\u8fdb\u5efa\u8bae\u3002\n### \u4e0b\u4e00\u95ee\n\u4e25\u683c\u9488\u5bf9\u6307\u5b9a\u80fd\u529b\u4e0e\u89d2\u5ea6\uff0c\u53ea\u95ee\u4e00\u4e2a\u95ee\u9898\u3002\u670d\u52a1\u7aef\u8981\u6c42\u6536\u5c3e\u65f6\u7528 ### \u9762\u8bd5\u603b\u7ed3 \u4ee3\u66ff\u4e0b\u4e00\u95ee\u3002";
     }
 
-    private String buildStreamingUserPrompt(String jobTitle, String mode, String style,
-                                            Integer turnNo, Integer algoStep, int totalAlgoSteps,
-                                            String stepsText, String jdText, String resumeContext,
-                                            String answerContent, String conversationHistory) {
+    private String buildStreamingUserPrompt(String jobTitle, String mode, String style, Integer turnNo, Integer algoStep, int totalAlgoSteps, String stepsText, String jdText, String resumeContext, String answerContent, String conversationHistory) {
         boolean isAlgo = "ALGORITHM".equals(mode);
         StringBuilder sb = new StringBuilder();
-        sb.append("岗位：").append(safe(jobTitle))
-                .append("\n模式：").append(safe(mode))
-                .append("\n风格：").append(safe(style))
-                .append("\n当前轮次：").append(turnNo);
+        sb.append("\u5c97\u4f4d\uff1a").append(this.safe(jobTitle)).append("\n\u6a21\u5f0f\uff1a").append(this.safe(mode)).append("\n\u98ce\u683c\uff1a").append(this.safe(style)).append("\n\u5f53\u524d\u8f6e\u6b21\uff1a").append(turnNo);
         if (isAlgo) {
-            sb.append("\n算法步骤：").append(algoStep).append("/").append(totalAlgoSteps)
-                    .append("\n算法步骤定义：").append(stepsText);
+            sb.append("\n\u7b97\u6cd5\u6b65\u9aa4\uff1a").append(algoStep).append("/").append(totalAlgoSteps).append("\n\u7b97\u6cd5\u6b65\u9aa4\u5b9a\u4e49\uff1a").append(stepsText);
         }
-        sb.append("\nJD：").append(safe(jdText))
-                .append("\n简历摘要：").append(safe(resumeContext))
-                .append("\n对话历史（用于理解上下文）：\n").append(safe(conversationHistory))
-                .append("\n候选人本轮回答：").append(safe(answerContent));
+        sb.append("\nJD\uff1a").append(this.safe(jdText)).append("\n\u7b80\u5386\u6458\u8981\uff1a").append(this.safe(resumeContext)).append("\n\u5bf9\u8bdd\u5386\u53f2\uff08\u7528\u4e8e\u7406\u89e3\u4e0a\u4e0b\u6587\uff09\uff1a\n").append(this.safe(conversationHistory)).append("\n\u5019\u9009\u4eba\u672c\u8f6e\u56de\u7b54\uff1a").append(this.safe(answerContent));
         if (isAlgo) {
-            sb.append("\n请按格式输出完整的点评、参考答案、改进建议和下一问。"
-                    + "\n注意：下一问必须严格对应算法步骤 ").append(algoStep).append(" 的定义。");
+            sb.append("\n\u8bf7\u6309\u683c\u5f0f\u8f93\u51fa\u5b8c\u6574\u7684\u70b9\u8bc4\u3001\u53c2\u8003\u7b54\u6848\u3001\u6539\u8fdb\u5efa\u8bae\u548c\u4e0b\u4e00\u95ee\u3002\n\u6ce8\u610f\uff1a\u4e0b\u4e00\u95ee\u5fc5\u987b\u4e25\u683c\u5bf9\u5e94\u7b97\u6cd5\u6b65\u9aa4 ").append(algoStep).append(" \u7684\u5b9a\u4e49\u3002");
             if ("PRESSURE".equalsIgnoreCase(style)) {
-                sb.append("\n当前为压力面：点评语气要尖锐直接，不允许模糊表扬，追问必须具有挑战性。");
+                sb.append("\n\u5f53\u524d\u4e3a\u538b\u529b\u9762\uff1a\u70b9\u8bc4\u8bed\u6c14\u8981\u5c16\u9510\u76f4\u63a5\uff0c\u4e0d\u5141\u8bb8\u6a21\u7cca\u8868\u626c\uff0c\u8ffd\u95ee\u5fc5\u987b\u5177\u6709\u6311\u6218\u6027\u3002");
             } else {
-                sb.append("\n当前为引导面：点评语气专业温和，追问重在循序渐进帮助候选人补齐不足。");
+                sb.append("\n\u5f53\u524d\u4e3a\u5f15\u5bfc\u9762\uff1a\u70b9\u8bc4\u8bed\u6c14\u4e13\u4e1a\u6e29\u548c\uff0c\u8ffd\u95ee\u91cd\u5728\u5faa\u5e8f\u6e10\u8fdb\u5e2e\u52a9\u5019\u9009\u4eba\u8865\u9f50\u4e0d\u8db3\u3002");
             }
-            sb.append("\n注意：不要用 JSON 格式，直接输出 Markdown 内容。");
+            sb.append("\n\u6ce8\u610f\uff1a\u4e0d\u8981\u7528 JSON \u683c\u5f0f\uff0c\u76f4\u63a5\u8f93\u51fa Markdown \u5185\u5bb9\u3002");
         } else {
-            sb.append("\n请按格式输出完整的点评、参考答案、改进建议和下一问。"
-                    + "\n注意：下一问必须是综合能力方向的追问，不要切换到纯算法题。");
+            sb.append("\n\u8bf7\u6309\u683c\u5f0f\u8f93\u51fa\u5b8c\u6574\u7684\u70b9\u8bc4\u3001\u53c2\u8003\u7b54\u6848\u3001\u6539\u8fdb\u5efa\u8bae\u548c\u4e0b\u4e00\u95ee\u3002\n\u6ce8\u610f\uff1a\u4e0b\u4e00\u95ee\u5fc5\u987b\u662f\u7efc\u5408\u80fd\u529b\u65b9\u5411\u7684\u8ffd\u95ee\uff0c\u4e0d\u8981\u5207\u6362\u5230\u7eaf\u7b97\u6cd5\u9898\u3002");
             if ("PRESSURE".equalsIgnoreCase(style)) {
-                sb.append("\n当前为压力面：点评语气要尖锐直接，不允许模糊表扬，追问必须具有挑战性。");
+                sb.append("\n\u5f53\u524d\u4e3a\u538b\u529b\u9762\uff1a\u70b9\u8bc4\u8bed\u6c14\u8981\u5c16\u9510\u76f4\u63a5\uff0c\u4e0d\u5141\u8bb8\u6a21\u7cca\u8868\u626c\uff0c\u8ffd\u95ee\u5fc5\u987b\u5177\u6709\u6311\u6218\u6027\u3002");
             } else {
-                sb.append("\n当前为引导面：点评语气专业温和，追问重在循序渐进帮助候选人补齐不足。");
+                sb.append("\n\u5f53\u524d\u4e3a\u5f15\u5bfc\u9762\uff1a\u70b9\u8bc4\u8bed\u6c14\u4e13\u4e1a\u6e29\u548c\uff0c\u8ffd\u95ee\u91cd\u5728\u5faa\u5e8f\u6e10\u8fdb\u5e2e\u52a9\u5019\u9009\u4eba\u8865\u9f50\u4e0d\u8db3\u3002");
             }
-            sb.append("\n注意：不要用 JSON 格式，直接输出 Markdown 内容。");
+            sb.append("\n\u6ce8\u610f\uff1a\u4e0d\u8981\u7528 JSON \u683c\u5f0f\uff0c\u76f4\u63a5\u8f93\u51fa Markdown \u5185\u5bb9\u3002");
         }
         return sb.toString();
     }
 
     private boolean isSessionFinished(Long sessionId) {
-        Object statusObj = stringRedisTemplate.opsForHash().get(SESSION_KEY_PREFIX + sessionId, "status");
-        return "FINISHED".equals(asString(statusObj));
+        Object statusObj = this.stringRedisTemplate.opsForHash().get((SESSION_KEY_PREFIX + sessionId), "status");
+        return "FINISHED".equals(this.asString(statusObj));
     }
 
-    private void finishStreamedMessage(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData,
-                                       String fullContent, Integer nextTurnNo, Integer nextAlgoStep,
-                                       boolean isAlgoMode, List<String> algoFlowSteps, String nowText,
-                                       String mode, Integer currentTurnNo, String answerContent, String requestId) {
-        TurnOutcome outcome = parseTurnOutcome(fullContent);
-        String content = trimToNull(outcome.content());
-        boolean degraded = content == null || content.length() < 20;
-        String reviewType = applyReviewTypeCap(sessionId, currentTurnNo, outcome.reviewType());
+    private void finishStreamedMessage(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData, String fullContent, Integer nextTurnNo, Integer nextAlgoStep, boolean isAlgoMode, List<String> algoFlowSteps, String nowText, String mode, Integer currentTurnNo, String answerContent, String requestId) {
+        TurnOutcome outcome = this.parseTurnOutcome(fullContent);
+        Object content = this.trimToNull(outcome.content());
+        boolean degraded = content == null || ((String)content).length() < 20;
+        String reviewType = this.applyReviewTypeCap(sessionId, currentTurnNo, outcome.reviewType());
         String coverageResult = degraded ? "NONE" : outcome.coverage();
-        markCoverageProgress(sessionId, sessionData, currentTurnNo, resolveTurnPolicy(sessionData), reviewType, coverageResult);
-        InterviewTurnPolicy turnPolicy = resolveTurnPolicy(sessionData);
-        boolean isFinished = turnPolicy.shouldFinish(currentTurnNo, resolveCoveredCount(sessionData),
-                plannedAbilityCount(sessionData));
-        if (degraded) content = buildAssistantMarkdownContent(buildDegradedReviewContent(currentTurnNo),
-                buildFollowupContent(mode, asString(sessionData.get("style")), nextTurnNo, nextAlgoStep, isFinished, algoFlowSteps), isFinished);
-        if (!isFinished) content = bindNextAbility(sessionId, sessionData, currentTurnNo,
-                outcome.nextAbility(), coverageResult, content);
-        if (isFinished && content != null) {
-            // 防御性清理：如果 AI 仍然输出了下一问，截断并替换为结束语
-            content = content.replaceAll("\\n*(?:【下一问】|### 下一问)[\\s\\S]*$", "");
-            if (!content.contains("面试已完成") && !content.contains("面试总结")) {
-                content = content + "\n\n本场模拟面试已完成。";
-            }
+        this.markCoverageProgress(sessionId, sessionData, currentTurnNo, this.resolveTurnPolicy(sessionData), reviewType, coverageResult);
+        InterviewTurnPolicy turnPolicy = this.resolveTurnPolicy(sessionData);
+        boolean isFinished = turnPolicy.shouldFinish(currentTurnNo, this.resolveCoveredCount(sessionData), this.plannedAbilityCount(sessionData));
+        if (degraded) {
+            content = this.buildAssistantMarkdownContent(this.buildDegradedReviewContent(currentTurnNo), this.buildFollowupContent(mode, this.asString(sessionData.get("style")), nextTurnNo, nextAlgoStep, isFinished, algoFlowSteps), isFinished);
         }
-        Long assistantMessageId = nextMessageId();
-        persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, content,
-                null, reviewType, false, nowText, degraded);
+        if (!isFinished) {
+            content = this.bindNextAbility(sessionId, sessionData, currentTurnNo, outcome.nextAbility(), coverageResult, (String)content);
+        }
+        if (isFinished && content != null && !((String)(content = ((String)content).replaceAll("\\n*(?:\u3010\u4e0b\u4e00\u95ee\u3011|### \u4e0b\u4e00\u95ee)[\\s\\S]*$", ""))).contains("\u9762\u8bd5\u5df2\u5b8c\u6210") && !((String)content).contains("\u9762\u8bd5\u603b\u7ed3")) {
+            content = (String)content + "\n\n\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u5b8c\u6210\u3002";
+        }
+        Long assistantMessageId = this.nextMessageId();
+        this.persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, (String)content, null, reviewType, false, nowText, degraded);
         if (!degraded && reviewType == null) {
-            scheduleReviewTypeClassification(sessionId, assistantMessageId, answerContent, content, currentTurnNo);
+            this.scheduleReviewTypeClassification(sessionId, assistantMessageId, answerContent, (String)content, currentTurnNo);
         }
         if (isFinished) {
-            // T-13：主体问答结束后先进入反问环节，反问结束（或跳过）才收尾
-            enterReverseQaPhase(sessionId, sessionData, nowText, mode);
-        } else if (!isSessionFinished(sessionId)) {
-            updateSessionProgress(sessionId, nextTurnNo, nextAlgoStep, false, nowText, mode);
+            this.enterReverseQaPhase(sessionId, sessionData, nowText, mode);
+        } else if (!this.isSessionFinished(sessionId)) {
+            this.updateSessionProgress(sessionId, nextTurnNo, nextAlgoStep, false, nowText, mode);
         }
-        deleteTurnLock(sessionId, currentTurnNo);
-        rememberRequestId(sessionId, currentTurnNo, requestId);
+        this.deleteTurnLock(sessionId, currentTurnNo);
+        this.rememberRequestId(sessionId, currentTurnNo, requestId);
         try {
-            Map<String, Object> doneData = new HashMap<>();
+            HashMap<String, Object> doneData = new HashMap<String, Object>();
             doneData.put("messageId", assistantMessageId);
             doneData.put("turnNo", nextTurnNo);
             doneData.put("content", content);
-            doneData.put(FIELD_REVIEW_CONTENT, extractReviewContent("assistant", content));
+            doneData.put(FIELD_REVIEW_CONTENT, this.extractReviewContent("assistant", (String)content));
             doneData.put("isFinished", isFinished);
             doneData.put("reviewType", reviewType);
             doneData.put("degraded", degraded);
-            // T-13：主体问答结束即进入反问阶段，前端据此切换界面
-            doneData.put("interviewPhase", isFinished
-                    ? InterviewPhase.REVERSE_QA.name() : InterviewPhase.QA.name());
+            doneData.put(FIELD_INTERVIEW_PHASE, isFinished ? InterviewPhase.REVERSE_QA.name() : InterviewPhase.QA.name());
             if (isAlgoMode) {
-                Map<String, Object> flow = new HashMap<>();
+                HashMap<String, Object> flow = new HashMap<String, Object>();
                 flow.put("enabled", true);
                 flow.put("steps", algoFlowSteps);
                 flow.put("currentStep", nextAlgoStep);
                 doneData.put("algoFlow", flow);
             }
             emitter.send(SseEmitter.event().name("done").data(doneData));
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to send done SSE event. sessionId={}", sessionId, ex);
         }
         emitter.complete();
     }
 
-    private void handleStreamError(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData,
-                                   String partialContent, Integer currentTurnNo, Integer algoStep,
-                                   String mode, List<String> algoFlowSteps, String nowText,
-                                   String answerContent, Throwable error, String requestId) {
-        log.warn("DeepSeek streaming failed, falling back to template. sessionId={}, turnNo={}, errorClass={}, message={}",
-                sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error);
-        // 降级路径不输出任何质量结论：标签保持「未评定」，文案为中性提示。
+    private void handleStreamError(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData, String partialContent, Integer currentTurnNo, Integer algoStep, String mode, List<String> algoFlowSteps, String nowText, String answerContent, Throwable error, String requestId) {
+        Object content;
+        boolean degraded;
+        log.warn("DeepSeek streaming failed, falling back to template. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
         String reviewType = null;
         Integer nextTurnNo = currentTurnNo + 1;
-        boolean degraded = trimToNull(parseTurnOutcome(partialContent).content()) == null;
-        String content;
+        boolean bl = degraded = this.trimToNull(this.parseTurnOutcome(partialContent).content()) == null;
         if (!degraded) {
             content = partialContent;
         } else {
-            String errorHint = extractDeepSeekErrorHint(error);
-            content = buildAssistantMarkdownContent(
-                    buildDegradedReviewContent(currentTurnNo),
-                    buildFollowupContent(mode, asString(sessionData.get("style")), nextTurnNo, algoStep, false, algoFlowSteps),
-                    false);
+            String errorHint = this.extractDeepSeekErrorHint(error);
+            content = this.buildAssistantMarkdownContent(this.buildDegradedReviewContent(currentTurnNo), this.buildFollowupContent(mode, this.asString(sessionData.get("style")), nextTurnNo, algoStep, false, algoFlowSteps), false);
             if (errorHint != null) {
-                content = "> 提示：" + errorHint + "\n\n" + content;
+                content = "> \u63d0\u793a\uff1a" + errorHint + "\n\n" + (String)content;
             }
         }
         boolean isAlgoMode = "ALGORITHM".equals(mode);
-        Long assistantMessageId = nextMessageId();
-        persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, content,
-                null, reviewType, false, nowText, degraded);
-        if (!isSessionFinished(sessionId)) {
-            updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
+        Long assistantMessageId = this.nextMessageId();
+        this.persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, (String)content, null, reviewType, false, nowText, degraded);
+        if (!this.isSessionFinished(sessionId)) {
+            this.updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
         }
-        deleteTurnLock(sessionId, currentTurnNo);
-        rememberRequestId(sessionId, currentTurnNo, requestId);
+        this.deleteTurnLock(sessionId, currentTurnNo);
+        this.rememberRequestId(sessionId, currentTurnNo, requestId);
         try {
-            Map<String, Object> doneData = new HashMap<>();
+            HashMap<String, Object> doneData = new HashMap<String, Object>();
             doneData.put("messageId", assistantMessageId);
             doneData.put("turnNo", nextTurnNo);
             doneData.put("content", content);
-            doneData.put(FIELD_REVIEW_CONTENT, extractReviewContent("assistant", content));
+            doneData.put(FIELD_REVIEW_CONTENT, this.extractReviewContent("assistant", (String)content));
             doneData.put("isFinished", false);
             doneData.put("reviewType", reviewType);
             doneData.put("degraded", degraded);
             if (isAlgoMode) {
-                Map<String, Object> flow = new HashMap<>();
+                HashMap<String, Object> flow = new HashMap<String, Object>();
                 flow.put("enabled", true);
                 flow.put("steps", algoFlowSteps);
                 flow.put("currentStep", algoStep);
                 doneData.put("algoFlow", flow);
             }
             emitter.send(SseEmitter.event().name("done").data(doneData));
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             log.warn("Failed to send error done SSE event. sessionId={}", sessionId, ex);
         }
         emitter.complete();
     }
 
-    private void handleStreamTimeout(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData,
-                                     String partialContent, Integer currentTurnNo, Integer algoStep,
-                                     String mode, List<String> algoFlowSteps, String nowText,
-                                     String answerContent, String requestId) {
+    private void handleStreamTimeout(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData, String partialContent, Integer currentTurnNo, Integer algoStep, String mode, List<String> algoFlowSteps, String nowText, String answerContent, String requestId) {
         log.warn("DeepSeek streaming timeout. sessionId={}, turnNo={}", sessionId, currentTurnNo);
         String reviewType = null;
         Integer nextTurnNo = currentTurnNo + 1;
-        boolean degraded = trimToNull(parseTurnOutcome(partialContent).content()) == null;
-        String content;
-        if (!degraded) {
-            content = partialContent + "\n\n（AI 输出中断，以上为部分内容）";
-        } else {
-            content = buildAssistantMarkdownContent(
-                    buildDegradedReviewContent(currentTurnNo),
-                    buildFollowupContent(mode, asString(sessionData.get("style")), nextTurnNo, algoStep, false, algoFlowSteps),
-                    false);
-        }
+        boolean degraded = this.trimToNull(this.parseTurnOutcome(partialContent).content()) == null;
+        Object content = !degraded ? partialContent + "\n\n\uff08AI \u8f93\u51fa\u4e2d\u65ad\uff0c\u4ee5\u4e0a\u4e3a\u90e8\u5206\u5185\u5bb9\uff09" : this.buildAssistantMarkdownContent(this.buildDegradedReviewContent(currentTurnNo), this.buildFollowupContent(mode, this.asString(sessionData.get("style")), nextTurnNo, algoStep, false, algoFlowSteps), false);
         boolean isAlgoMode = "ALGORITHM".equals(mode);
-        Long assistantMessageId = nextMessageId();
-        persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, content,
-                null, reviewType, false, nowText, degraded);
-        if (!isSessionFinished(sessionId)) {
-            updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
+        Long assistantMessageId = this.nextMessageId();
+        this.persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, (String)content, null, reviewType, false, nowText, degraded);
+        if (!this.isSessionFinished(sessionId)) {
+            this.updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
         }
-        deleteTurnLock(sessionId, currentTurnNo);
-        rememberRequestId(sessionId, currentTurnNo, requestId);
+        this.deleteTurnLock(sessionId, currentTurnNo);
+        this.rememberRequestId(sessionId, currentTurnNo, requestId);
         try {
-            Map<String, Object> doneData = new HashMap<>();
+            HashMap<String, Object> doneData = new HashMap<String, Object>();
             doneData.put("messageId", assistantMessageId);
             doneData.put("turnNo", nextTurnNo);
             doneData.put("content", content);
-            doneData.put(FIELD_REVIEW_CONTENT, extractReviewContent("assistant", content));
+            doneData.put(FIELD_REVIEW_CONTENT, this.extractReviewContent("assistant", (String)content));
             doneData.put("isFinished", false);
             doneData.put("reviewType", reviewType);
             doneData.put("degraded", degraded);
             if (isAlgoMode) {
-                Map<String, Object> flow = new HashMap<>();
+                HashMap<String, Object> flow = new HashMap<String, Object>();
                 flow.put("enabled", true);
                 flow.put("steps", algoFlowSteps);
                 flow.put("currentStep", algoStep);
                 doneData.put("algoFlow", flow);
             }
             emitter.send(SseEmitter.event().name("done").data(doneData));
-        } catch (Exception ignored) {
+        }
+        catch (Exception exception) {
+            // empty catch block
         }
         emitter.complete();
     }
@@ -4358,66 +3955,48 @@ public class InterviewService {
         }
         String lower = message.toLowerCase(Locale.ROOT);
         if (lower.contains("401") || lower.contains("unauthorized")) {
-            return "DeepSeek API Key 无效或已过期，已使用模板点评代替。请检查配置项 deepseek.api-key。";
+            return "DeepSeek API Key \u65e0\u6548\u6216\u5df2\u8fc7\u671f\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u914d\u7f6e\u9879 deepseek.api-key\u3002";
         }
         if (lower.contains("403") || lower.contains("forbidden")) {
-            return "DeepSeek API 无访问权限，已使用模板点评代替。请检查 API Key 权限。";
+            return "DeepSeek API \u65e0\u8bbf\u95ee\u6743\u9650\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5 API Key \u6743\u9650\u3002";
         }
         if (lower.contains("429") || lower.contains("rate limit")) {
-            return "DeepSeek API 请求频率超限，已使用模板点评代替。请稍后重试。";
+            return "DeepSeek API \u8bf7\u6c42\u9891\u7387\u8d85\u9650\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002";
         }
         if (lower.contains("timeout") || lower.contains("timed out")) {
-            return "DeepSeek API 响应超时，已使用模板点评代替。请检查网络连接。";
+            return "DeepSeek API \u54cd\u5e94\u8d85\u65f6\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\u3002";
         }
         if (lower.contains("connect") || lower.contains("refused") || lower.contains("unreachable")) {
-            return "无法连接 DeepSeek 服务器，已使用模板点评代替。请检查网络连接。";
+            return "\u65e0\u6cd5\u8fde\u63a5 DeepSeek \u670d\u52a1\u5668\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\u3002";
         }
         log.warn("DeepSeek API error detail: {}", message);
-        return "AI 服务暂不可用，已使用模板点评代替。";
+        return "AI \u670d\u52a1\u6682\u4e0d\u53ef\u7528\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002";
     }
 
     private String buildConversationHistory(Long userId, Long sessionId) {
-        List<InterviewSessionMessageResponse> allMessages = getSessionMessages(userId, sessionId, null, 100);
+        List<InterviewSessionMessageResponse> allMessages = this.getSessionMessages(userId, sessionId, null, 100);
         StringBuilder sb = new StringBuilder();
         for (InterviewSessionMessageResponse msg : allMessages) {
             String role = msg.getRole();
-            if ("system".equals(role)) {
-                continue;
-            }
-            String label = "user".equals(role) ? "候选人" : "面试官";
-            sb.append("[").append(label).append(" 第").append(msg.getTurnNo()).append("轮] ")
-                    .append(defaultString(msg.getContent(), "")).append("\n");
+            if ("system".equals(role)) continue;
+            String label = "user".equals(role) ? "\u5019\u9009\u4eba" : "\u9762\u8bd5\u5b98";
+            sb.append("[").append(label).append(" \u7b2c").append(msg.getTurnNo()).append("\u8f6e] ").append(this.defaultString(msg.getContent(), "")).append("\n");
         }
         String history = sb.toString().trim();
-        return history.isEmpty() ? "（尚无历史对话）" : history;
+        return history.isEmpty() ? "\uff08\u5c1a\u65e0\u5386\u53f2\u5bf9\u8bdd\uff09" : history;
     }
 
     private String safe(String value) {
-        return value == null || value.isBlank() ? "无" : value;
+        return value == null || value.isBlank() ? "\u65e0" : value;
     }
 
-    private void persistSession(Long userId, Long sessionId, String sessionCode, String title, String mode, String style,
-                                String welcomeText, String jdText, String resumeContext, String algorithmDirection,
-                                List<String> algoFlowSteps, LocalDateTime now, String simulationMode,
-                                InterviewFeatureFlags featureFlags, InterviewScene scene,
-                                PrecheckResult precheckResult) {
-        persistSession(userId, sessionId, sessionCode, title, mode, style, welcomeText, jdText, resumeContext,
-                algorithmDirection, algoFlowSteps, now, simulationMode, featureFlags, scene, precheckResult, null, null);
+    private void persistSession(Long userId, Long sessionId, String sessionCode, String title, String mode, String style, String welcomeText, String jdText, String resumeContext, String algorithmDirection, List<String> algoFlowSteps, LocalDateTime now, String simulationMode, InterviewFeatureFlags featureFlags, InterviewScene scene, PrecheckResult precheckResult) {
+        this.persistSession(userId, sessionId, sessionCode, title, mode, style, welcomeText, jdText, resumeContext, algorithmDirection, algoFlowSteps, now, simulationMode, featureFlags, scene, precheckResult, null, null);
     }
 
-    /**
-     * 落库并缓存会话（T-16 新增专项来源与绑定能力）。
-     *
-     * @param retrainFromSessionId 专项来源会话 ID；普通会话为 null
-     * @param retrainAbility       专项绑定能力项；普通会话为 null
-     */
-    private void persistSession(Long userId, Long sessionId, String sessionCode, String title, String mode, String style,
-                                String welcomeText, String jdText, String resumeContext, String algorithmDirection,
-                                List<String> algoFlowSteps, LocalDateTime now, String simulationMode,
-                                InterviewFeatureFlags featureFlags, InterviewScene scene,
-                                PrecheckResult precheckResult, Long retrainFromSessionId, String retrainAbility) {
+    private void persistSession(Long userId, Long sessionId, String sessionCode, String title, String mode, String style, String welcomeText, String jdText, String resumeContext, String algorithmDirection, List<String> algoFlowSteps, LocalDateTime now, String simulationMode, InterviewFeatureFlags featureFlags, InterviewScene scene, PrecheckResult precheckResult, Long retrainFromSessionId, String retrainAbility) {
         String key = SESSION_KEY_PREFIX + sessionId;
-        Map<String, String> payload = new HashMap<>();
+        HashMap<String, String> payload = new HashMap<String, String>();
         payload.put("id", String.valueOf(sessionId));
         payload.put("userId", String.valueOf(userId));
         payload.put("sessionCode", sessionCode);
@@ -4426,9 +4005,8 @@ public class InterviewService {
         payload.put("style", style);
         payload.put("status", "IN_PROGRESS");
         payload.put("welcomeText", welcomeText);
-        // 算法模式允许无简历，nil 值写 Redis hash 会报错，统一落空串
         payload.put("resumeContext", resumeContext == null ? "" : resumeContext);
-        payload.put("jdText", trimToNull(jdText));
+        payload.put("jdText", this.trimToNull(jdText));
         payload.put(FIELD_INTERVIEW_PHASE, InterviewPhase.INIT.name());
         payload.put(FIELD_SIMULATION_MODE, simulationMode);
         payload.put(FIELD_TARGET_LEVEL, scene.getLevel());
@@ -4436,284 +4014,216 @@ public class InterviewService {
         if (scene.getCompany() != null) {
             payload.put(FIELD_TARGET_COMPANY, scene.getCompany());
         }
-        putFeatureFlags(payload, featureFlags);
-        // 专项续练（T-16）：来源会话与绑定能力，轮次策略由来源会话单点派生
+        this.putFeatureFlags(payload, featureFlags);
         if (retrainFromSessionId != null) {
-            payload.put("retrainFromSessionId", String.valueOf(retrainFromSessionId));
+            payload.put(FIELD_RETRAIN_FROM, String.valueOf(retrainFromSessionId));
             payload.put(FIELD_RETRAIN_ABILITY, retrainAbility == null ? "" : retrainAbility);
         }
-        // 预检产物由后台任务写入（createSession 不等待模型调用）
         payload.put("precheckStatus", "PENDING");
         payload.put("coverageStatus", "PENDING");
-        // 预检完成后由 persistPrecheckArtifacts 改写为 true/false
         payload.put(FIELD_COVERAGE_DRIVEN, "pending");
         if ("ALGORITHM".equals(mode)) {
-            payload.put("algorithmDirection", defaultString(algorithmDirection, ""));
-            payload.put("algoFlowSteps", serializeAlgoFlowSteps(algoFlowSteps));
+            payload.put("algorithmDirection", this.defaultString(algorithmDirection, ""));
+            payload.put("algoFlowSteps", this.serializeAlgoFlowSteps(algoFlowSteps));
             payload.put("algoCurrentStep", "1");
         }
         payload.put("startedAt", now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         payload.put("updatedAt", now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-        stringRedisTemplate.opsForHash().putAll(key, payload);
-        stringRedisTemplate.expire(key, SESSION_TTL);
-
-        String dbStartedAt = toDatabaseDateTime(now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), null);
+        this.stringRedisTemplate.opsForHash().putAll(key, payload);
+        this.stringRedisTemplate.expire(key, SESSION_TTL);
+        String dbStartedAt = this.toDatabaseDateTime(now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), null);
         try {
-            interviewSessionMapper.insertSession(
-                    sessionId,
-                    userId,
-                    title,
-                    resumeContext,
-                    trimToNull(jdText),
-                    scene.getLevel(),
-                    scene.getRound(),
-                    scene.getCompany(),
-                    "ALGORITHM".equals(mode) ? 2 : 1,
-                    "ALGORITHM".equals(mode) ? 2 : 1,
-                    "PRESSURE".equals(style) ? 2 : 1,
-                    InterviewPhase.INIT.name(),
-                    simulationMode,
-                    retrainFromSessionId,
-                    dbStartedAt
-            );
-            persistRuntimePatch(sessionId, payload);
-        } catch (Exception ex) {
+            this.interviewSessionMapper.insertSession(sessionId, userId, title, resumeContext, this.trimToNull(jdText), scene.getLevel(), scene.getRound(), scene.getCompany(), "ALGORITHM".equals(mode) ? 2 : 1, "ALGORITHM".equals(mode) ? 2 : 1, "PRESSURE".equals(style) ? 2 : 1, InterviewPhase.INIT.name(), simulationMode, retrainFromSessionId, dbStartedAt);
+            this.persistRuntimePatch(sessionId, payload);
+        }
+        catch (Exception ex) {
             log.error("Failed to persist session to MySQL, sessionId={}, reason={}", sessionId, ex.getMessage());
         }
     }
 
-    /**
-     * 异步生成岗位能力覆盖清单（IM-08）。
-     *
-     * @deprecated T-11 起清单在预检阶段一次生成并落库，此路径不再使用。
-     */
     @Deprecated
     private void scheduleCoveragePlan(Long sessionId, String jobTitle, String jdText, String resumeContext) {
         try {
             CompletableFuture.runAsync(() -> {
                 String key = SESSION_KEY_PREFIX + sessionId;
                 try {
-                    List<CoveragePlanItem> plan = deepSeekService.generateCoveragePlan(jobTitle, jdText, resumeContext);
+                    List<CoveragePlanItem> plan = this.deepSeekService.generateCoveragePlan(jobTitle, jdText, resumeContext);
                     if (plan == null || plan.isEmpty()) {
-                        stringRedisTemplate.opsForHash().put(key, "coverageStatus", "EMPTY");
+                        this.stringRedisTemplate.opsForHash().put(key, "coverageStatus", "EMPTY");
                         return;
                     }
-                    String json = serializeJson(plan);
-                    Map<String, String> payload = new HashMap<>();
-                    payload.put("coveragePlan", <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type { DashboardLearningGoal, DashboardWeekStats } from '@/api/modules/dashboard'
-import { formatWeekRange, weekCorrectRateText } from '@/utils/dashboard'
-
-/**
- * 本周进度与周目标（13-A / 13-C）。
- *
- * 周题量、正确率、时长、活跃天数全部来自本周聚合；
- * 目标编辑只提交题量，保存后以服务端返回的进度为准，不在前端自行推算。
- */
-const props = defineProps<{
-  week: DashboardWeekStats | null
-  goal: DashboardLearningGoal | null
-  loading: boolean
-  loadError: boolean
-  goalLoadError: boolean
-  saving: boolean
-  error: string
-}>()
-
-const emit = defineEmits<{ (e: 'save-goal', value: number): void; (e: 'retry'): void }>()
-
-const editing = ref(false)
-const draft = ref(20)
-
-const weekRange = computed(() => formatWeekRange(props.week))
-const correctRateText = computed(() => weekCorrectRateText(props.week))
-const goalPercent = computed(() => {
-  if (!props.goal) return 0
-  return Math.max(0, Math.min(100, props.goal.progressPercent))
-})
-const goalText = computed(() => {
-  if (!props.goal) return '—'
-  return `${props.goal.doneQuestionCount}/${props.goal.weeklyQuestionGoal} 道`
-})
-
-watch(
-  () => props.goal?.weeklyQuestionGoal,
-  (value) => {
-    if (typeof value === 'number' && value > 0) {
-      draft.value = value
-    }
-  },
-  { immediate: true },
-)
-
-function startEdit() {
-  draft.value = props.goal?.weeklyQuestionGoal ?? 20
-  editing.value = true
-}
-
-function cancelEdit() {
-  editing.value = false
-}
-
-function submit() {
-  const value = Number(draft.value)
-  if (!Number.isFinite(value) || value < 1 || value > 1000) {
-    return
-  }
-  emit('save-goal', Math.floor(value))
-}
-
-watch(
-  () => props.saving,
-  (value, previous) => {
-    if (previous && !value && !props.error) {
-      editing.value = false
-    }
-  },
-)
-</script>
-
-<template>
-  <section class="fade-in-up rounded-3xl border border-gray-50 bg-white p-6 shadow-card">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-xl font-extrabold text-gray-900">本周学习</h2>
-        <p class="mt-1 text-xs font-bold text-gray-400">
-          {{ weekRange || '本周' }} · 周一起算，重做同题不重复计数
-        </p>
-      </div>
-      <button
-        v-if="!editing && !goalLoadError && goal"
-        type="button"
-        class="rounded-full border border-gray-100 bg-white px-4 py-2 text-sm font-bold text-gray-600 shadow-sm transition-all hover:text-rose-500 hover:shadow-md"
-        @click="startEdit"
-      >
-        设置周目标
-      </button>
-    </div>
-
-    <div v-if="loading && !week" class="mb-5 text-sm text-gray-500" role="status">正在加载本周数据…</div>
-    <div v-else-if="loadError" class="mb-5 rounded-2xl bg-rose-50 p-4 text-sm text-rose-600" role="alert">
-      本周数据加载失败，请重试。
-      <button type="button" class="ml-2 font-bold underline" @click="emit('retry')">重试</button>
-    </div>
-    <dl v-else-if="week" class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="rounded-2xl bg-orange-50/70 px-4 py-3">
-        <dt class="mb-1 text-xs font-bold text-gray-500">本周练习</dt>
-        <dd class="text-xl font-extrabold text-gray-900">
-          {{ week?.doneQuestionCount ?? 0 }} <span class="text-xs font-bold text-gray-400">道</span>
-        </dd>
-        <p class="mt-1 text-[11px] font-bold text-gray-400">共 {{ week?.practiceCount ?? 0 }} 次作答</p>
-      </div>
-      <div class="rounded-2xl bg-emerald-50/70 px-4 py-3">
-        <dt class="mb-1 text-xs font-bold text-gray-500">本周正确率</dt>
-        <dd class="text-xl font-extrabold text-gray-900">{{ correctRateText }}</dd>
-        <p class="mt-1 text-[11px] font-bold text-gray-400">按有效作答次数</p>
-      </div>
-      <div class="rounded-2xl bg-rose-50/70 px-4 py-3">
-        <dt class="mb-1 text-xs font-bold text-gray-500">本周时长</dt>
-        <dd class="text-xl font-extrabold text-gray-900">
-          {{ week?.practiceTimeMinutes ?? 0 }} <span class="text-xs font-bold text-gray-400">分钟</span>
-        </dd>
-      </div>
-      <div class="rounded-2xl bg-gray-50 px-4 py-3">
-        <dt class="mb-1 text-xs font-bold text-gray-500">本周活跃</dt>
-        <dd class="text-xl font-extrabold text-gray-900">
-          {{ week?.activeDays ?? 0 }} <span class="text-xs font-bold text-gray-400">天</span>
-        </dd>
-      </div>
-    </dl>
-
-    <div v-if="goalLoadError" class="rounded-2xl bg-rose-50 p-4 text-sm text-rose-600" role="alert">
-      周目标加载失败，请重试。
-      <button type="button" class="ml-2 font-bold underline" :disabled="loading" @click="emit('retry')">重试</button>
-    </div>
-    <div v-else-if="goal" class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4">
-      <div class="mb-2 flex items-center justify-between gap-2">
-        <p class="text-sm font-extrabold text-amber-700">
-          周目标 · {{ goalText }}
-          <span v-if="goal?.achieved" class="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">已达成</span>
-        </p>
-        <span class="text-xs font-bold text-amber-600">完成度 {{ goalPercent }}%</span>
-      </div>
-      <div class="h-2 w-full overflow-hidden rounded-full bg-white">
-        <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-500" :style="{ width: `${goalPercent}%` }" />
-      </div>
-      <p v-if="!goal?.updatedAt" class="mt-2 text-[11px] font-bold text-amber-600">
-        当前为默认目标，可按自己的节奏调整
-      </p>
-
-      <form v-if="editing" class="mt-3 flex flex-wrap items-center gap-2" @submit.prevent="submit">
-        <label class="text-xs font-bold text-gray-600" for="weekly-goal">每周计划做</label>
-        <input
-          id="weekly-goal"
-          v-model.number="draft"
-          type="number"
-          min="1"
-          max="1000"
-          class="w-24 rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-bold text-gray-800 outline-none focus:border-amber-400"
-        />
-        <span class="text-xs font-bold text-gray-600">道</span>
-        <button
-          type="submit"
-          class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-gray-300"
-          :disabled="saving || draft < 1 || draft > 1000"
-        >
-          {{ saving ? '保存中…' : '保存' }}
-        </button>
-        <button
-          type="button"
-          class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-500"
-          :disabled="saving"
-          @click="cancelEdit"
-        >
-          取消
-        </button>
-      </form>
-      <p v-if="error" class="mt-2 text-xs font-bold text-rose-500">{{ error }}</p>
-    </div>
-  </section>
-</template>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nection) -> {
-            connection.hMSet(keyBytes, hashPayload);
-            connection.expire(keyBytes, ttlSeconds);
-            connection.rPush(messagesKeyBytes, msgIdBytes);
-            connection.expire(messagesKeyBytes, ttlSeconds);
-            return null;
-        });
-
-        try {
-            interviewMessageMapper.insertMessage(messageId, sessionId, role, kind, turnNo, content,
-                    extractReviewContent(role, content), toDatabaseDateTime(createdAt, null));
-        } catch (Exception ex) {
-            log.error("Failed to persist message to MySQL, messageId={}, sessionId={}, reason={}",
-                    messageId, sessionId, ex.getMessage());
+                    String json = this.serializeJson(plan);
+                    HashMap<String, String> payload = new HashMap<String, String>();
+                    payload.put("coveragePlan", json);
+                    payload.put("coverageStatus", "READY");
+                    this.stringRedisTemplate.opsForHash().putAll(key, payload);
+                    this.interviewSessionMapper.upsertCoveragePlan(sessionId, json);
+                }
+                catch (Exception ex) {
+                    log.warn("Failed to generate coverage plan. sessionId={}, reason={}", sessionId, ex.getMessage());
+                    try {
+                        this.stringRedisTemplate.opsForHash().put(key, "coverageStatus", "EMPTY");
+                    }
+                    catch (Exception exception) {
+                        // empty catch block
+                    }
+                }
+            });
+        }
+        catch (Exception ex) {
+            log.warn("Failed to schedule coverage plan. sessionId={}", sessionId, ex);
         }
     }
 
-    /**
-     * 从助手消息里抽出「回答点评」段（T-08）。
-     *
-     * <p>助手消息的 content 形如 `### 回答点评\n…\n\n### 下一问\n…`；
-     * 这里只抽点评段做结构化存储，用户/系统消息与降级文案返回 null。</p>
-     */
+    public CoveragePlanResponse getCoveragePlan(Long userId, Long sessionId) {
+        Map<Object, Object> sessionData = this.getSessionDataWithPermissionCheck(userId, sessionId);
+        List<CoveragePlanItem> items = this.parseCoveragePlan(sessionData.get("coveragePlan"));
+        String status = this.trimToNull(this.asString(sessionData.get("coverageStatus")));
+        if (status == null) {
+            status = items.isEmpty() ? "EMPTY" : "READY";
+        }
+        CoveragePlanResponse response = new CoveragePlanResponse();
+        if (!Boolean.TRUE.equals(this.resolveFeatureFlags(sessionData).getCoverageDriven())) {
+            items = List.of();
+            status = "EMPTY";
+        }
+        response.setItems(items);
+        response.setStatus(status);
+        return response;
+    }
+
+    @Deprecated
+    private String triggerCoveragePlanGeneration(Long sessionId, Map<Object, Object> sessionData) {
+        String jdText = this.trimToNull(this.asString(sessionData.get("jdText")));
+        String resumeContext = this.trimToNull(this.asString(sessionData.get("resumeContext")));
+        String jobTitle = this.asString(sessionData.get("title"));
+        String key = SESSION_KEY_PREFIX + sessionId;
+        if (jdText == null && resumeContext == null) {
+            this.stringRedisTemplate.opsForHash().put(key, "coverageStatus", "EMPTY");
+            return "EMPTY";
+        }
+        Boolean firstTrigger = this.stringRedisTemplate.opsForValue().setIfAbsent((SESSION_KEY_PREFIX + sessionId + ":coverage_lock"), "1", Duration.ofMinutes(2L));
+        if (firstTrigger == null || !firstTrigger.booleanValue()) {
+            return "PENDING";
+        }
+        this.scheduleCoveragePlan(sessionId, jobTitle, jdText, resumeContext);
+        this.stringRedisTemplate.opsForHash().put(key, "coverageStatus", "PENDING");
+        return "PENDING";
+    }
+
+    private List<CoveragePlanItem> parseCoveragePlan(Object raw) {
+        String json = this.trimToNull(this.asString(raw));
+        if (json == null) {
+            return new ArrayList<CoveragePlanItem>();
+        }
+        try {
+            List items = (List)this.objectMapper.readValue(json, (TypeReference)new TypeReference<List<CoveragePlanItem>>(){});
+            return items == null ? new ArrayList() : items;
+        }
+        catch (Exception ex) {
+            log.warn("Failed to parse coverage plan, treat as empty. reason={}", ex.getMessage());
+            return new ArrayList<CoveragePlanItem>();
+        }
+    }
+
+    private void persistFirstMessage(Long sessionId, Long messageId, String content, String createdAt) {
+        String key = this.buildSessionMessageKey(sessionId, messageId);
+        HashMap<String, String> payload = new HashMap<String, String>();
+        payload.put("id", String.valueOf(messageId));
+        payload.put("sessionId", String.valueOf(sessionId));
+        payload.put("role", "assistant");
+        payload.put("kind", "QUESTION");
+        payload.put("turnNo", "1");
+        payload.put("content", content);
+        payload.put("contentFormat", "MARKDOWN");
+        payload.put("typing", "true");
+        payload.put("createdAt", createdAt);
+        this.stringRedisTemplate.opsForHash().putAll(key, payload);
+        this.stringRedisTemplate.expire(key, SESSION_TTL);
+        String messagesKey = this.buildSessionMessagesKey(sessionId);
+        this.stringRedisTemplate.opsForList().rightPush(messagesKey, String.valueOf(messageId));
+        this.stringRedisTemplate.expire(messagesKey, SESSION_TTL);
+        try {
+            this.interviewMessageMapper.insertMessage(messageId, sessionId, "assistant", "QUESTION", 1, content, null, this.toDatabaseDateTime(createdAt, null));
+        }
+        catch (Exception ex) {
+            log.error("Failed to persist message to MySQL, messageId={}, sessionId={}, reason={}", new Object[]{messageId, sessionId, ex.getMessage()});
+        }
+    }
+
+    private void deleteTurnLock(Long sessionId, Integer turnNo) {
+        String key = SESSION_KEY_PREFIX + sessionId + ":turn-lock:" + turnNo;
+        this.stringRedisTemplate.delete(key);
+    }
+
+    private void persistMessage(Long sessionId, Long messageId, String role, String kind, Integer turnNo, String content, String reviewTitle, String reviewType, Boolean typing, String createdAt) {
+        this.persistMessage(sessionId, messageId, role, kind, turnNo, content, reviewTitle, reviewType, typing, createdAt, null);
+    }
+
+    private void persistMessage(Long sessionId, Long messageId, String role, String kind, Integer turnNo, String content, String reviewTitle, String reviewType, Boolean typing, String createdAt, Boolean degraded) {
+        String key = this.buildSessionMessageKey(sessionId, messageId);
+        HashMap<String, String> payload = new HashMap<String, String>();
+        payload.put("id", String.valueOf(messageId));
+        payload.put("sessionId", String.valueOf(sessionId));
+        payload.put("role", role);
+        payload.put("kind", kind);
+        payload.put("turnNo", String.valueOf(turnNo));
+        payload.put("content", content);
+        payload.put("contentFormat", "MARKDOWN");
+        String reviewContent = this.extractReviewContent(role, content);
+        if (reviewContent != null) {
+            payload.put(FIELD_REVIEW_CONTENT, reviewContent);
+        }
+        if (reviewTitle != null) {
+            payload.put("reviewTitle", reviewTitle);
+        }
+        if (reviewType != null) {
+            payload.put("reviewType", reviewType);
+        }
+        if (Boolean.TRUE.equals(degraded)) {
+            payload.put("degraded", "true");
+        }
+        payload.put("typing", String.valueOf(Boolean.TRUE.equals(typing)));
+        payload.put("createdAt", createdAt);
+        String messagesKey = this.buildSessionMessagesKey(sessionId);
+        byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        byte[] messagesKeyBytes = messagesKey.getBytes(StandardCharsets.UTF_8);
+        byte[] msgIdBytes = String.valueOf(messageId).getBytes(StandardCharsets.UTF_8);
+        LinkedHashMap<byte[], byte[]> hashPayload = new LinkedHashMap<byte[], byte[]>();
+        for (Map.Entry entry : payload.entrySet()) {
+            hashPayload.put(((String)entry.getKey()).getBytes(StandardCharsets.UTF_8), ((String)entry.getValue()).getBytes(StandardCharsets.UTF_8));
+        }
+        long ttlSeconds = SESSION_TTL.getSeconds();
+        this.stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+            connection.hMSet(keyBytes, hashPayload);
+            connection.expire(keyBytes, ttlSeconds);
+            connection.rPush(messagesKeyBytes, (byte[][])new byte[][]{msgIdBytes});
+            connection.expire(messagesKeyBytes, ttlSeconds);
+            return null;
+        });
+        try {
+            this.interviewMessageMapper.insertMessage(messageId, sessionId, role, kind, turnNo, content, this.extractReviewContent(role, content), this.toDatabaseDateTime(createdAt, null));
+        }
+        catch (Exception ex) {
+            log.error("Failed to persist message to MySQL, messageId={}, sessionId={}, reason={}", new Object[]{messageId, sessionId, ex.getMessage()});
+        }
+    }
+
     String extractReviewContent(String role, String content) {
         if (!"assistant".equals(role) || content == null) {
             return null;
         }
         String text = content.replace("\r\n", "\n");
-        int start = text.indexOf("### 回答点评");
+        int start = text.indexOf("### \u56de\u7b54\u70b9\u8bc4");
         if (start < 0) {
             return null;
         }
-        int bodyStart = start + "### 回答点评".length();
+        int bodyStart = start + "### \u56de\u7b54\u70b9\u8bc4".length();
         int end = text.length();
-        for (String marker : new String[]{"### 下一问", "### 面试总结"}) {
+        for (String marker : new String[]{"### \u4e0b\u4e00\u95ee", "### \u9762\u8bd5\u603b\u7ed3"}) {
             int idx = text.indexOf(marker, bodyStart);
-            if (idx >= 0 && idx < end) {
-                end = idx;
-            }
+            if (idx < 0 || idx >= end) continue;
+            end = idx;
         }
         String review = text.substring(bodyStart, end).trim();
         return review.isEmpty() ? null : review;
@@ -4724,33 +4234,22 @@ watch(
         firstMessage.setMessageId(messageId);
         firstMessage.setRole("assistant");
         firstMessage.setKind("QUESTION");
-        firstMessage.setTurnNo(1);
+        firstMessage.setTurnNo(Integer.valueOf(1));
         firstMessage.setContent(content);
         firstMessage.setCreatedAt(createdAt);
         return firstMessage;
     }
 
-    /**
-     * 阶段进度与时长预期（IM-07）。
-     *
-     * <p>综合面试固定 6 轮，阶段映射为「基础能力 1-2 / 项目经历 3-4 / 技术深挖 5 / 反问与总结 6」，
-     * 与算法模式的固定追问链路共用同一展示结构，前端不必为两种模式写两套进度条。</p>
-     */
     SessionStageFlow buildStageFlow(String mode, List<String> algoFlowSteps) {
-        return buildStageFlow(mode, algoFlowSteps, GENERAL_TOTAL_TURNS);
+        return this.buildStageFlow(mode, algoFlowSteps, 6);
     }
 
-    /**
-     * 阶段流程（T-14）：综合场次的预期轮次跟考纲走，降级时固定 6 轮。
-     */
     SessionStageFlow buildStageFlow(String mode, List<String> algoFlowSteps, Integer expectedTurns) {
         SessionStageFlow flow = new SessionStageFlow();
         if ("ALGORITHM".equals(mode)) {
-            List<String> steps = (algoFlowSteps == null || algoFlowSteps.isEmpty())
-                    ? DEFAULT_ALGO_FLOW_STEPS
-                    : algoFlowSteps;
-            List<Integer> map = new ArrayList<>();
-            for (int i = 1; i <= steps.size(); i++) {
+            List<String> steps = algoFlowSteps == null || algoFlowSteps.isEmpty() ? DEFAULT_ALGO_FLOW_STEPS : algoFlowSteps;
+            ArrayList<Integer> map = new ArrayList<Integer>();
+            for (int i = 1; i <= steps.size(); ++i) {
                 map.add(i);
             }
             flow.setSteps(steps);
@@ -4760,28 +4259,24 @@ watch(
             flow.setMaxMinutes(35);
             return flow;
         }
-        List<String> steps = new ArrayList<>(List.of("基础能力", "项目经历", "技术深挖", "反问与总结"));
-        int turns = expectedTurns == null || expectedTurns <= 0 ? GENERAL_TOTAL_TURNS : expectedTurns;
+        ArrayList<String> steps = new ArrayList<String>(List.of("\u57fa\u7840\u80fd\u529b", "\u9879\u76ee\u7ecf\u5386", "\u6280\u672f\u6df1\u6316", "\u53cd\u95ee\u4e0e\u603b\u7ed3"));
+        int turns = expectedTurns == null || expectedTurns <= 0 ? 6 : expectedTurns;
         flow.setSteps(steps);
-        flow.setTurnStageMap(buildTurnStageMap(turns));
+        flow.setTurnStageMap(this.buildTurnStageMap(turns));
         flow.setExpectedTurns(turns);
         flow.setMinMinutes(15);
         flow.setMaxMinutes(25);
         return flow;
     }
 
-    /**
-     * 轮次→阶段映射：6 轮沿用「基础能力×2 → 项目经历×2 → 技术深挖 → 反问与总结」，
-     * 其他轮数按比例分配，保证每轮都有阶段且阶段单调不减。
-     */
     List<Integer> buildTurnStageMap(int totalTurns) {
-        if (totalTurns == GENERAL_TOTAL_TURNS) {
-            return new ArrayList<>(List.of(1, 1, 2, 2, 3, 4));
+        if (totalTurns == 6) {
+            return new ArrayList<Integer>(List.of(Integer.valueOf(1), Integer.valueOf(1), Integer.valueOf(2), Integer.valueOf(2), Integer.valueOf(3), Integer.valueOf(4)));
         }
-        List<Integer> map = new ArrayList<>();
+        ArrayList<Integer> map = new ArrayList<Integer>();
         int turns = Math.max(1, totalTurns);
-        for (int turn = 1; turn <= turns; turn++) {
-            int stage = Math.min(4, ((turn - 1) * 4) / turns + 1);
+        for (int turn = 1; turn <= turns; ++turn) {
+            int stage = Math.min(4, (turn - 1) * 4 / turns + 1);
             map.add(stage);
         }
         return map;
@@ -4804,46 +4299,46 @@ watch(
         }
         InterviewSessionDetailResponse.AlgoFlow flow = new InterviewSessionDetailResponse.AlgoFlow();
         flow.setEnabled(true);
-        flow.setSteps(parseAlgoFlowSteps(stepsValue));
-        Integer currentStep = parseInteger(currentStepValue);
+        flow.setSteps(this.parseAlgoFlowSteps(stepsValue));
+        Integer currentStep = this.parseInteger(currentStepValue);
         flow.setCurrentStep(currentStep == null || currentStep < 1 ? 1 : currentStep);
         return flow;
     }
 
     private String resolveResumeContext(Long userId, CreateInterviewSessionRequest request) {
-        String extractedResumeText = trimToNull(request.getExtractedResumeText());
-        String resumeText = trimToNull(request.getResumeText());
         String baseContext;
+        String extractedResumeText = this.trimToNull(request.getExtractedResumeText());
+        String resumeText = this.trimToNull(request.getResumeText());
         if (extractedResumeText != null) {
             baseContext = extractedResumeText;
         } else {
-            String resumeFileId = trimToNull(request.getResumeFileId());
+            String parsed;
+            Map fileData;
+            String resumeFileId = this.trimToNull(request.getResumeFileId());
             if (resumeFileId == null) {
-                // FR-02：简历仅综合模式必填，算法方向以算法方向为必填项
-                if ("ALGORITHM".equalsIgnoreCase(trimToNull(request.getMode()))) {
+                if ("ALGORITHM".equalsIgnoreCase(this.trimToNull(request.getMode()))) {
                     return resumeText;
                 }
-                throw new BusinessException("请上传简历文件");
+                throw new BusinessException("\u8bf7\u4e0a\u4f20\u7b80\u5386\u6587\u4ef6");
             }
-            // 11-D：文件归属、空内容与解析状态都在服务端校验，不能只靠前端拦截
-            Map<Object, Object> fileData;
             try {
-                fileData = stringRedisTemplate.opsForHash().entries(RESUME_FILE_KEY_PREFIX + resumeFileId);
-            } catch (Exception ex) {
-                log.warn("Failed to read resume file context. userId={}, resumeFileId={}", userId, resumeFileId, ex);
-                throw new BusinessException("简历文件读取失败，请重新上传");
+                fileData = this.stringRedisTemplate.opsForHash().entries((RESUME_FILE_KEY_PREFIX + resumeFileId));
+            }
+            catch (Exception ex) {
+                log.warn("Failed to read resume file context. userId={}, resumeFileId={}", new Object[]{userId, resumeFileId, ex});
+                throw new BusinessException("\u7b80\u5386\u6587\u4ef6\u8bfb\u53d6\u5931\u8d25\uff0c\u8bf7\u91cd\u65b0\u4e0a\u4f20");
             }
             if (fileData == null || fileData.isEmpty()) {
-                throw new BusinessException("简历文件不存在或已过期");
+                throw new BusinessException("\u7b80\u5386\u6587\u4ef6\u4e0d\u5b58\u5728\u6216\u5df2\u8fc7\u671f");
             }
             Object owner = fileData.get("userId");
             if (owner == null || userId == null || !userId.toString().equals(owner.toString())) {
-                throw new BusinessException(403, "无权使用该简历文件");
+                throw new BusinessException(403, "\u65e0\u6743\u4f7f\u7528\u8be5\u7b80\u5386\u6587\u4ef6");
             }
             Object text = fileData.get("extractedText");
-            String parsed = text == null ? "" : text.toString().trim();
+            String string = parsed = text == null ? "" : text.toString().trim();
             if (parsed.isEmpty()) {
-                throw new BusinessException("简历文件未解析出可用文本，请重新上传或手动填写简历内容");
+                throw new BusinessException("\u7b80\u5386\u6587\u4ef6\u672a\u89e3\u6790\u51fa\u53ef\u7528\u6587\u672c\uff0c\u8bf7\u91cd\u65b0\u4e0a\u4f20\u6216\u624b\u52a8\u586b\u5199\u7b80\u5386\u5185\u5bb9");
             }
             baseContext = parsed;
         }
@@ -4857,241 +4352,219 @@ watch(
     }
 
     private String normalizeMode(String mode) {
-        String value = trimToNull(mode);
+        String value = this.trimToNull(mode);
         if (value == null) {
-            throw new BusinessException("参数错误：mode 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1amode \u4e0d\u80fd\u4e3a\u7a7a");
         }
         String upper = value.toUpperCase(Locale.ROOT);
         if (!"COMPREHENSIVE".equals(upper) && !"ALGORITHM".equals(upper)) {
-            throw new BusinessException("参数错误：mode 仅支持 COMPREHENSIVE/ALGORITHM");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1amode \u4ec5\u652f\u6301 COMPREHENSIVE/ALGORITHM");
         }
         return upper;
     }
 
     private String normalizeStyle(String style) {
-        String value = trimToNull(style);
+        String value = this.trimToNull(style);
         if (value == null) {
-            throw new BusinessException("参数错误：style 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1astyle \u4e0d\u80fd\u4e3a\u7a7a");
         }
         String upper = value.toUpperCase(Locale.ROOT);
         if (!"GUIDED".equals(upper) && !"PRESSURE".equals(upper)) {
-            throw new BusinessException("参数错误：style 仅支持 GUIDED/PRESSURE");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1astyle \u4ec5\u652f\u6301 GUIDED/PRESSURE");
         }
         return upper;
     }
 
     private String resolveJobTitle(String mode, String jobTitle, String algorithmDirection) {
-        String normalized = trimToNull(jobTitle);
+        String normalized = this.trimToNull(jobTitle);
         if (normalized != null) {
             return normalized;
         }
         if ("ALGORITHM".equals(mode)) {
-            String direction = defaultString(trimToNull(algorithmDirection), "通用算法");
-            return direction + "专项面试";
+            String direction = this.defaultString(this.trimToNull(algorithmDirection), "\u901a\u7528\u7b97\u6cd5");
+            return direction + "\u4e13\u9879\u9762\u8bd5";
         }
-        throw new BusinessException("请填写意向岗位");
+        throw new BusinessException("\u8bf7\u586b\u5199\u610f\u5411\u5c97\u4f4d");
     }
 
     private String resolveJdText(String mode, String jdText, String algorithmDirection) {
-        String normalized = trimToNull(jdText);
+        String normalized = this.trimToNull(jdText);
         if (normalized != null) {
             return normalized;
         }
         if ("ALGORITHM".equals(mode)) {
-            String direction = defaultString(trimToNull(algorithmDirection), "通用算法");
-            return "重点考察" + direction + "方向的题目建模、复杂度分析、边界处理与变式迁移能力。";
+            String direction = this.defaultString(this.trimToNull(algorithmDirection), "\u901a\u7528\u7b97\u6cd5");
+            return "\u91cd\u70b9\u8003\u5bdf" + direction + "\u65b9\u5411\u7684\u9898\u76ee\u5efa\u6a21\u3001\u590d\u6742\u5ea6\u5206\u6790\u3001\u8fb9\u754c\u5904\u7406\u4e0e\u53d8\u5f0f\u8fc1\u79fb\u80fd\u529b\u3002";
         }
-        throw new BusinessException("请填写岗位要求");
+        throw new BusinessException("\u8bf7\u586b\u5199\u5c97\u4f4d\u8981\u6c42");
     }
 
     private List<String> resolveAlgoFlowSteps(String mode, String style, String algorithmDirection) {
         if (!"ALGORITHM".equals(mode)) {
             return List.of();
         }
-        String direction = trimToNull(algorithmDirection);
+        String direction = this.trimToNull(algorithmDirection);
         if (direction == null) {
-            throw new BusinessException("参数错误：algorithmDirection 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1aalgorithmDirection \u4e0d\u80fd\u4e3a\u7a7a");
         }
         try {
-            List<String> steps = deepSeekService.generateAlgorithmFlowSteps(direction, style);
+            List<String> steps = this.deepSeekService.generateAlgorithmFlowSteps(direction, style);
             if (steps != null && !steps.isEmpty()) {
                 return steps;
             }
-        } catch (Exception ignored) {
         }
-        return buildLocalAlgoFlowSteps(direction);
+        catch (Exception exception) {
+            // empty catch block
+        }
+        return this.buildLocalAlgoFlowSteps(direction);
     }
 
     private List<String> buildLocalAlgoFlowSteps(String algorithmDirection) {
-        List<String> directions = parseAlgorithmDirections(algorithmDirection);
-        String topic = directions.isEmpty() ? "算法基础" : directions.get(0);
-        String allTopics = directions.isEmpty() ? "算法基础" : String.join("、", directions);
-        return List.of(
-                "请先确认你在" + allTopics + "上的做题策略与常用解题框架",
-                "请围绕" + topic + "给出一题朴素解法并说明关键思路",
-                "请继续优化该解法并解释时间复杂度与空间复杂度",
-                "请补充边界输入、异常场景与可验证测试用例",
-                "请给出" + topic + "同类变式题的迁移方法与取舍依据"
-        );
+        List<String> directions = this.parseAlgorithmDirections(algorithmDirection);
+        String topic = directions.isEmpty() ? "\u7b97\u6cd5\u57fa\u7840" : directions.get(0);
+        String allTopics = directions.isEmpty() ? "\u7b97\u6cd5\u57fa\u7840" : String.join((CharSequence)"\u3001", directions);
+        return List.of("\u8bf7\u5148\u786e\u8ba4\u4f60\u5728" + allTopics + "\u4e0a\u7684\u505a\u9898\u7b56\u7565\u4e0e\u5e38\u7528\u89e3\u9898\u6846\u67b6", "\u8bf7\u56f4\u7ed5" + topic + "\u7ed9\u51fa\u4e00\u9898\u6734\u7d20\u89e3\u6cd5\u5e76\u8bf4\u660e\u5173\u952e\u601d\u8def", "\u8bf7\u7ee7\u7eed\u4f18\u5316\u8be5\u89e3\u6cd5\u5e76\u89e3\u91ca\u65f6\u95f4\u590d\u6742\u5ea6\u4e0e\u7a7a\u95f4\u590d\u6742\u5ea6", "\u8bf7\u8865\u5145\u8fb9\u754c\u8f93\u5165\u3001\u5f02\u5e38\u573a\u666f\u4e0e\u53ef\u9a8c\u8bc1\u6d4b\u8bd5\u7528\u4f8b", "\u8bf7\u7ed9\u51fa" + topic + "\u540c\u7c7b\u53d8\u5f0f\u9898\u7684\u8fc1\u79fb\u65b9\u6cd5\u4e0e\u53d6\u820d\u4f9d\u636e");
     }
 
     private List<String> parseAlgorithmDirections(String raw) {
-        String normalized = trimToNull(raw);
+        String normalized = this.trimToNull(raw);
         if (normalized == null) {
             return List.of();
         }
-        String[] parts = normalized.split("[，,、/\\s]+");
-        List<String> result = new ArrayList<>();
+        String[] parts = normalized.split("[\uff0c,\u3001/\\s]+");
+        ArrayList<String> result = new ArrayList<String>();
         for (String part : parts) {
-            String value = trimToNull(part);
-            if (value == null || result.contains(value)) {
-                continue;
-            }
+            String value = this.trimToNull(part);
+            if (value == null || result.contains(value)) continue;
             result.add(value);
-            if (result.size() >= 6) {
-                break;
-            }
+            if (result.size() >= 6) break;
         }
         return result;
     }
 
-    /**
-     * 开场说明的三段式与时长描述（T-07）。开场文案、模板降级、欢迎语胶囊共用这一份，
-     * 避免「说的是 6 轮，实际跑 8 轮」这类口径漂移。
-     */
     String buildOpeningPlan(String mode, SessionStageFlow stageFlow) {
-        return buildOpeningPlan(mode, stageFlow, null);
+        return this.buildOpeningPlan(mode, stageFlow, null);
     }
 
-    /**
-     * 开场说明里的轮数（T-12）：有计划轮次时用计划值，避免开场说 6 轮实际跑 4 轮。
-     */
     String buildOpeningPlan(String mode, SessionStageFlow stageFlow, Integer plannedTurns) {
-        int turns = plannedTurns != null && plannedTurns > 0
-                ? plannedTurns
-                : (stageFlow == null || stageFlow.getExpectedTurns() == null
-                        ? GENERAL_TOTAL_TURNS : stageFlow.getExpectedTurns());
+        int maxMinutes;
+        int turns = plannedTurns != null && plannedTurns > 0 ? plannedTurns : (stageFlow == null || stageFlow.getExpectedTurns() == null ? 6 : stageFlow.getExpectedTurns());
         int minMinutes = stageFlow == null || stageFlow.getMinMinutes() == null ? 15 : stageFlow.getMinMinutes();
-        int maxMinutes = stageFlow == null || stageFlow.getMaxMinutes() == null ? 25 : stageFlow.getMaxMinutes();
+        int n = maxMinutes = stageFlow == null || stageFlow.getMaxMinutes() == null ? 25 : stageFlow.getMaxMinutes();
         if ("ALGORITHM".equals(mode)) {
-            return "开场与方向确认、逐层追问解法与复杂度、最后给出变式迁移建议三个阶段，共 " + turns
-                    + " 步，预计 " + minMinutes + "-" + maxMinutes + " 分钟";
+            return "\u5f00\u573a\u4e0e\u65b9\u5411\u786e\u8ba4\u3001\u9010\u5c42\u8ffd\u95ee\u89e3\u6cd5\u4e0e\u590d\u6742\u5ea6\u3001\u6700\u540e\u7ed9\u51fa\u53d8\u5f0f\u8fc1\u79fb\u5efa\u8bae\u4e09\u4e2a\u9636\u6bb5\uff0c\u5171 " + turns + " \u6b65\uff0c\u9884\u8ba1 " + minMinutes + "-" + maxMinutes + " \u5206\u949f";
         }
-        return "开场与自我介绍、项目与技术追问、反问收尾三个阶段，约 " + turns
-                + " 轮，预计 " + minMinutes + "-" + maxMinutes + " 分钟";
+        return "\u5f00\u573a\u4e0e\u81ea\u6211\u4ecb\u7ecd\u3001\u9879\u76ee\u4e0e\u6280\u672f\u8ffd\u95ee\u3001\u53cd\u95ee\u6536\u5c3e\u4e09\u4e2a\u9636\u6bb5\uff0c\u7ea6 " + turns + " \u8f6e\uff0c\u9884\u8ba1 " + minMinutes + "-" + maxMinutes + " \u5206\u949f";
     }
 
     private String buildWelcomeText(String mode, String style, InterviewScene scene, SessionStageFlow stageFlow) {
-        String modeText = "ALGORITHM".equals(mode) ? "算法专项模拟面试" : "综合能力模拟面试";
-        String styleText = "PRESSURE".equals(style) ? "压力风格" : "引导风格";
-        int turns = stageFlow == null || stageFlow.getExpectedTurns() == null
-                ? GENERAL_TOTAL_TURNS : stageFlow.getExpectedTurns();
-        String unit = "ALGORITHM".equals(mode) ? " 步" : " 轮";
-        return scene.summary() + " · " + modeText + "（" + styleText + "）· 约 " + turns + unit;
+        String modeText = "ALGORITHM".equals(mode) ? "\u7b97\u6cd5\u4e13\u9879\u6a21\u62df\u9762\u8bd5" : "\u7efc\u5408\u80fd\u529b\u6a21\u62df\u9762\u8bd5";
+        String styleText = "PRESSURE".equals(style) ? "\u538b\u529b\u98ce\u683c" : "\u5f15\u5bfc\u98ce\u683c";
+        int turns = stageFlow == null || stageFlow.getExpectedTurns() == null ? 6 : stageFlow.getExpectedTurns();
+        String unit = "ALGORITHM".equals(mode) ? " \u6b65" : " \u8f6e";
+        return scene.summary() + " \u00b7 " + modeText + "\uff08" + styleText + "\uff09\u00b7 \u7ea6 " + turns + unit;
     }
 
-    /**
-     * 模板降级路径：与 AI 开场保持同一结构（自我介绍 + 三段流程 + 轮次时长 + 第一问）。
-     */
-    private String buildFirstQuestion(String mode, String jobTitle, String style, List<String> algoFlowSteps,
-                                      InterviewScene scene, String openingBrief) {
+    private String buildFirstQuestion(String mode, String jobTitle, String style, List<String> algoFlowSteps, InterviewScene scene, String openingBrief) {
         if ("ALGORITHM".equals(mode)) {
-            String firstStep = algoFlowSteps.isEmpty() ? "请先介绍你最熟悉的一类算法题，并说明朴素解法。" : algoFlowSteps.get(0);
-            String intro = "我是本场算法面试官，今天按" + scene.summary() + "的场景带你过一遍算法面试。"
-                    + "本场分" + openingBrief + "。";
+            String firstStep = algoFlowSteps.isEmpty() ? "\u8bf7\u5148\u4ecb\u7ecd\u4f60\u6700\u719f\u6089\u7684\u4e00\u7c7b\u7b97\u6cd5\u9898\uff0c\u5e76\u8bf4\u660e\u6734\u7d20\u89e3\u6cd5\u3002" : algoFlowSteps.get(0);
+            String intro = "\u6211\u662f\u672c\u573a\u7b97\u6cd5\u9762\u8bd5\u5b98\uff0c\u4eca\u5929\u6309" + scene.summary() + "\u7684\u573a\u666f\u5e26\u4f60\u8fc7\u4e00\u904d\u7b97\u6cd5\u9762\u8bd5\u3002\u672c\u573a\u5206" + openingBrief + "\u3002";
             if ("PRESSURE".equals(style)) {
-                return intro + "我们直接开始，第 1 步：" + firstStep + "。请给出可验证的结论。";
+                return intro + "\u6211\u4eec\u76f4\u63a5\u5f00\u59cb\uff0c\u7b2c 1 \u6b65\uff1a" + firstStep + "\u3002\u8bf7\u7ed9\u51fa\u53ef\u9a8c\u8bc1\u7684\u7ed3\u8bba\u3002";
             }
-            return intro + "我们先从算法热身开始，第 1 步：" + firstStep;
+            return intro + "\u6211\u4eec\u5148\u4ece\u7b97\u6cd5\u70ed\u8eab\u5f00\u59cb\uff0c\u7b2c 1 \u6b65\uff1a" + firstStep;
         }
-        String intro = "我是本场面试官，今天按" + scene.summary() + "的场景模拟" + jobTitle + "的面试。"
-                + "本场分" + openingBrief + "。";
+        String intro = "\u6211\u662f\u672c\u573a\u9762\u8bd5\u5b98\uff0c\u4eca\u5929\u6309" + scene.summary() + "\u7684\u573a\u666f\u6a21\u62df" + jobTitle + "\u7684\u9762\u8bd5\u3002\u672c\u573a\u5206" + openingBrief + "\u3002";
         if ("PRESSURE".equals(style)) {
-            return intro + "不寒暄，直接开始：请用 60 秒自我介绍，并说明你最能证明胜任该岗位的项目成果。";
+            return intro + "\u4e0d\u5bd2\u6684\uff0c\u76f4\u63a5\u5f00\u59cb\uff1a\u8bf7\u7528 60 \u79d2\u81ea\u6211\u4ecb\u7ecd\uff0c\u5e76\u8bf4\u660e\u4f60\u6700\u80fd\u8bc1\u660e\u80dc\u4efb\u8be5\u5c97\u4f4d\u7684\u9879\u76ee\u6210\u679c\u3002";
         }
-        return intro + "现在开始，第一问：先做一个简短自我介绍，并谈谈与你岗位最匹配的经历。";
+        return intro + "\u73b0\u5728\u5f00\u59cb\uff0c\u7b2c\u4e00\u95ee\uff1a\u5148\u505a\u4e00\u4e2a\u7b80\u77ed\u81ea\u6211\u4ecb\u7ecd\uff0c\u5e76\u8c08\u8c08\u4e0e\u4f60\u5c97\u4f4d\u6700\u5339\u914d\u7684\u7ecf\u5386\u3002";
     }
 
-    /**
-     * 模型偶尔会输出列表或标题，开场要求是一段自然语言（T-07），这里统一剥离符号。
-     */
     String sanitizeOpening(String raw) {
-        String text = trimToNull(raw);
+        String text = this.trimToNull(raw);
         if (text == null) {
             return null;
         }
         StringBuilder sb = new StringBuilder();
         for (String line : text.split("\\r?\\n")) {
-            String cleaned = line.replaceFirst("^\\s*(?:[-*•·]+|\\d+[.)、]|#{1,6})\\s*", "").trim();
-            if (cleaned.isEmpty()) {
-                continue;
-            }
+            String cleaned = line.replaceFirst("^\\s*(?:[-*\u2022\u00b7]+|\\d+[.)\u3001]|#{1,6})\\s*", "").trim();
+            if (cleaned.isEmpty()) continue;
             sb.append(cleaned);
         }
-        String result = sb.toString()
-                .replace("**", "")
-                .replaceAll("\\s{2,}", " ")
-                .trim();
+        String result = sb.toString().replace("**", "").replaceAll("\\s{2,}", " ").trim();
         return result.isEmpty() ? null : result;
     }
 
     private String buildSessionCode(LocalDateTime now, Long sessionId) {
         String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        long suffix = sessionId % 1000;
+        long suffix = sessionId % 1000L;
         return "IM-" + date + "-" + String.format("%03d", suffix);
     }
 
     private void writeSessionPatch(Long sessionId, Map<String, String> patch) {
-        stringRedisTemplate.opsForHash().putAll(SESSION_KEY_PREFIX + sessionId, patch);
-        persistRuntimePatch(sessionId, patch);
+        this.stringRedisTemplate.opsForHash().putAll((SESSION_KEY_PREFIX + sessionId), patch);
+        this.persistRuntimePatch(sessionId, patch);
     }
 
     private void persistRuntimePatch(Long sessionId, Map<String, String> patch) {
-        Map<String, String> runtime = new LinkedHashMap<>();
+        LinkedHashMap<String, String> runtime = new LinkedHashMap<String, String>();
         for (Map.Entry<String, String> item : patch.entrySet()) {
             String field = item.getKey();
-            if (item.getValue() != null && (field.startsWith("ff") || field.startsWith("turnAbility:") || field.startsWith(FIELD_DURATION_PREFIX)
-                    || field.startsWith(FIELD_ACTION_USED_PREFIX) || field.startsWith(FIELD_REVIEW_CAP_PREFIX)
-                    || List.of("currentTurn", "algoFlowSteps", "algoCurrentStep", "algorithmDirection",
-                    "coverageDriven", "precheckStatus", "precheckQuestions", "precheckSkipped",
-                    "precheckCommitted", "retrainAbility").contains(field))) runtime.put(field, item.getValue());
+            if (item.getValue() == null || !field.startsWith("ff") && !field.startsWith("turnAbility:") && !field.startsWith(FIELD_DURATION_PREFIX) && !field.startsWith(FIELD_ACTION_USED_PREFIX) && !field.startsWith(FIELD_REVIEW_CAP_PREFIX) && !List.of("currentTurn", "algoFlowSteps", "algoCurrentStep", "algorithmDirection", FIELD_COVERAGE_DRIVEN, "precheckStatus", FIELD_PRECHECK_QUESTIONS, "precheckSkipped", "precheckCommitted", FIELD_RETRAIN_ABILITY).contains(field)) continue;
+            runtime.put(field, item.getValue());
         }
-        if (runtime.isEmpty()) return;
+        if (runtime.isEmpty()) {
+            return;
+        }
         try {
-            interviewSessionMapper.patchRuntimeState(sessionId, serializeJson(runtime));
-        } catch (Exception ex) {
+            this.interviewSessionMapper.patchRuntimeState(sessionId, this.serializeJson(runtime));
+        }
+        catch (Exception ex) {
             log.error("Failed to persist interview runtime state. sessionId={}", sessionId, ex);
         }
     }
 
     private void restoreRuntimeState(Long sessionId, Map<String, Object> row, Map<String, String> rebuilt) {
-        String raw = trimToNull(asString(row.get("runtime_state_json")));
+        String raw = this.trimToNull(this.asString(row.get("runtime_state_json")));
         if (raw != null) {
             try {
-                Map<String, String> runtime = objectMapper.readValue(raw, new TypeReference<Map<String, String>>() {});
+                Map runtime = (Map)this.objectMapper.readValue(raw, (TypeReference)new TypeReference<Map<String, String>>(){});
                 rebuilt.putAll(runtime);
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 log.warn("Invalid runtime snapshot, reconstruct from messages. sessionId={}", sessionId);
             }
         }
         if (!rebuilt.containsKey("currentTurn") || raw == null) {
-            int maxAnswered = 0, hint = 0, rephrase = 0;
-            List<Map<String, Object>> messages = interviewMessageMapper.selectMessagesBySessionId(sessionId);
-            if (messages != null) for (Map<String, Object> msg : messages) {
-                Integer turn = ServiceUtils.toIntegerOrNull(msg.get("turn_no"));
-                if ("user".equals(asString(msg.get("role"))) && turn != null) maxAnswered = Math.max(maxAnswered, turn);
-                String kind = asString(msg.get("kind"));
-                if (ACTION_HINT.equals(kind)) hint++;
-                if (ACTION_REPHRASE.equals(kind)) rephrase++;
-                if ((ACTION_HINT.equals(kind) || ACTION_REPHRASE.equals(kind)) && turn != null)
+            int maxAnswered = 0;
+            int hint = 0;
+            int rephrase = 0;
+            List<Map<String, Object>> messages = this.interviewMessageMapper.selectMessagesBySessionId(sessionId);
+            if (messages != null) {
+                for (Map<String, Object> msg : messages) {
+                    String kind;
+                    Integer turn = ServiceUtils.toIntegerOrNull(msg.get("turn_no"));
+                    if ("user".equals(this.asString(msg.get("role"))) && turn != null) {
+                        maxAnswered = Math.max(maxAnswered, turn);
+                    }
+                    if (ACTION_HINT.equals(kind = this.asString(msg.get("kind")))) {
+                        ++hint;
+                    }
+                    if (ACTION_REPHRASE.equals(kind)) {
+                        ++rephrase;
+                    }
+                    if (!ACTION_HINT.equals(kind) && !ACTION_REPHRASE.equals(kind) || turn == null) continue;
                     rebuilt.put(FIELD_REVIEW_CAP_PREFIX + turn, REVIEW_TYPE_IMPROVE);
+                }
             }
             rebuilt.put("currentTurn", String.valueOf(maxAnswered + 1));
-            rebuilt.put(FIELD_ACTION_USED_PREFIX + "hint", String.valueOf(hint));
-            rebuilt.put(FIELD_ACTION_USED_PREFIX + "rephrase", String.valueOf(rephrase));
+            rebuilt.put("actionUsed:hint", String.valueOf(hint));
+            rebuilt.put("actionUsed:rephrase", String.valueOf(rephrase));
             if ("ALGORITHM".equals(rebuilt.get("mode"))) {
-                if (parseAlgoFlowSteps(rebuilt.get("algoFlowSteps")).isEmpty())
-                    rebuilt.put("algoFlowSteps", serializeJson(DEFAULT_ALGO_FLOW_STEPS));
+                if (this.parseAlgoFlowSteps(rebuilt.get("algoFlowSteps")).isEmpty()) {
+                    rebuilt.put("algoFlowSteps", this.serializeJson(DEFAULT_ALGO_FLOW_STEPS));
+                }
                 rebuilt.put("algoCurrentStep", String.valueOf(Math.min(maxAnswered + 1, DEFAULT_ALGO_FLOW_STEPS.size())));
             }
         }
@@ -5237,20 +4710,20 @@ watch(
 
     private InterviewSessionMessageResponse buildSessionMessageResponse(Map<Object, Object> messageData, Long fallbackMessageId) {
         InterviewSessionMessageResponse response = new InterviewSessionMessageResponse();
-        Long messageId = parseLong(messageData.get("id"));
+        Long messageId = this.parseLong(messageData.get("id"));
         response.setId(messageId == null ? fallbackMessageId : messageId);
-        response.setRole(asString(messageData.get("role")));
-        response.setKind(asString(messageData.get("kind")));
-        response.setTurnNo(parseInteger(messageData.get("turnNo")));
-        response.setContent(asString(messageData.get("content")));
-        response.setContentFormat(defaultString(asString(messageData.get("contentFormat")), "MARKDOWN"));
-        response.setReviewTitle(asString(messageData.get("reviewTitle")));
-        response.setReviewType(asString(messageData.get("reviewType")));
-        response.setReviewContent(asString(messageData.get("reviewContent")));
-        Boolean typing = parseBoolean(messageData.get("typing"));
+        response.setRole(this.asString(messageData.get("role")));
+        response.setKind(this.asString(messageData.get("kind")));
+        response.setTurnNo(this.parseInteger(messageData.get("turnNo")));
+        response.setContent(this.asString(messageData.get("content")));
+        response.setContentFormat(this.defaultString(this.asString(messageData.get("contentFormat")), "MARKDOWN"));
+        response.setReviewTitle(this.asString(messageData.get("reviewTitle")));
+        response.setReviewType(this.asString(messageData.get("reviewType")));
+        response.setReviewContent(this.asString(messageData.get(FIELD_REVIEW_CONTENT)));
+        Boolean typing = this.parseBoolean(messageData.get("typing"));
         response.setTyping(typing == null ? Boolean.FALSE : typing);
-        response.setDegraded(parseBoolean(messageData.get("degraded")));
-        response.setCreatedAt(asString(messageData.get("createdAt")));
+        response.setDegraded(this.parseBoolean(messageData.get("degraded")));
+        response.setCreatedAt(this.asString(messageData.get("createdAt")));
         return response;
     }
 
@@ -5259,7 +4732,7 @@ watch(
             return 30;
         }
         if (limit <= 0 || limit > 100) {
-            throw new BusinessException("参数错误：limit 取值范围为 1-100");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1alimit \u53d6\u503c\u8303\u56f4\u4e3a 1-100");
         }
         return limit;
     }
@@ -5272,27 +4745,23 @@ watch(
         return SESSION_KEY_PREFIX + sessionId + ":message:" + messageId;
     }
 
-
     private Long nextMessageId() {
-        Long messageId = stringRedisTemplate.opsForValue().increment(MESSAGE_ID_KEY);
+        Long messageId = this.stringRedisTemplate.opsForValue().increment(MESSAGE_ID_KEY);
         if (messageId == null) {
-            throw new BusinessException(500, "服务器内部错误");
+            throw new BusinessException(500, "\u670d\u52a1\u5668\u5185\u90e8\u9519\u8bef");
         }
         return messageId;
     }
 
-    /**
-     * 只有在「本轮已产出并落库」后才写幂等键（IM-06）。
-     * 这样客户端断连、本轮无产出时重提不会被误判为「请求已处理」。
-     */
     private boolean hasProcessedRequest(Long sessionId, Integer turnNo, String requestId) {
         if (requestId == null || turnNo == null) {
             return false;
         }
         try {
             String idempotencyKey = SESSION_KEY_PREFIX + sessionId + ":idempotency:" + turnNo + ":" + requestId;
-            return Boolean.TRUE.equals(stringRedisTemplate.hasKey(idempotencyKey));
-        } catch (Exception ex) {
+            return Boolean.TRUE.equals(this.stringRedisTemplate.hasKey(idempotencyKey));
+        }
+        catch (Exception ex) {
             return false;
         }
     }
@@ -5303,162 +4772,130 @@ watch(
         }
         try {
             String idempotencyKey = SESSION_KEY_PREFIX + sessionId + ":idempotency:" + turnNo + ":" + requestId;
-            stringRedisTemplate.opsForValue().set(idempotencyKey, "1", Duration.ofMinutes(5));
-        } catch (Exception ex) {
-            log.warn("Failed to remember requestId. sessionId={}, turnNo={}", sessionId, turnNo, ex);
+            this.stringRedisTemplate.opsForValue().set(idempotencyKey, "1", Duration.ofMinutes(5L));
+        }
+        catch (Exception ex) {
+            log.warn("Failed to remember requestId. sessionId={}, turnNo={}", new Object[]{sessionId, turnNo, ex});
         }
     }
 
-    /**
-     * 断连重试时同一轮次可能重复提交相同回答，避免重复落库。
-     */
     private boolean isAnswerAlreadyPersisted(Long userId, Long sessionId, Integer turnNo, String answerContent) {
         try {
-            List<InterviewSessionMessageResponse> recent = getSessionMessages(userId, sessionId, null, 10);
-            for (int i = recent.size() - 1; i >= 0; i--) {
+            List<InterviewSessionMessageResponse> recent = this.getSessionMessages(userId, sessionId, null, 10);
+            for (int i = recent.size() - 1; i >= 0; --i) {
                 InterviewSessionMessageResponse msg = recent.get(i);
-                if (!"user".equals(msg.getRole())) {
-                    continue;
-                }
-                if (!turnNo.equals(msg.getTurnNo())) {
-                    continue;
-                }
-                return defaultString(msg.getContent(), "").trim().equals(answerContent.trim());
+                if (!"user".equals(msg.getRole()) || !turnNo.equals(msg.getTurnNo())) continue;
+                return this.defaultString(msg.getContent(), "").trim().equals(answerContent.trim());
             }
-        } catch (Exception ex) {
-            log.warn("Failed to check duplicated answer. sessionId={}, turnNo={}", sessionId, turnNo, ex);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to check duplicated answer. sessionId={}, turnNo={}", new Object[]{sessionId, turnNo, ex});
         }
         return false;
     }
 
-    /**
-     * 客户端断开（切后台/切网络/锁屏）时的兜底（IM-06）：
-     * - 已收到部分内容 → 落库并标注「已中断」，推进轮次，避免用户卡在死循环；
-     * - 完全没有内容 → 不落库、不推进轮次，仅释放轮次锁，允许以原 turnNo 重新生成。
-     */
-    private void handleClientDisconnect(Long sessionId, Map<Object, Object> sessionData, String partialContent,
-                                        Integer currentTurnNo, Integer algoStep, String mode,
-                                        List<String> algoFlowSteps, String nowText, String answerContent,
-                                        String requestId) {
-        String partial = trimToNull(parseTurnOutcome(partialContent).content());
+    private void handleClientDisconnect(Long sessionId, Map<Object, Object> sessionData, String partialContent, Integer currentTurnNo, Integer algoStep, String mode, List<String> algoFlowSteps, String nowText, String answerContent, String requestId) {
+        String partial = this.trimToNull(this.parseTurnOutcome(partialContent).content());
         if (partial == null) {
-            // 无产出：释放锁即可，不写幂等键，允许前端立即重试
-            deleteTurnLock(sessionId, currentTurnNo);
-            log.info("Client disconnected without content, turn released for retry. sessionId={}, turnNo={}",
-                    sessionId, currentTurnNo);
+            this.deleteTurnLock(sessionId, currentTurnNo);
+            log.info("Client disconnected without content, turn released for retry. sessionId={}, turnNo={}", sessionId, currentTurnNo);
             return;
         }
         Integer nextTurnNo = currentTurnNo + 1;
-        String content = partial + "\n\n（本轮 AI 输出已中断，以上为已生成内容；可继续下一轮或稍后重试）";
-        Long assistantMessageId = nextMessageId();
-        persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, content,
-                null, null, false, nowText, true);
-        if (!isSessionFinished(sessionId)) {
-            updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
+        String content = partial + "\n\n\uff08\u672c\u8f6e AI \u8f93\u51fa\u5df2\u4e2d\u65ad\uff0c\u4ee5\u4e0a\u4e3a\u5df2\u751f\u6210\u5185\u5bb9\uff1b\u53ef\u7ee7\u7eed\u4e0b\u4e00\u8f6e\u6216\u7a0d\u540e\u91cd\u8bd5\uff09";
+        Long assistantMessageId = this.nextMessageId();
+        this.persistMessage(sessionId, assistantMessageId, "assistant", "ASSISTANT", nextTurnNo, content, null, null, false, nowText, true);
+        if (!this.isSessionFinished(sessionId)) {
+            this.updateSessionProgress(sessionId, nextTurnNo, algoStep, false, nowText, mode);
         }
-        deleteTurnLock(sessionId, currentTurnNo);
-        rememberRequestId(sessionId, currentTurnNo, requestId);
-        log.info("Interrupted turn persisted. sessionId={}, turnNo={}, length={}",
-                sessionId, currentTurnNo, partial.length());
+        this.deleteTurnLock(sessionId, currentTurnNo);
+        this.rememberRequestId(sessionId, currentTurnNo, requestId);
+        log.info("Interrupted turn persisted. sessionId={}, turnNo={}, length={}", new Object[]{sessionId, currentTurnNo, partial.length()});
     }
 
-    /**
-     * 降级点评文案：AI 点评不可用时使用，只说明状态，不输出任何质量结论。
-     * 严禁在此出现长度、格式、分点等与语义无关的「伪评价」。
-     */
     private String buildDegradedReviewContent(Integer turnNo) {
-        return "第 " + turnNo + " 轮点评：本轮 AI 点评暂不可用，你的回答已完整保留，可稍后重试或直接继续作答。";
+        return "\u7b2c " + turnNo + " \u8f6e\u70b9\u8bc4\uff1a\u672c\u8f6e AI \u70b9\u8bc4\u6682\u4e0d\u53ef\u7528\uff0c\u4f60\u7684\u56de\u7b54\u5df2\u5b8c\u6574\u4fdd\u7559\uff0c\u53ef\u7a0d\u540e\u91cd\u8bd5\u6216\u76f4\u63a5\u7ee7\u7eed\u4f5c\u7b54\u3002";
     }
 
-    /**
-     * 流式输出结束后再异步判定本轮标签。
-     * 原先该路径固定赋 NEUTRAL，导致无论回答好坏标签都是「回答一般」。
-     */
-    private void scheduleReviewTypeClassification(Long sessionId, Long messageId, String answerContent,
-                                                  String reviewContent, Integer turnNo) {
+    private void scheduleReviewTypeClassification(Long sessionId, Long messageId, String answerContent, String reviewContent, Integer turnNo) {
         try {
             REVIEW_CLASSIFIER_EXECUTOR.execute(() -> {
                 try {
-                    String reviewType = deepSeekService.classifyReviewType(answerContent, reviewContent);
+                    String reviewType = this.deepSeekService.classifyReviewType(answerContent, reviewContent);
                     if (reviewType != null) {
-                        reviewType = applyReviewTypeCap(sessionId, turnNo, reviewType);
-                        stringRedisTemplate.opsForHash().put(
-                                buildSessionMessageKey(sessionId, messageId), "reviewType", reviewType);
-                        Map<Object, Object> latest = stringRedisTemplate.opsForHash().entries(SESSION_KEY_PREFIX + sessionId);
-                        markCoverageProgress(sessionId, latest, turnNo, resolveTurnPolicy(latest), reviewType);
+                        reviewType = this.applyReviewTypeCap(sessionId, turnNo, reviewType);
+                        this.stringRedisTemplate.opsForHash().put(this.buildSessionMessageKey(sessionId, messageId), "reviewType", reviewType);
+                        Map latest = this.stringRedisTemplate.opsForHash().entries((SESSION_KEY_PREFIX + sessionId));
+                        this.markCoverageProgress(sessionId, latest, turnNo, this.resolveTurnPolicy(latest), reviewType);
                     }
-                } catch (Exception ex) {
-                    log.warn("Review type classification failed. sessionId={}, messageId={}", sessionId, messageId, ex);
+                }
+                catch (Exception ex) {
+                    log.warn("Review type classification failed. sessionId={}, messageId={}", new Object[]{sessionId, messageId, ex});
                 }
             });
-        } catch (Exception ex) {
-            log.warn("Failed to schedule review type classification. sessionId={}, messageId={}", sessionId, messageId, ex);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to schedule review type classification. sessionId={}, messageId={}", new Object[]{sessionId, messageId, ex});
         }
     }
 
-    /**
-     * 查询单条消息的逐轮标签，供前端在流式 done 之后增量刷新。
-     * reviewType 为 null 表示本轮未评定（分类失败或降级回合），前端不得回退为「回答一般」。
-     */
     public MessageReviewTypeResponse getMessageReviewType(Long userId, Long sessionId, Long messageId) {
         if (messageId == null) {
-            throw new BusinessException("参数错误：messageId 不能为空");
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1amessageId \u4e0d\u80fd\u4e3a\u7a7a");
         }
-        getSessionDataWithPermissionCheck(userId, sessionId);
-        Map<Object, Object> messageData =
-                stringRedisTemplate.opsForHash().entries(buildSessionMessageKey(sessionId, messageId));
+        this.getSessionDataWithPermissionCheck(userId, sessionId);
+        Map messageData = this.stringRedisTemplate.opsForHash().entries(this.buildSessionMessageKey(sessionId, messageId));
         MessageReviewTypeResponse response = new MessageReviewTypeResponse();
         response.setMessageId(messageId);
         if (messageData == null || messageData.isEmpty()) {
-            throw new BusinessException(404, "消息不存在或已过期");
+            throw new BusinessException(404, "\u6d88\u606f\u4e0d\u5b58\u5728\u6216\u5df2\u8fc7\u671f");
         }
-        String reviewType = normalizeReviewType(asString(messageData.get("reviewType")));
-        boolean degraded = Boolean.parseBoolean(asString(messageData.get("degraded")));
+        String reviewType = this.normalizeReviewType(this.asString(messageData.get("reviewType")));
+        boolean degraded = Boolean.parseBoolean(this.asString(messageData.get("degraded")));
         response.setReviewType(reviewType);
         response.setPending(reviewType == null && !degraded);
         return response;
     }
 
-    private String buildFollowupContent(String mode, String style, Integer nextTurnNo, Integer algoStep, boolean isFinished,
-                                        List<String> algoFlowSteps) {
+    private String buildFollowupContent(String mode, String style, Integer nextTurnNo, Integer algoStep, boolean isFinished, List<String> algoFlowSteps) {
         if (isFinished) {
-            return "本场模拟面试已完成。建议你基于本次问答回顾关键失分点，并整理成可复用的答题模板。";
+            return "\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u5b8c\u6210\u3002\u5efa\u8bae\u4f60\u57fa\u4e8e\u672c\u6b21\u95ee\u7b54\u56de\u987e\u5173\u952e\u5931\u5206\u70b9\uff0c\u5e76\u6574\u7406\u6210\u53ef\u590d\u7528\u7684\u7b54\u9898\u6a21\u677f\u3002";
         }
         if ("ALGORITHM".equals(mode)) {
-            String stepText = buildAlgorithmStepText(algoStep, algoFlowSteps);
+            String stepText = this.buildAlgorithmStepText(algoStep, algoFlowSteps);
             if ("PRESSURE".equals(style)) {
-                return "第 " + nextTurnNo + " 轮追问：" + stepText + "，请直接给出结论并说明取舍理由。";
+                return "\u7b2c " + nextTurnNo + " \u8f6e\u8ffd\u95ee\uff1a" + stepText + "\uff0c\u8bf7\u76f4\u63a5\u7ed9\u51fa\u7ed3\u8bba\u5e76\u8bf4\u660e\u53d6\u820d\u7406\u7531\u3002";
             }
-            return "第 " + nextTurnNo + " 轮追问：" + stepText + "，请按步骤详细说明你的思路。";
+            return "\u7b2c " + nextTurnNo + " \u8f6e\u8ffd\u95ee\uff1a" + stepText + "\uff0c\u8bf7\u6309\u6b65\u9aa4\u8be6\u7ec6\u8bf4\u660e\u4f60\u7684\u601d\u8def\u3002";
         }
         if ("PRESSURE".equals(style)) {
-            return "第 " + nextTurnNo + " 轮问题：请用可量化结果说明你在项目中的实际贡献，并回答潜在风险与兜底方案。";
+            return "\u7b2c " + nextTurnNo + " \u8f6e\u95ee\u9898\uff1a\u8bf7\u7528\u53ef\u91cf\u5316\u7ed3\u679c\u8bf4\u660e\u4f60\u5728\u9879\u76ee\u4e2d\u7684\u5b9e\u9645\u8d21\u732e\uff0c\u5e76\u56de\u7b54\u6f5c\u5728\u98ce\u9669\u4e0e\u515c\u5e95\u65b9\u6848\u3002";
         }
-        return "第 " + nextTurnNo + " 轮问题：请补充一个你主导的项目案例，重点说明决策过程、技术取舍和最终结果。";
+        return "\u7b2c " + nextTurnNo + " \u8f6e\u95ee\u9898\uff1a\u8bf7\u8865\u5145\u4e00\u4e2a\u4f60\u4e3b\u5bfc\u7684\u9879\u76ee\u6848\u4f8b\uff0c\u91cd\u70b9\u8bf4\u660e\u51b3\u7b56\u8fc7\u7a0b\u3001\u6280\u672f\u53d6\u820d\u548c\u6700\u7ec8\u7ed3\u679c\u3002";
     }
 
     private String buildAlgorithmStepText(Integer algoStep, List<String> algoFlowSteps) {
         if (algoStep == null || algoStep < 1 || algoFlowSteps == null || algoFlowSteps.isEmpty()) {
-            return "请继续围绕当前算法方向展开推导";
+            return "\u8bf7\u7ee7\u7eed\u56f4\u7ed5\u5f53\u524d\u7b97\u6cd5\u65b9\u5411\u5c55\u5f00\u63a8\u5bfc";
         }
         int index = Math.min(algoStep - 1, algoFlowSteps.size() - 1);
         return algoFlowSteps.get(index);
     }
 
     private String normalizeReviewType(String reviewType) {
-        String value = trimToNull(reviewType);
+        String value = this.trimToNull(reviewType);
         if (value == null) {
             return null;
         }
         String upper = value.toUpperCase(Locale.ROOT);
-        if ("POSITIVE".equals(upper) || "NEUTRAL".equals(upper) || "IMPROVE".equals(upper)) {
+        if ("POSITIVE".equals(upper) || "NEUTRAL".equals(upper) || REVIEW_TYPE_IMPROVE.equals(upper)) {
             return upper;
         }
         return null;
     }
 
     private void updateSessionProgress(Long sessionId, Integer nextTurnNo, Integer algoStep, boolean isFinished, String updatedAt, String mode) {
-        Map<String, String> payload = new HashMap<>();
+        HashMap<String, String> payload = new HashMap<String, String>();
         payload.put("currentTurn", String.valueOf(nextTurnNo));
         payload.put("updatedAt", updatedAt);
         if ("ALGORITHM".equals(mode)) {
@@ -5467,14 +4904,12 @@ watch(
         if (isFinished) {
             payload.put("status", "FINISHED");
             payload.put("finishedAt", updatedAt);
-            // 跑满轮次自然结束同样进入评估阶段，避免阶段停在 QA
             payload.put(FIELD_INTERVIEW_PHASE, InterviewPhase.EVALUATING.name());
         }
-        writeSessionPatch(sessionId, payload);
+        this.writeSessionPatch(sessionId, payload);
     }
 
-    private SubmitInterviewAnswerResponse.AssistantMessage buildAssistantMessage(Long id, Integer turnNo, String content,
-                                                                                  Boolean typing, String createdAt) {
+    private SubmitInterviewAnswerResponse.AssistantMessage buildAssistantMessage(Long id, Integer turnNo, String content, Boolean typing, String createdAt) {
         SubmitInterviewAnswerResponse.AssistantMessage message = new SubmitInterviewAnswerResponse.AssistantMessage();
         message.setId(id);
         message.setRole("assistant");
@@ -5499,87 +4934,77 @@ watch(
     }
 
     private Map<String, Object> getStreamDataById(Long sessionId, String streamId) {
-        Map<Object, Object> streamData = stringRedisTemplate.opsForHash().entries(STREAM_KEY_PREFIX + streamId);
+        Map streamData = this.stringRedisTemplate.opsForHash().entries((STREAM_KEY_PREFIX + streamId));
         if (streamData == null || streamData.isEmpty()) {
-            throw new BusinessException(404, "流不存在或已过期");
+            throw new BusinessException(404, "\u6d41\u4e0d\u5b58\u5728\u6216\u5df2\u8fc7\u671f");
         }
-        Long streamSessionId = parseLong(streamData.get("sessionId"));
+        Long streamSessionId = this.parseLong(streamData.get("sessionId"));
         if (streamSessionId == null || !streamSessionId.equals(sessionId)) {
-            throw new BusinessException(403, "无权限访问该流");
+            throw new BusinessException(403, "\u65e0\u6743\u9650\u8bbf\u95ee\u8be5\u6d41");
         }
-        Map<String, Object> result = new HashMap<>();
+        HashMap<String, Object> result = new HashMap<String, Object>();
         result.put("streamId", streamId);
-        result.put("targetMessageId", parseLong(streamData.get("targetMessageId")));
-        result.put("finished", parseBoolean(streamData.get("finished")));
+        result.put("targetMessageId", this.parseLong(streamData.get("targetMessageId")));
+        result.put("finished", this.parseBoolean(streamData.get("finished")));
         return result;
     }
 
     private Map<String, Object> getLatestStreamMessage(Long sessionId) {
-        List<String> messageIds = stringRedisTemplate.opsForList().range(buildSessionMessagesKey(sessionId), 0, -1);
+        List messageIds = this.stringRedisTemplate.opsForList().range(this.buildSessionMessagesKey(sessionId), 0L, -1L);
         if (messageIds == null || messageIds.isEmpty()) {
-            Map<String, Object> fallback = new HashMap<>();
+            HashMap<String, Object> fallback = new HashMap<String, Object>();
             fallback.put("messageId", 0L);
             fallback.put("kind", "SYSTEM");
-            fallback.put("content", "当前暂无可推送内容。");
+            fallback.put("content", "\u5f53\u524d\u6682\u65e0\u53ef\u63a8\u9001\u5185\u5bb9\u3002");
             return fallback;
         }
-        for (int i = messageIds.size() - 1; i >= 0; i--) {
-            Long messageId = parseLong(messageIds.get(i));
-            if (messageId == null) {
-                continue;
-            }
-            Map<Object, Object> messageData = stringRedisTemplate.opsForHash().entries(buildSessionMessageKey(sessionId, messageId));
-            if (messageData == null || messageData.isEmpty()) {
-                continue;
-            }
-            Map<String, Object> result = new HashMap<>();
+        for (int i = messageIds.size() - 1; i >= 0; --i) {
+            Map messageData;
+            Long messageId = this.parseLong(messageIds.get(i));
+            if (messageId == null || (messageData = this.stringRedisTemplate.opsForHash().entries(this.buildSessionMessageKey(sessionId, messageId))) == null || messageData.isEmpty()) continue;
+            HashMap<String, Object> result = new HashMap<String, Object>();
             result.put("messageId", messageId);
-            result.put("kind", defaultString(asString(messageData.get("kind")), "SYSTEM"));
-            result.put("content", defaultString(asString(messageData.get("content")), ""));
+            result.put("kind", this.defaultString(this.asString(messageData.get("kind")), "SYSTEM"));
+            result.put("content", this.defaultString(this.asString(messageData.get("content")), ""));
             return result;
         }
-        Map<String, Object> fallback = new HashMap<>();
+        HashMap<String, Object> fallback = new HashMap<String, Object>();
         fallback.put("messageId", 0L);
         fallback.put("kind", "SYSTEM");
-        fallback.put("content", "当前暂无可推送内容。");
+        fallback.put("content", "\u5f53\u524d\u6682\u65e0\u53ef\u63a8\u9001\u5185\u5bb9\u3002");
         return fallback;
     }
 
     private Map<String, Object> getStreamMessageById(Long sessionId, Long messageId) {
-        if (messageId == null || messageId <= 0) {
-            throw new BusinessException("参数错误：messageId 非法");
+        if (messageId == null || messageId <= 0L) {
+            throw new BusinessException("\u53c2\u6570\u9519\u8bef\uff1amessageId \u975e\u6cd5");
         }
-        Map<Object, Object> messageData = stringRedisTemplate.opsForHash().entries(buildSessionMessageKey(sessionId, messageId));
+        Map messageData = this.stringRedisTemplate.opsForHash().entries(this.buildSessionMessageKey(sessionId, messageId));
         if (messageData == null || messageData.isEmpty()) {
-            throw new BusinessException(404, "消息不存在");
+            throw new BusinessException(404, "\u6d88\u606f\u4e0d\u5b58\u5728");
         }
-        Map<String, Object> result = new HashMap<>();
+        HashMap<String, Object> result = new HashMap<String, Object>();
         result.put("messageId", messageId);
-        result.put("kind", defaultString(asString(messageData.get("kind")), "SYSTEM"));
-        result.put("content", defaultString(asString(messageData.get("content")), ""));
+        result.put("kind", this.defaultString(this.asString(messageData.get("kind")), "SYSTEM"));
+        result.put("content", this.defaultString(this.asString(messageData.get("content")), ""));
         return result;
     }
 
     private String buildAssistantMarkdownContent(String reviewContent, String followupContent, boolean finished) {
         if (finished) {
-            return "### 回答点评\n"
-                    + defaultString(trimToNull(reviewContent), "本轮回答已收到。")
-                    + "\n\n### 面试总结\n"
-                    + defaultString(trimToNull(followupContent), "本场模拟面试已结束。");
+            return "### \u56de\u7b54\u70b9\u8bc4\n" + this.defaultString(this.trimToNull(reviewContent), "\u672c\u8f6e\u56de\u7b54\u5df2\u6536\u5230\u3002") + "\n\n### \u9762\u8bd5\u603b\u7ed3\n" + this.defaultString(this.trimToNull(followupContent), "\u672c\u573a\u6a21\u62df\u9762\u8bd5\u5df2\u7ed3\u675f\u3002");
         }
-        return "### 回答点评\n"
-                + defaultString(trimToNull(reviewContent), "本轮回答已收到。")
-                + "\n\n### 下一问\n"
-                + defaultString(trimToNull(followupContent), "请继续补充你的回答。");
+        return "### \u56de\u7b54\u70b9\u8bc4\n" + this.defaultString(this.trimToNull(reviewContent), "\u672c\u8f6e\u56de\u7b54\u5df2\u6536\u5230\u3002") + "\n\n### \u4e0b\u4e00\u95ee\n" + this.defaultString(this.trimToNull(followupContent), "\u8bf7\u7ee7\u7eed\u8865\u5145\u4f60\u7684\u56de\u7b54\u3002");
     }
 
     private List<String> splitMarkdownContent(String content) {
-        String normalized = content == null ? "" : content;
+        String normalized;
+        String string = normalized = content == null ? "" : content;
         if (normalized.isEmpty()) {
             return List.of("");
         }
         int chunkSize = 24;
-        List<String> chunks = new ArrayList<>();
+        ArrayList<String> chunks = new ArrayList<String>();
         for (int index = 0; index < normalized.length(); index += chunkSize) {
             int end = Math.min(index + chunkSize, normalized.length());
             chunks.add(normalized.substring(index, end));
@@ -5588,7 +5013,7 @@ watch(
     }
 
     private Map<String, Object> buildMessageStartEventData(Long messageId, Integer turnNo) {
-        Map<String, Object> eventData = new HashMap<>();
+        HashMap<String, Object> eventData = new HashMap<String, Object>();
         eventData.put("kind", "ASSISTANT");
         eventData.put("messageId", messageId);
         eventData.put("turnNo", turnNo);
@@ -5597,7 +5022,7 @@ watch(
     }
 
     private Map<String, Object> buildDeltaEventData(Long messageId, String delta) {
-        Map<String, Object> eventData = new HashMap<>();
+        HashMap<String, Object> eventData = new HashMap<String, Object>();
         eventData.put("kind", "ASSISTANT");
         eventData.put("messageId", messageId);
         eventData.put("delta", delta);
@@ -5605,21 +5030,21 @@ watch(
     }
 
     private Map<String, Object> buildMessageDoneEventData(Long messageId) {
-        Map<String, Object> eventData = new HashMap<>();
+        HashMap<String, Object> eventData = new HashMap<String, Object>();
         eventData.put("kind", "ASSISTANT");
         eventData.put("messageId", messageId);
         return eventData;
     }
 
     private Map<String, Object> buildDoneEventData(String streamId, boolean finished) {
-        Map<String, Object> eventData = new HashMap<>();
+        HashMap<String, Object> eventData = new HashMap<String, Object>();
         eventData.put("streamId", streamId);
         eventData.put("finished", finished);
         return eventData;
     }
 
     private Map<String, Object> buildErrorEventData(Long messageId, String code, String message) {
-        Map<String, Object> eventData = new HashMap<>();
+        HashMap<String, Object> eventData = new HashMap<String, Object>();
         eventData.put("kind", "ASSISTANT");
         eventData.put("messageId", messageId);
         eventData.put("code", code);
@@ -5628,25 +5053,23 @@ watch(
     }
 
     private String resolveStreamErrorCode(Exception ex) {
+        String lower;
         if (ex instanceof InterruptedException) {
             return "MODEL_TIMEOUT";
         }
         String message = ex.getMessage();
-        if (message != null) {
-            String lower = message.toLowerCase(Locale.ROOT);
-            if (lower.contains("timeout") || lower.contains("timed out")) {
-                return "MODEL_TIMEOUT";
-            }
+        if (message != null && ((lower = message.toLowerCase(Locale.ROOT)).contains("timeout") || lower.contains("timed out"))) {
+            return "MODEL_TIMEOUT";
         }
         return "MODEL_ERROR";
     }
 
     private String resolveStreamErrorMessage(Exception ex) {
-        String code = resolveStreamErrorCode(ex);
+        String code = this.resolveStreamErrorCode(ex);
         if ("MODEL_TIMEOUT".equals(code)) {
-            return "模型响应超时，已回退到兜底文案";
+            return "\u6a21\u578b\u54cd\u5e94\u8d85\u65f6\uff0c\u5df2\u56de\u9000\u5230\u515c\u5e95\u6587\u6848";
         }
-        return "模型流式输出异常，已回退到兜底文案";
+        return "\u6a21\u578b\u6d41\u5f0f\u8f93\u51fa\u5f02\u5e38\uff0c\u5df2\u56de\u9000\u5230\u515c\u5e95\u6587\u6848";
     }
 
     private String defaultString(String value, String fallback) {
@@ -5657,28 +5080,17 @@ watch(
     }
 
     private void syncFinishedSessionToDatabase(Long sessionId, Map<Object, Object> sessionData, String finishedAt) {
-        Long userId = parseLong(sessionData.get("userId"));
+        Long userId = this.parseLong(sessionData.get("userId"));
         if (userId == null) {
             return;
         }
-        String mode = asString(sessionData.get("mode"));
-        String style = asString(sessionData.get("style"));
-        String title = asString(sessionData.get("title"));
-        String startedAt = asString(sessionData.get("startedAt"));
-        String dbStartedAt = toDatabaseDateTime(startedAt, finishedAt);
-        String dbFinishedAt = toDatabaseDateTime(finishedAt, finishedAt);
-        interviewSessionMapper.upsertFinishedSession(
-                sessionId,
-                userId,
-                title,
-                asString(sessionData.get("resumeContext")),
-                asString(sessionData.get("jdText")),
-                "ALGORITHM".equals(mode) ? 2 : 1,
-                "ALGORITHM".equals(mode) ? 2 : 1,
-                "PRESSURE".equals(style) ? 2 : 1,
-                dbStartedAt,
-                dbFinishedAt
-        );
+        String mode = this.asString(sessionData.get("mode"));
+        String style = this.asString(sessionData.get("style"));
+        String title = this.asString(sessionData.get("title"));
+        String startedAt = this.asString(sessionData.get("startedAt"));
+        String dbStartedAt = this.toDatabaseDateTime(startedAt, finishedAt);
+        String dbFinishedAt = this.toDatabaseDateTime(finishedAt, finishedAt);
+        this.interviewSessionMapper.upsertFinishedSession(sessionId, userId, title, this.asString(sessionData.get("resumeContext")), this.asString(sessionData.get("jdText")), "ALGORITHM".equals(mode) ? 2 : 1, "ALGORITHM".equals(mode) ? 2 : 1, "PRESSURE".equals(style) ? 2 : 1, dbStartedAt, dbFinishedAt);
     }
 
     private String toDatabaseDateTime(String value, String fallback) {
@@ -5691,7 +5103,7 @@ watch(
             return text;
         }
         String normalized = text.replace("T", " ");
-        int dotIndex = normalized.indexOf('.');
+        int dotIndex = normalized.indexOf(46);
         if (dotIndex > 0) {
             normalized = normalized.substring(0, dotIndex);
         }
@@ -5705,29 +5117,25 @@ watch(
         if (steps == null || steps.isEmpty()) {
             return "";
         }
-        List<String> normalized = new ArrayList<>();
+        ArrayList<String> normalized = new ArrayList<String>();
         for (String step : steps) {
-            String value = trimToNull(step);
-            if (value == null) {
-                continue;
-            }
+            String value = this.trimToNull(step);
+            if (value == null) continue;
             normalized.add(value.replace(ALGO_FLOW_STEPS_SEPARATOR, " "));
         }
-        return String.join(ALGO_FLOW_STEPS_SEPARATOR, normalized);
+        return String.join((CharSequence)ALGO_FLOW_STEPS_SEPARATOR, normalized);
     }
 
     private List<String> parseAlgoFlowSteps(Object value) {
-        String text = trimToNull(asString(value));
+        String text = this.trimToNull(this.asString(value));
         if (text == null) {
             return DEFAULT_ALGO_FLOW_STEPS;
         }
-        String[] parts = text.split("\\Q" + ALGO_FLOW_STEPS_SEPARATOR + "\\E");
-        List<String> result = new ArrayList<>();
+        String[] parts = text.split("\\Q||\\E");
+        ArrayList<String> result = new ArrayList<String>();
         for (String part : parts) {
-            String step = trimToNull(part);
-            if (step == null) {
-                continue;
-            }
+            String step = this.trimToNull(part);
+            if (step == null) continue;
             result.add(step);
         }
         if (result.isEmpty()) {
@@ -5757,7 +5165,8 @@ watch(
         }
         try {
             return Long.parseLong(value.toString());
-        } catch (NumberFormatException ex) {
+        }
+        catch (NumberFormatException ex) {
             return null;
         }
     }
@@ -5768,7 +5177,8 @@ watch(
         }
         try {
             return Integer.parseInt(value.toString());
-        } catch (NumberFormatException ex) {
+        }
+        catch (NumberFormatException ex) {
             return null;
         }
     }
@@ -5785,5 +5195,21 @@ watch(
             return false;
         }
         return null;
+    }
+
+    @Generated
+    public InterviewService(StringRedisTemplate stringRedisTemplate, InterviewSessionMapper interviewSessionMapper, InterviewMessageMapper interviewMessageMapper, QuestionMapper questionMapper, DeepSeekService deepSeekService, ObjectMapper objectMapper, RedisUtil redisUtil, CheckinService checkinService, UserMapper userMapper, ResumeOptimizationMapper resumeOptimizationMapper, ApplicationContext applicationContext, InterviewFeatureProperties interviewFeatureProperties) {
+        this.stringRedisTemplate = stringRedisTemplate;
+        this.interviewSessionMapper = interviewSessionMapper;
+        this.interviewMessageMapper = interviewMessageMapper;
+        this.questionMapper = questionMapper;
+        this.deepSeekService = deepSeekService;
+        this.objectMapper = objectMapper;
+        this.redisUtil = redisUtil;
+        this.checkinService = checkinService;
+        this.userMapper = userMapper;
+        this.resumeOptimizationMapper = resumeOptimizationMapper;
+        this.applicationContext = applicationContext;
+        this.interviewFeatureProperties = interviewFeatureProperties;
     }
 }
