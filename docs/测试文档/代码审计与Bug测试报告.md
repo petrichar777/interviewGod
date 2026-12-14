@@ -24,11 +24,11 @@
 **文件**: `Backend/src/main/resources/application.yml`
 
 **现象**:
-- 数据库密码 `P2ZAxpZZays8Xhx7`
-- Redis 密码 `wang123456`
-- 邮箱授权码 `wfoxbntplrlybfgc`
-- DeepSeek API Key `${DEEPSEEK_API_KEY}`
-- 智谱 API Key `${ZHIPU_API_KEY}`
+- 数据库密码 `__REDACTED__`
+- Redis 密码 `__REDACTED__`
+- 邮箱授权码 `__REDACTED__`
+- DeepSeek API Key `__REDACTED__`
+- 智谱 API Key `__REDACTED__`
 
 以上全部以明文默认值写入配置文件。虽然可通过环境变量覆盖，但默认值本身就是**真实的生产凭据**。任何拿到代码仓库访问权限的人均可直接连接生产数据库、Redis、邮件服务和 AI API。
 
@@ -142,10 +142,10 @@ if ("prod".equals(profile)) {
 **文件**: `application.yml` 第 12 行
 
 ```yaml
-url: jdbc:mysql://106.53.9.56:3306/interviewmaster?...&useSSL=true
+url: jdbc:mysql://<生产服务器>:3306/interviewmaster?...&useSSL=true
 ```
 
-**现象**: 数据库地址 `106.53.9.56` 是公网 IP，MySQL 的 3306 端口直接对公网开放。即使启用了 SSL 传输加密，MySQL 服务本身仍暴露在暴力破解和漏洞利用的风险下。
+**现象**: 数据库地址 `<生产服务器>` 是公网 IP，MySQL 的 3306 端口直接对公网开放。即使启用了 SSL 传输加密，MySQL 服务本身仍暴露在暴力破解和漏洞利用的风险下。
 
 **风险评估**: 数据库被爆破或利用 MySQL 漏洞直接访问
 

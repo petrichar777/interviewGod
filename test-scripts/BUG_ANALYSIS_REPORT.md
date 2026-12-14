@@ -312,7 +312,7 @@ ON im_practice_record(user_id, is_correct, question_id, answered_at DESC);
 **文件**: `Backend/src/main/resources/application.yml`  
 **严重程度**: 🔴 Critical
 
-DeepSeek API Key `${DEEPSEEK_API_KEY}` 和 Redis 密码 `wang123456` 硬编码在配置文件中。如果代码被提交到公共仓库，密钥会泄露。
+DeepSeek API Key `__REDACTED__` 和 Redis 密码 `__REDACTED__` 硬编码在配置文件中。如果代码被提交到公共仓库，密钥会泄露。
 
 ### 5.2 密码重置 — 暴力破解有防护但不完整
 

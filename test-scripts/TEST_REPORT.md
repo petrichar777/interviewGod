@@ -81,7 +81,7 @@ try {
 **文件**: `Backend/src/main/resources/application.yml`
 **严重程度**: Critical
 
-DeepSeek API Key (`${DEEPSEEK_API_KEY}`) 和 Redis 密码 (`wang123456`) 硬编码在配置文件中。如果代码提交到公共仓库，将导致密钥泄露和 API 滥用。
+DeepSeek API Key (`__REDACTED__`) 和 Redis 密码 (`__REDACTED__`) 硬编码在配置文件中。如果代码提交到公共仓库，将导致密钥泄露和 API 滥用。
 
 **修复**: 使用环境变量或 Spring 外部化配置：
 ```yaml
@@ -243,8 +243,8 @@ if (Boolean.FALSE.equals(acquired)) {
 |------|------|
 | 后端 | Spring Boot 3.3.5, Java 17, localhost:8084 |
 | 前端 | Vue 3.5, Vite, localhost:5173 |
-| Redis | 106.53.9.56:6379 |
-| MySQL | 106.53.9.56:3306, database: interviewmaster |
+| Redis | <生产服务器>:6379 |
+| MySQL | <生产服务器>:3306, database: interviewmaster |
 | 测试账号 | testuser / Test@123456 |
 | Python | 3.10+, aiohttp, playwright, redis |
 

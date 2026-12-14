@@ -4,7 +4,7 @@
  Source Server         : InterviewMaster
  Source Server Type    : MySQL
  Source Server Version : 80036 (8.0.36)
- Source Host           : 106.53.9.56:3306
+ Source Host           : <生产主机>:3306
  Source Schema         : interviewmaster
 
  Target Server Type    : MySQL

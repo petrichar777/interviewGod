@@ -54,7 +54,7 @@ HikariPool-1 - Connection is not available, request timed out after 5005ms
 
 ```
 RedisConnectionFailureException: Unable to connect to Redis
-connection timed out after 10000 ms: /106.53.9.56:6379
+connection timed out after 10000 ms: /<生产服务器>:6379
 ```
 
 **根因**: 签到服务采用 Redis BITMAP + MySQL 双写模式。高并发下远程 Redis 连接数暴增，Lettuce 客户端默认连接池不足以应对，部分连接超时。

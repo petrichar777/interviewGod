@@ -23,7 +23,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_CONF="${SCRIPT_DIR}/redis.conf"
 SRC_UNIT="${SCRIPT_DIR}/redis.service"
 
-REDIS_PASSWORD="TK4XETrxL80XvyxIj0yFVS4UhrcE6tzBpTD7-L3t"
+REDIS_PASSWORD="${REDIS_PASSWORD:?请先设置 REDIS_PASSWORD}"
 
 echo "============================================"
 echo "Redis 加固部署 — Interview Master"

@@ -572,6 +572,47 @@ class ResumeOptimizationTest {
         }
 
         @Test
+        @DisplayName("超时任务已被终态写入时不重复退款，返回已有终态")
+        void processingTimeoutSkipsRefundWhenAlreadyFinalized() throws Exception {
+            when(valueOperations.get("resume:optimize:result:1:ro_1_FINALIZED")).thenReturn(null);
+            // 让「万一走到退款路径」一定留下痕迹：退还标记可抢占、占用记录可读
+            lenient().when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), anyString(), any()))
+                    .thenReturn(true);
+            lenient().when(valueOperations.get(startsWith("resume:quota:hold:")))
+                    .thenReturn("DAILY|" + java.time.LocalDate.now());
+            // 条件更新影响 0 行：任务已被其它流程写成终态，本次超时判定不得覆盖，也不得二次退款
+            when(resumeOptimizationMapper.updateResultByTaskId(
+                    eq("ro_1_FINALIZED"), eq("FAILED"), anyString(), anyString()))
+                    .thenReturn(0);
+
+            ResumeOptimization processing = new ResumeOptimization();
+            processing.setTaskId("ro_1_FINALIZED");
+            processing.setUserId(1L);
+            processing.setStatus("PROCESSING");
+            processing.setUpdatedAt(java.time.LocalDateTime.now().minusMinutes(31));
+
+            ResumeOptimizeResultResponse finalizedResult = new ResumeOptimizeResultResponse();
+            finalizedResult.setStatus("DONE");
+            finalizedResult.setResult(makeAiResponse());
+            ResumeOptimization finalized = new ResumeOptimization();
+            finalized.setTaskId("ro_1_FINALIZED");
+            finalized.setUserId(1L);
+            finalized.setStatus("DONE");
+            finalized.setResultJson(objectMapper.writeValueAsString(finalizedResult));
+
+            // 第一次读取用于超时判定，第二次用于回读已被写入的终态
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_FINALIZED", 1L))
+                    .thenReturn(processing, finalized);
+
+            ResumeOptimizeResultResponse result = interviewService.getOptimizeResult(1L, "ro_1_FINALIZED");
+
+            assertEquals("DONE", result.getStatus());
+            assertNotNull(result.getResult());
+            verify(valueOperations, never()).decrement(anyString());
+            verify(valueOperations, never()).setIfAbsent(startsWith("resume:quota:refunded:"), anyString(), any());
+        }
+
+        @Test
         @DisplayName("从 Redis 读取 DONE 状态")
         void doneFromRedis() throws Exception {
             ResumeOptimizeResponse aiResult = makeAiResponse();

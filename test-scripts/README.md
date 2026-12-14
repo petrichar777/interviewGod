@@ -60,7 +60,7 @@ python test-scripts/frontend_e2e_test.py --slow     # 慢速模式
 ### 4. SQL 分析
 
 ```bash
-mysql -h 106.53.9.56 -u <user> -p interviewmaster < test-scripts/sql_performance_analysis.sql
+mysql -h <生产服务器> -u <user> -p interviewmaster < test-scripts/sql_performance_analysis.sql
 ```
 
 ## 前置条件

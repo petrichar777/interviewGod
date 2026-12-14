@@ -11,7 +11,7 @@
   python scripts/db/fill_column_comments.py
 
   # 或显式传参
-  python scripts/db/fill_column_comments.py --password '***' --host 106.53.9.56
+  python scripts/db/fill_column_comments.py --password '***' --host 127.0.0.1
 
   # 不连库，只检查脚本解析是否正确
   python scripts/db/fill_column_comments.py --dry-run
@@ -203,7 +203,7 @@ def print_stats(title: str, stats: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="106.53.9.56")
+    ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=3306)
     ap.add_argument("--user", default="InterviewMaster")
     ap.add_argument("--password", default=os.getenv("SPRING_DATASOURCE_PASSWORD"))

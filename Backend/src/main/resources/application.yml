@@ -18,9 +18,9 @@ spring:
     name: interview-master-backend
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://106.53.9.56:3306/interviewmaster?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_general_ci&useSSL=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/interviewmaster?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_general_ci&useSSL=true&serverTimezone=Asia/Shanghai
     username: InterviewMaster
-    password: ${DB_PASSWORD:P2ZAxpZZays8Xhx7}
+    password: ${DB_PASSWORD:}
     hikari:
       connection-timeout: 5000
       validation-timeout: 3000
@@ -31,7 +31,7 @@ spring:
       minimum-idle: 5
   data:
     redis:
-      # 2026-12-01：远程 Redis（106.53.9.56:6379）已拒绝连接，本地开发改用本机 Redis。
+      # 2026-12-01：远程 Redis（REDIS_HOST:6379）已拒绝连接，本地开发改用本机 Redis。
       # 本机 Redis 未设密码，默认空值即跳过 AUTH；需要用远程时设 REDIS_HOST / REDIS_PASSWORD 环境变量。
       host: ${REDIS_HOST:127.0.0.1}
       password: ${REDIS_PASSWORD:}
@@ -48,7 +48,7 @@ spring:
     host: smtp.qq.com
     port: 465
     username: 745120634@qq.com
-    password: ${MAIL_PASSWORD:wfoxbntplrlybfgc}
+    password: ${MAIL_PASSWORD:}
     protocol: smtps
     properties:
       mail:
@@ -76,14 +76,14 @@ sa-token:
 
 deepseek:
   base-url: https://api.deepseek.com
-  api-key: ${DEEPSEEK_API_KEY}
+  api-key: ${DEEPSEEK_API_KEY:}
   model: deepseek-v4-flash
   request-timeout-ms: 120000
   request-retry: 0
 
 zhipu:
   base-url: https://open.bigmodel.cn/api/paas/v4
-  api-key: ${ZHIPU_API_KEY}
+  api-key: ${ZHIPU_API_KEY:}
   model: glm-4.7-flashx
   request-timeout-ms: 120000
   request-retry: 1

@@ -2,7 +2,7 @@
 
 > 目标机器：106.53.9.56（后端与 Redis 同机）
 > 创建日期：2026-12-06
-> 关联事件：2026-11-04 Redis 收到外部 SHUTDOWN 指令停止运行，且 6379 长期对公网开放、密码为弱口令 `wang123456`
+> 关联事件：2026-11-04 Redis 收到外部 SHUTDOWN 指令停止运行，且 6379 长期对公网开放、密码为弱口令 `__REDACTED__`
 
 ---
 
@@ -26,7 +26,7 @@
 | 项 | 改前 | 改后 |
 |---|---|---|
 | 监听地址 | `0.0.0.0`（公网可达） | `127.0.0.1`（仅本机） |
-| 认证 | `wang123456`（弱口令） | 40 位随机强密钥 |
+| 认证 | `__REDACTED__`（弱口令） | 40 位随机强密钥 |
 | 进程托管 | 无（挂了就是挂了） | systemd `Restart=always` |
 | 持久化 | 未知 | AOF everysec + RDB 三档快照 |
 | 内存策略 | 未知 | `noeviction`（不静默丢数据） |
@@ -36,7 +36,7 @@
 ## 三、强密钥
 
 ```
-TK4XETrxL80XvyxIj0yFVS4UhrcE6tzBpTD7-L3t
+__REDACTED__
 ```
 
 40 位 URL-safe 随机字符（`secrets.token_urlsafe(30)`），无 YAML/Shell 特殊字符。
@@ -126,7 +126,7 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
-      password: ${REDIS_PASSWORD:TK4XETrxL80XvyxIj0yFVS4UhrcE6tzBpTD7-L3t}
+      password: ${REDIS_PASSWORD}
       port: 6379
 ```
 
@@ -141,7 +141,7 @@ spring:
 | 1 | MySQL 密码明文 | `application.yml` / `application-production.yml` | 改环境变量注入 |
 | 2 | 邮箱授权码明文 | 同上 | 同上 |
 | 3 | DeepSeek / 智谱 API Key 明文 | 同上 | 同上 |
-| 4 | 旧密码 `wang123456` 残留在历史文档 | `docs/测试文档/`、`test-scripts/`、`Backend/备份/` | 历史报告保留原样即可，但**不要**再把 `Backend/备份/` 当作配置源使用 |
+| 4 | 旧密码 `__REDACTED__` 残留在历史文档 | `docs/测试文档/`、`test-scripts/`、`Backend/备份/` | 历史报告保留原样即可，但**不要**再把 `Backend/备份/` 当作配置源使用 |
 | 5 | 项目**没有 .git** | 仓库根目录 | 改错无法回滚，建议尽快 `git init` + 远程备份 |
 | 6 | 3306 端口对公网开放 | 云安全组 | 收窄到白名单 IP |
 | 7 | 宝塔面板自身可能有 Redis 插件在管 6379 | 宝塔面板 | 加固后确认面板插件未占用同一端口 |

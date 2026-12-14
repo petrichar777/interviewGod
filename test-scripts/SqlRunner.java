@@ -27,7 +27,7 @@ public class SqlRunner {
             System.exit(1);
         }
         String url = env("DB_URL",
-                "jdbc:mysql://106.53.9.56:3306/interviewmaster?useUnicode=true&characterEncoding=UTF-8"
+                "jdbc:mysql://127.0.0.1:3306/interviewmaster?useUnicode=true&characterEncoding=UTF-8"
                         + "&useSSL=true&serverTimezone=Asia/Shanghai&allowMultiQueries=true");
         String user = env("DB_USER", "InterviewMaster");
         String password = env("DB_PASSWORD", null);

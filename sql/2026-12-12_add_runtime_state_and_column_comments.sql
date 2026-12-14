@@ -8,7 +8,7 @@
 --      已有注释的字段一律不动，不改类型、不改默认值、不改可空性
 --
 -- 执行：
---   mysql -h106.53.9.56 -P3306 -uInterviewMaster -p interviewmaster < 本文件
+--   mysql -h<生产主机> -P3306 -uInterviewMaster -p interviewmaster < 本文件
 --   或 python scripts/db/fill_column_comments.py --password '***'
 --
 -- 幂等：列/注释已存在即跳过，可重复执行
