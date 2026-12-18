@@ -1,0 +1,43 @@
+# 生产配置：密钥由环境变量或服务器外置application-production.yml提供。
+# 继承 application.yml 的 8084 端口，服务器可通过 SERVER_PORT 或启动参数覆盖。
+
+# 本地测试用 production 配置文件
+# 服务器上此文件放在 jar 同级目录，宝塔面板管理
+# 本地启动: mvn spring-boot:run -Dspring-boot.run.profiles=production
+# 或: java -jar xxx.jar --spring.profiles.active=production
+
+security:
+  hsts:
+    enabled: true
+
+spring:
+  datasource:
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      password: ${SPRING_DATA_REDIS_PASSWORD:${REDIS_PASSWORD:}}
+      port: 6379
+      database: 0
+      timeout: 5000ms
+  mail:
+    password: ${SPRING_MAIL_PASSWORD}
+
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY}
+
+zhipu:
+  api-key: ${ZHIPU_API_KEY}
+  model: glm-4.7-flashx
+
+# 灰度从 0 起步：percent=0 时行为与上线前完全一致（T-03 验收口径）
+interview:
+  coverage-driven:
+    enabled: ${INTERVIEW_COVERAGE_DRIVEN_ENABLED:false}
+    rollout-percent: ${INTERVIEW_COVERAGE_DRIVEN_ROLLOUT_PERCENT:0}
+  training-mode:
+    enabled: ${INTERVIEW_TRAINING_MODE_ENABLED:false}
+    rollout-percent: ${INTERVIEW_TRAINING_MODE_ROLLOUT_PERCENT:0}
+  prescription-report:
+    enabled: ${INTERVIEW_PRESCRIPTION_REPORT_ENABLED:false}
+    rollout-percent: ${INTERVIEW_PRESCRIPTION_REPORT_ROLLOUT_PERCENT:0}
