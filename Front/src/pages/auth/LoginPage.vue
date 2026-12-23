@@ -115,7 +115,7 @@ async function handleCodeLogin() {
 <template>
   <div class="relative z-10 mb-8 text-center">
     <div
-      class="fade-in-up delay-100 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 opacity-0 shadow-sm transition-transform duration-300 hover:scale-105"
+      class="fade-in-up delay-100 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 opacity-0 shadow-sm transition-transform duration-300 hover:scale-105"
     >
       <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
@@ -129,7 +129,7 @@ async function handleCodeLogin() {
     <h1 class="fade-in-up delay-100 mb-2 text-2xl font-extrabold tracking-tight text-gray-900 opacity-0 sm:text-3xl">
       面试达人
     </h1>
-    <p class="fade-in-up delay-100 text-sm font-medium text-gray-400 opacity-0 sm:text-base">登录以继续您的面试准备之旅</p>
+    <p class="fade-in-up delay-100 text-sm font-medium text-gray-600 opacity-0 sm:text-base">登录以继续您的面试准备之旅</p>
   </div>
 
   <!-- Tab switcher -->
@@ -165,7 +165,7 @@ async function handleCodeLogin() {
     <div class="group">
       <label
         for="username"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         用户名/邮箱
       </label>
@@ -180,7 +180,7 @@ async function handleCodeLogin() {
     <div class="group">
       <label
         for="password"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         密码
       </label>
@@ -194,7 +194,7 @@ async function handleCodeLogin() {
         />
         <button
           type="button"
-          class="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition-colors hover:text-gray-600"
+          class="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-600 transition-colors hover:text-gray-600"
           @click="showPassword = !showPassword"
         >
           <svg v-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -207,16 +207,16 @@ async function handleCodeLogin() {
         </button>
       </div>
     </div>
-    <p v-if="passwordError" class="text-sm font-medium text-rose-500">{{ passwordError }}</p>
+    <p v-if="passwordError" class="text-sm font-medium text-rose-700">{{ passwordError }}</p>
     <div class="flex items-center justify-end">
-      <RouterLink to="/forgot-password" class="text-sm font-bold text-rose-500 transition-colors hover:text-rose-600">
+      <RouterLink to="/forgot-password" class="text-sm font-bold text-rose-700 transition-colors hover:text-rose-600">
         忘记密码？
       </RouterLink>
     </div>
     <button
       type="submit"
       :disabled="authStore.loading"
-      class="mt-2 w-full rounded-xl bg-rose-500 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-600 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+      class="mt-2 w-full rounded-xl bg-rose-600 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
     >
       {{ authStore.loading && activeTab === 'password' ? '登录中...' : '登录' }}
     </button>
@@ -227,7 +227,7 @@ async function handleCodeLogin() {
     <div class="group">
       <label
         for="code-email"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         邮箱
       </label>
@@ -242,7 +242,7 @@ async function handleCodeLogin() {
     <div class="group">
       <label
         for="code-input"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         验证码
       </label>
@@ -269,23 +269,23 @@ async function handleCodeLogin() {
         </button>
       </div>
     </div>
-    <p v-if="codeError" class="text-sm font-medium text-rose-500">{{ codeError }}</p>
+    <p v-if="codeError" class="text-sm font-medium text-rose-700">{{ codeError }}</p>
     <div class="flex items-center justify-end">
-      <RouterLink to="/forgot-password" class="text-sm font-bold text-rose-500 transition-colors hover:text-rose-600">
+      <RouterLink to="/forgot-password" class="text-sm font-bold text-rose-700 transition-colors hover:text-rose-600">
         忘记密码？
       </RouterLink>
     </div>
     <button
       type="submit"
       :disabled="authStore.loading"
-      class="mt-2 w-full rounded-xl bg-rose-500 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-600 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+      class="mt-2 w-full rounded-xl bg-rose-600 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
     >
       {{ authStore.loading && activeTab === 'code' ? '登录中...' : '登录' }}
     </button>
   </form>
 
-  <div class="fade-in-up delay-300 relative z-10 mt-8 text-center text-sm font-bold text-gray-400 opacity-0">
+  <div class="fade-in-up delay-300 relative z-10 mt-8 text-center text-sm font-bold text-gray-600 opacity-0">
     还没有账号？
-    <RouterLink to="/register" class="text-gray-800 transition-colors hover:text-rose-500">立即注册</RouterLink>
+    <RouterLink to="/register" class="text-gray-800 transition-colors hover:text-rose-700">立即注册</RouterLink>
   </div>
 </template>

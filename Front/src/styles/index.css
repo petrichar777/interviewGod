@@ -137,6 +137,34 @@ select:focus-visible {
   font-size: 0.85em;
 }
 
+/* 长内容（连续英文、URL、代码块）不撑破消息气泡 */
+.markdown-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #f1f5f9;
+  padding: 0.75rem;
+}
+
+.markdown-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-content a {
+  word-break: break-all;
+}
+
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+}
+
 /* ─────────────────────────────────────────────
    X-01 ④：跟随系统「减弱动态效果」
    动画时长压到近 0，并强制恢复被 fill-mode 冻结的可见性。
@@ -165,3 +193,89 @@ button:has(> svg:only-child) { min-width: 44px; }
 .hover-card:hover { transform: none !important; }
 
 [class*="hover:translate"]:hover, [class*="hover:-translate"]:hover { transform: none !important; }
+
+/* ─────────────────────────────────────────────
+   UIX-01 公共布局与卡片语义类（A 维护，B 复用）
+   - 卡片体系：主任务 / 功能 / 记录 / 统计 / 提示
+   - 色彩约束：正文与可操作标签沿用加深后的语义色（白底文本 ≥ 4.5:1；
+     主按钮渐变 from-rose-600(#e11d48 4.70:1) → to-orange-700(#c2410c 5.18:1)）
+   - 纯 CSS + @apply 定义，不参与 Tailwind 内容裁剪
+   ───────────────────────────────────────────── */
+.ui-page {
+  @apply relative z-10 mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+}
+.ui-page-focus {
+  @apply relative z-10 mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-8;
+}
+.ui-page-head {
+  @apply mb-6 flex flex-wrap items-end justify-between gap-4;
+}
+.ui-page-title {
+  @apply m-0 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl;
+}
+.ui-page-sub {
+  @apply mt-1.5 text-sm font-medium text-gray-600;
+}
+.ui-section-title {
+  @apply m-0 text-base font-extrabold text-gray-900 sm:text-lg;
+}
+.ui-section-sub {
+  @apply mt-1 text-xs font-bold text-gray-600;
+}
+.ui-card-hero {
+  @apply relative flex flex-col justify-center overflow-hidden rounded-panel border border-rose-100 bg-gradient-to-br from-rose-50 to-orange-50 p-6 shadow-card sm:p-8;
+}
+.ui-card-feature {
+  @apply rounded-card border border-gray-100 bg-white p-5 shadow-card sm:p-6;
+}
+.ui-card-record {
+  @apply rounded-2xl border border-gray-100 bg-white p-4 shadow-card;
+}
+.ui-card-stat {
+  @apply rounded-card border border-gray-100 bg-white p-4 shadow-card sm:p-5;
+}
+.ui-card-tip {
+  @apply rounded-2xl border p-4 text-sm font-bold;
+}
+.ui-card-interactive {
+  @apply transition-shadow hover:shadow-raised;
+}
+.ui-chip {
+  @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-bold;
+}
+.ui-btn-primary {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-700 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:from-rose-700 hover:to-orange-700;
+}
+.ui-btn-secondary {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50;
+}
+.ui-btn-soft {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-extrabold text-rose-700 transition-colors hover:bg-rose-100;
+}
+.ui-btn-sm {
+  @apply min-h-[44px] px-3.5 py-2 text-xs;
+}
+.ui-btn-icon {
+  @apply inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-600 transition-colors hover:bg-rose-50 hover:text-rose-700;
+}
+.ui-link {
+  @apply inline-flex min-h-[32px] items-center gap-1 text-sm font-bold text-rose-700 underline-offset-2 hover:text-rose-800 hover:underline;
+}
+.ui-input {
+  @apply min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-800 outline-none transition placeholder:text-gray-500 focus:border-rose-400 focus:ring-2 focus:ring-rose-100;
+}
+.ui-error-box {
+  @apply rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700;
+}
+.ui-empty-box {
+  @apply rounded-2xl border border-dashed border-gray-300 bg-white/70 p-8 text-center;
+}
+.ui-menu {
+  @apply absolute right-0 top-full z-50 mt-1.5 w-48 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-overlay;
+}
+.ui-menu-item {
+  @apply flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold text-gray-700 transition-colors hover:bg-rose-50 hover:text-rose-700;
+}
+.ui-skeleton {
+  @apply animate-pulse rounded-xl bg-gray-200;
+}

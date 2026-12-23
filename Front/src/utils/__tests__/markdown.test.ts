@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { escapeHtml, renderMessageContent, splitAssistantMessage } from '@/utils/markdown'
+import {
+  escapeHtml,
+  renderMessageContent,
+  splitAssistantMessage,
+  stripInterviewMeta,
+} from '@/utils/markdown'
 import type { InterviewMessage } from '@/api/modules/interview'
 
 describe('escapeHtml', () => {
@@ -183,5 +188,32 @@ describe('splitAssistantMessage（T-08 点评与问题拆分）', () => {
     const parts = splitAssistantMessage('### 回答点评\n\n### 下一问\n继续说说。')
     expect(parts.review).toBeNull()
     expect(parts.question).toContain('继续说说')
+  })
+})
+
+describe('IM_META 内部元数据隔离（FE-07）', () => {
+  it('剥掉完整与截断的 IM_META 注释，不残留正文中', () => {
+    expect(stripInterviewMeta('回答正文<!-- IM_META:{"reviewType":"IMPROVE"} -->')).toBe('回答正文')
+    expect(stripInterviewMeta('前文<!-- IM_META:{"reviewType":"IMPROVE","next')).toBe('前文')
+    expect(stripInterviewMeta('没有元数据')).toBe('没有元数据')
+  })
+
+  it('渲染与拆分助手消息时都不展示 IM_META', () => {
+    const content =
+      '### 回答点评\n清晰。\n\n### 下一问\n说说项目。\n<!-- IM_META:{"reviewType":"POSITIVE","coverage":"PARTIAL"} -->'
+    const parts = splitAssistantMessage(content)
+    expect(parts.question).not.toContain('IM_META')
+    expect(parts.review).not.toContain('IM_META')
+    expect(parts.question).toContain('说说项目')
+
+    const message: InterviewMessage = {
+      id: '1',
+      role: 'AI',
+      content: '正常内容<!-- IM_META:{"x":1} -->',
+      createdAt: '',
+      contentFormat: 'MARKDOWN',
+    }
+    expect(renderMessageContent(message)).not.toContain('IM_META')
+    expect(renderMessageContent(message)).toContain('正常内容')
   })
 })

@@ -105,7 +105,7 @@ async function onSubmit() {
 <template>
   <div class="relative z-10 mb-8 text-center">
     <div
-      class="fade-in-up delay-100 mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 opacity-0 shadow-sm transition-transform duration-300 hover:scale-105"
+      class="fade-in-up delay-100 mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 opacity-0 shadow-sm transition-transform duration-300 hover:scale-105"
     >
       <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
@@ -117,14 +117,14 @@ async function onSubmit() {
       </svg>
     </div>
     <h1 class="fade-in-up delay-100 mb-2 text-2xl font-extrabold tracking-tight text-gray-900 opacity-0 sm:text-3xl">重置密码</h1>
-    <p class="fade-in-up delay-100 text-sm font-medium text-gray-400 opacity-0 sm:text-base">输入注册邮箱，我们将向您发送密码重置验证码</p>
+    <p class="fade-in-up delay-100 text-sm font-medium text-gray-600 opacity-0 sm:text-base">输入注册邮箱，我们将向您发送密码重置验证码</p>
   </div>
 
   <form class="fade-in-up delay-200 relative z-10 space-y-6 opacity-0" @submit.prevent="onSubmit">
     <div class="group">
       <label
         for="email"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         注册邮箱
       </label>
@@ -140,7 +140,7 @@ async function onSubmit() {
     <div class="group">
       <label
         for="verify"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         验证码
       </label>
@@ -166,7 +166,7 @@ async function onSubmit() {
     <div class="group">
       <label
         for="newPassword"
-        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-500"
+        class="mb-2 block text-sm font-bold text-gray-700 transition-colors group-focus-within:text-rose-700"
       >
         新密码
       </label>
@@ -183,7 +183,7 @@ async function onSubmit() {
       class="min-h-[20px] text-sm font-bold"
       :class="{
         'text-gray-500': state.feedbackType === 'default',
-        'text-rose-500': state.feedbackType === 'error',
+        'text-rose-700': state.feedbackType === 'error',
         'text-emerald-600': state.feedbackType === 'success',
       }"
     >
@@ -193,14 +193,14 @@ async function onSubmit() {
     <button
       type="submit"
       :disabled="state.loading"
-      class="w-full rounded-xl bg-rose-500 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-600 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+      class="w-full rounded-xl bg-rose-600 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-lg hover:shadow-rose-500/30 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
     >
       {{ state.loading ? '重置中...' : '立 即 重 置 密 码' }}
     </button>
   </form>
 
-  <div class="fade-in-up delay-300 relative z-10 mt-8 text-center text-sm font-bold text-gray-400 opacity-0">
+  <div class="fade-in-up delay-300 relative z-10 mt-8 text-center text-sm font-bold text-gray-600 opacity-0">
     想起密码了？
-    <RouterLink to="/login" class="text-gray-800 transition-colors hover:text-rose-500">返回登录</RouterLink>
+    <RouterLink to="/login" class="text-gray-800 transition-colors hover:text-rose-700">返回登录</RouterLink>
   </div>
 </template>

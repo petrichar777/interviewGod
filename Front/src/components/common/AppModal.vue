@@ -1,5 +1,28 @@
 <script lang="ts">
 const modalStack: symbol[] = []
+let inertApp: HTMLElement | null = null
+let inertAdded = false
+
+/** 弹窗打开期间让 #app 背景子树不可聚焦、不可点击（弹窗 Teleport 到 body，不受影响） */
+function syncBackgroundInert() {
+  if (typeof document === 'undefined') return
+  if (modalStack.length > 0) {
+    if (!inertApp) {
+      const app = document.getElementById('app')
+      if (app) {
+        inertApp = app
+        inertAdded = !app.hasAttribute('inert')
+        app.setAttribute('inert', '')
+      }
+    }
+    return
+  }
+  if (inertApp) {
+    if (inertAdded) inertApp.removeAttribute('inert')
+    inertApp = null
+    inertAdded = false
+  }
+}
 </script>
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
@@ -57,11 +80,23 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const wrapperClass = computed(() => {
-  if (props.side) return 'fixed inset-0 flex h-dvh items-stretch p-0 ' + (props.side === 'left' ? 'justify-start' : 'justify-end')
-  if (props.align === 'sheet') {
-    return 'fixed inset-0 flex items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-4'
+  if (props.side) {
+    return (
+      'fixed inset-0 flex h-dvh items-stretch overscroll-contain p-0 ' +
+      (props.side === 'left' ? 'justify-start' : 'justify-end')
+    )
   }
-  return 'fixed inset-0 flex items-center justify-center overflow-y-auto p-4'
+  if (props.align === 'sheet') {
+    return 'fixed inset-0 flex items-start justify-center overflow-y-auto overscroll-contain p-0 sm:p-4'
+  }
+  return 'fixed inset-0 flex items-start justify-center overflow-y-auto overscroll-contain p-4'
+})
+
+/** 面板用纵向 auto 外边距替代 items-center：内容较短时居中/贴底，超高时从顶部完整滚动不裁切 */
+const panelLayoutClass = computed(() => {
+  if (props.side) return ''
+  if (props.align === 'sheet') return 'max-sm:mt-auto sm:my-auto'
+  return 'my-auto'
 })
 
 function focusables(): HTMLElement[] {
@@ -103,6 +138,7 @@ function onKeydown(event: KeyboardEvent) {
 
 function activate() {
   if (!modalStack.includes(modalId)) modalStack.push(modalId)
+  syncBackgroundInert()
   lastActive = document.activeElement as HTMLElement | null
   if (props.lockScroll && !locked) {
     lockBodyScroll()
@@ -121,6 +157,7 @@ function activate() {
 function deactivate() {
   const index = modalStack.indexOf(modalId)
   if (index >= 0) modalStack.splice(index, 1)
+  syncBackgroundInert()
   if (listening) {
     document.removeEventListener('keydown', onKeydown)
     listening = false
@@ -155,8 +192,9 @@ onBeforeUnmount(deactivate)
     <Transition name="app-modal">
       <div v-if="open" :class="wrapperClass" :style="{ zIndex }">
         <div
-          class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+          class="fixed inset-0 bg-black/40 backdrop-blur-sm"
           :class="overlayClass"
+          aria-hidden="true"
           @click="closeOnOverlay && emit('close')"
         />
         <div
@@ -166,7 +204,7 @@ onBeforeUnmount(deactivate)
           :aria-label="ariaLabel"
           tabindex="-1"
           class="relative w-full outline-none"
-          :class="panelClass"
+          :class="[panelLayoutClass, panelClass]"
         >
           <slot />
         </div>

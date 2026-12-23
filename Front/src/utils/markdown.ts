@@ -84,19 +84,31 @@ function renderMarkdown(raw: string) {
   return html.join('')
 }
 
+/** 剥掉内部元数据注释（IM_META），只保留展示正文；兼容被截断的未闭合注释 */
+export function stripInterviewMeta(raw: string) {
+  if (!raw) {
+    return ''
+  }
+  return raw
+    .replace(/<!--\s*IM_META:[\s\S]*?-->/g, '')
+    .replace(/<!--\s*IM_META:[\s\S]*$/g, '')
+    .trimEnd()
+}
+
 export function renderMessageContent(message: InterviewMessage) {
   if (message.role !== 'AI') {
     return escapeHtml(message.content)
   }
+  const content = stripInterviewMeta(message.content)
   if (message.contentFormat === 'MARKDOWN') {
-    return renderMarkdown(message.content)
+    return renderMarkdown(content)
   }
-  return escapeHtml(message.content)
+  return escapeHtml(content)
 }
 
 /** 渲染任意 markdown 片段（T-08 折叠区、反问卡片等复用） */
 export function renderMarkdownText(raw: string) {
-  return renderMarkdown(raw ?? '')
+  return renderMarkdown(stripInterviewMeta(raw ?? ''))
 }
 
 export type AssistantMessageParts = {
@@ -116,12 +128,13 @@ const QUESTION_HEADINGS = ['### 下一问', '### 面试总结']
  * 再不行就整段当作问题展示，保证老会话回放不丢内容。
  */
 export function splitAssistantMessage(content: string, reviewContent?: string | null): AssistantMessageParts {
-  const text = (content ?? '').replaceAll('\r\n', '\n')
+  const cleanContent = stripInterviewMeta(content ?? '')
+  const text = cleanContent.replaceAll('\r\n', '\n')
     .replace(/【点评结论】/g, '### 回答点评\n')
     .replace(/【下一问】/g, '### 下一问\n')
     .replace(/【面试总结】/g, '### 面试总结\n')
   if (reviewContent && reviewContent.trim()) {
-    const review = reviewContent.trim()
+    const review = stripInterviewMeta(reviewContent.trim())
     // 结构化点评已给定，问题部分从内容里剔除该段
     let question = text
     const start = question.indexOf(REVIEW_HEADING)
@@ -133,12 +146,12 @@ export function splitAssistantMessage(content: string, reviewContent?: string | 
       }
       question = question.slice(0, start) + question.slice(end)
     }
-    return { question: question.trim() || content, review }
+    return { question: question.trim() || cleanContent, review }
   }
 
   const start = text.indexOf(REVIEW_HEADING)
   if (start < 0) {
-    return { question: content, review: null }
+    return { question: cleanContent, review: null }
   }
   let end = text.length
   let questionHeading = ''
@@ -154,7 +167,7 @@ export function splitAssistantMessage(content: string, reviewContent?: string | 
   const after = questionHeading ? text.slice(end + questionHeading.length).trim() : ''
   const question = [before, after].filter(Boolean).join('\n\n')
   return {
-    question: question || content,
+    question: question || cleanContent,
     review: review || null,
   }
 }
