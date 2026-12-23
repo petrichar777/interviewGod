@@ -1,0 +1,435 @@
+{
+  "generatedAt": "2026-12-21T02:42:24.181Z",
+  "mode": "Vite dev + 真实后端 8084 + Chrome 视口模拟（非真机）",
+  "total": 13,
+  "passed": 13,
+  "results": [
+    {
+      "name": "前置：uixacc_user UI 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-01：首次登录有欢迎引导弹窗且可跳过进入首页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-01：首页首屏包含继续学习/今日任务/周目标/提醒等主要组且信息不重复堆叠",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_user\n普通用户 · uixacc_user@example.com\n收起侧边栏\n上午好，uixacc_user\n\n今天也一起进步吧 · 12 月 21 日 周一\n\n继续学习\nJava 基础\n\n12-21 10:36 · 已完成 4/60 道\n\n最近学习模块完成 7%\n继续下一题\n今日任务\n\n按真实"
+    },
+    {
+      "name": "UI-03：面试配置展示模式/风格/轮次/额度与步骤",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_user\n普通用户 · uixacc_user@example.com\n收起侧边栏\n配置您的模拟面试\n\n三步完成配置：选择模式 → 准备资料 → 确认设置，让 AI 面试官更有针对性地提问。\n\n面试记录\n今日剩余面试次数 3/6 次\n1\n选择模式\n2\n准备资料\n"
+    },
+    {
+      "name": "UI-07：桌面账户菜单可打开并显示账户入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "前置：空数据账号 uixacc_other UI 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-01/UI-07：空数据首页区分真实空数据（显示 0/0 题等）且不显示读取失败",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_other\n普通用户 · uixacc_other@example.com\n收起侧边栏\n上午好，uixacc_other\n\n今天也一起进步吧 · 12 月 21 日 周一\n\n继续学习\n从题库开始第一题\n\n完成第一道题后，这里会记住你的学习进度\n\n还没有学习记录\n去题库练习\n今日任务\n\n按真实作答记录推荐 · 入口可练数不叠加\n\n去题库\n未完"
+    },
+    {
+      "name": "UI-07：空错题本展示明确空态而非报错",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_other\n普通用户 · uixacc_other@example.com\n收起侧边栏\n错题本\n\n共 0 道错题待复习 · 每张卡片主操作是「复习这道题」，解析、档案与移除收在「更多」里\n\n10 题\n开始错题重练\n\n本周重练完成率\n\n暂无重练记录\n\n连续复习天数"
+    },
+    {
+      "name": "UI-07：空历史记录页展示可用空态与入口（不报错）",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_other\n普通用户 · uixacc_other@example.com\n收起侧边栏\n面试记录\n全部\n综合面试\n算法面试\n还没有面试记录\n\n完成一场 AI 模拟面试后，完整评估、能力证据与改进建议会出现在这里，随时可以回看。\n\n去开始一场 AI 模拟面试"
+    },
+    {
+      "name": "UI-11：键盘 Tab 焦点可见（outline/box-shadow 非空）",
+      "ok": true,
+      "detail": "[{\"tag\":\"BUTTON\",\"text\":\"模拟面试 AI 面试官一对一深度\",\"outline\":\"solid 2px rgb(237, 62, 92)\",\"boxShadow\":\"none\",\"ring\":false},{\"tag\":\"BUTTON\",\"text\":\"以后再说，直接进入首页\",\"outline\":\"solid 2px rgb(244, 63, 94)\",\"boxShadow\":\"none\",\"ring\":false},{\"tag\":\"BUTTON\",\"text\":\"刷题打基础 按模块系统学习，夯实\",\"outline\":\"solid 2px rgb(242, 63, 94)\",\"boxShadow\":\"none\",\"ring\":false},{\"tag\":\"BUTTON\",\"text\":\"模拟面试 AI 面试官一对一深度\",\"outline\":\"solid 2px rgb(242, 63, 94)\",\"boxShadow\":\"none\",\"ring\":false},{\"tag\":\"BUTTON\",\"text\":\"以后再说，直接进入首页\",\"outline\":\""
+    },
+    {
+      "name": "UI-11：390px 各核心页面无横向溢出",
+      "ok": true,
+      "detail": "[\"首页:390/390\",\"题库:390/390\",\"答题专注页:390/390\",\"错题本:390/390\",\"面试配置:390/390\",\"面试对话:390/390\",\"面试记录列表:390/390\",\"简历优化:390/390\"]"
+    },
+    {
+      "name": "UI-11：移动底部导航触控区高度 >= 44px",
+      "ok": true,
+      "detail": "[[{\"text\":\"首页\",\"w\":74,\"h\":52},{\"text\":\"学习\",\"w\":74,\"h\":52},{\"text\":\"面试\",\"w\":74,\"h\":52},{\"text\":\"求职\",\"w\":74,\"h\":52},{\"text\":\"我的\",\"w\":74,\"h\":52}],[{\"text\":\"首页\",\"w\":74,\"h\":52},{\"text\":\"学习\",\"w\":74,\"h\":52},{\"text\":\"面试\",\"w\":74,\"h\":52},{\"text\":\"求职\",\"w\":74,\"h\":52},{\"text\":\"我的\",\"w\":74,\"h\":52}]]"
+    },
+    {
+      "name": "UI-04/UI-11：面试对话页输入区与发送按钮可见（390px，无底栏遮挡证据）",
+      "ok": true,
+      "detail": "{\"send\":{\"w\":44,\"h\":44,\"top\":736,\"bottom\":780,\"visible\":true},\"textarea\":{\"w\":286,\"h\":106,\"top\":686,\"bottom\":792,\"visible\":true},\"bottomNavPresent\":false,\"vh\":844}"
+    }
+  ],
+  "chatTouch": {
+    "send": {
+      "w": 44,
+      "h": 44,
+      "top": 736,
+      "bottom": 780,
+      "visible": true
+    },
+    "textarea": {
+      "w": 286,
+      "h": 106,
+      "top": 686,
+      "bottom": 792,
+      "visible": true
+    },
+    "bottomNavPresent": false,
+    "vh": 844
+  },
+  "mobileMeasured": [
+    {
+      "name": "首页",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 8,
+      "totalInteractive": 21,
+      "smallSamples": [
+        {
+          "tag": "A",
+          "text": "去题库",
+          "w": 52,
+          "h": 36
+        },
+        {
+          "tag": "A",
+          "text": "去面试",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "tag": "A",
+          "text": "查看学习概览与打卡日历",
+          "w": 152,
+          "h": 36
+        },
+        {
+          "tag": "A",
+          "text": "面试记录",
+          "w": 84,
+          "h": 36
+        },
+        {
+          "tag": "A",
+          "text": "学习概览",
+          "w": 84,
+          "h": 36
+        },
+        {
+          "tag": "A",
+          "text": "查看薄弱知识点",
+          "w": 84,
+          "h": 32
+        }
+      ],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 73,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "题库",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 1,
+      "totalInteractive": 19,
+      "smallSamples": [
+        {
+          "tag": "A",
+          "text": "蜀ICP备2026029887号-1",
+          "w": 141,
+          "h": 15
+        }
+      ],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 44,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "答题专注页",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 0,
+      "totalInteractive": 4,
+      "smallSamples": [],
+      "navItems": [],
+      "contrastChecked": 14,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "错题本",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 0,
+      "totalInteractive": 27,
+      "smallSamples": [],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 82,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "面试配置",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 1,
+      "totalInteractive": 13,
+      "smallSamples": [
+        {
+          "tag": "A",
+          "text": "蜀ICP备2026029887号-1",
+          "w": 141,
+          "h": 15
+        }
+      ],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 43,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "面试对话",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 1,
+      "totalInteractive": 7,
+      "smallSamples": [
+        {
+          "tag": "BUTTON",
+          "text": "面试信息",
+          "w": 38,
+          "h": 44
+        }
+      ],
+      "navItems": [],
+      "contrastChecked": 29,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "面试记录列表",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 0,
+      "totalInteractive": 16,
+      "smallSamples": [],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 55,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    },
+    {
+      "name": "简历优化",
+      "width": 390,
+      "overflow": {
+        "scrollW": 390,
+        "vw": 390,
+        "overflow": true
+      },
+      "smallTouchCount": 0,
+      "totalInteractive": 17,
+      "smallSamples": [],
+      "navItems": [
+        {
+          "text": "首页",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "学习",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "面试",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "求职",
+          "w": 74,
+          "h": 52
+        },
+        {
+          "text": "我的",
+          "w": 74,
+          "h": 52
+        }
+      ],
+      "contrastChecked": 55,
+      "contrastBelow": 0,
+      "contrastSamples": []
+    }
+  ]
+}

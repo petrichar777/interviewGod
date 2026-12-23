@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>B02 · 资料预检（工作台外壳）· UIX-01-B 原型</title>
+<link rel="stylesheet" href="../shared.css" />
+<script src="../proto.js"></script>
+<style>
+  .precheck-hero h1 { font-size: 28px; font-weight: 900; letter-spacing: -.02em; color: var(--gray-900); margin: 6px 0 8px; line-height: 1.25; }
+  .precheck-hero .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--rose-400); }
+  .precheck-hero p.lead { font-size: 13.5px; font-weight: 500; color: var(--gray-500); line-height: 1.75; }
+  .action-card { border-radius: 24px; background: rgba(255,255,255,.92); border: 1px solid #fff; box-shadow: var(--shadow-raised); padding: 18px; }
+  .action-row { display: flex; flex-direction: row-reverse; gap: 10px; align-items: center; }
+  @media (max-width: 640px) { .action-row { flex-direction: column; align-items: stretch; } .precheck-hero h1 { font-size: 23px; } }
+</style>
+</head>
+<body class="has-bottom-nav" data-state="ready">
+<div class="bg-blobs"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <div id="shell-sidebar"></div>
+  <div class="main">
+    <div id="shell-topbar"></div>
+<main class="page" style="max-width:860px">
+  <div class="precheck-hero" style="margin-bottom:18px">
+    <p class="eyebrow">开始前 · 约 30 秒</p>
+    <h1>确认一下我的情况</h1>
+    <p class="lead">面试官已根据你填的岗位与简历整理出下面的信息。补充下面几个问题能让追问更准；也可以直接跳过。</p>
+  </div>
+
+  <!-- 生成中 / 较慢 -->
+  <div class="alert alert-sky hidden" id="pending-bar" style="margin-bottom:14px;align-items:center;justify-content:space-between">
+    <span class="row" style="gap:8px"><span class="spinner rose" style="width:14px;height:14px;border-width:2px"></span><span id="pending-text">正在整理你的资料…</span></span>
+    <span class="hidden" id="slow-hint" style="color:var(--sky-500)">生成较慢，可以直接跳过开始面试</span>
+  </div>
+
+  <!-- 降级提示 -->
+  <div class="alert alert-amber hidden" id="degraded-bar" style="margin-bottom:14px">
+    <span id="ico-degraded"></span>
+    <span>资料预检未在时限内完成，已按固定轮次进行面试，不影响作答。</span>
+  </div>
+
+  <!-- 提交失败 -->
+  <div class="alert alert-rose hidden" id="submit-error" style="margin-bottom:14px">
+    <span id="ico-submit-err"></span>
+    <span>提交预检失败，请稍后重试。你填写的内容已保留，不会丢失。</span>
+  </div>
+
+  <!-- 加载失败（现有逻辑会回退到配置页；原型给出明确说明与出口） -->
+  <div class="card card-raised hidden" id="load-error" style="text-align:center;padding:36px 20px;margin-bottom:16px">
+    <span class="state-block" style="display:block;padding:0">
+      <span class="ico-wrap" style="background:var(--red-50);color:var(--red-500)" id="ico-load-err"></span>
+      <h3>没有找到这场面试的预检信息</h3>
+      <p>会话可能已失效或不属于当前账号。可以返回重新配置一场面试；你的额度不会在读取失败时被额外消耗。</p>
+      <div class="row" style="justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" data-toast="原型：返回面试配置页">返回面试配置</button>
+        <button type="button" class="btn btn-ghost" data-toast="原型：重新拉取会话信息">重新加载</button>
+      </div>
+    </span>
+  </div>
+
+  <!-- 正常 / 生成中内容 -->
+  <div id="precheck-body" class="stack-16">
+
+    <!-- 画像 -->
+    <section class="card card-raised hidden" id="brief-card" style="background:linear-gradient(160deg,#f0f9ff 0%,rgba(255,255,255,.92) 70%);border-color:var(--sky-100)">
+      <h2 class="section-title" style="color:var(--sky-700);font-size:15px"><span id="ico-brief"></span>我理解到的你是这样的</h2>
+      <p style="margin-top:10px;font-size:13.5px;font-weight:500;line-height:1.8;color:#0c4a6e">计算机相关专业在读，主攻 Java 后端方向；有订单中心重构的项目经历，关注接口性能与数据库优化；当前准备实习岗位，算法基础需要进一步验证。</p>
+      <div class="grid-3" style="margin-top:16px;gap:14px">
+        <div>
+          <p style="font-size:12px;font-weight:800;color:var(--sky-700);margin-bottom:8px">岗位要求</p>
+          <ul class="brief-list" style="color:var(--sky-900)">
+            <li>熟悉 Java、Spring Boot</li>
+            <li>掌握 MySQL、Redis 基础</li>
+            <li>具备数据结构与算法基础</li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:800;color:var(--emerald-600);margin-bottom:8px">简历亮点</p>
+          <ul class="brief-list" style="color:var(--emerald-900)">
+            <li>订单中心接口响应优化经历</li>
+            <li>熟悉 MySQL 索引优化</li>
+            <li>使用 Redis 做缓存设计</li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:800;color:var(--amber-700);margin-bottom:8px">还想确认</p>
+          <ul class="brief-list" style="color:var(--amber-800)">
+            <li>项目中的量化成果是否可复述</li>
+            <li>算法与复杂度分析的掌握程度</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 考察能力 -->
+    <section class="card card-raised hidden" id="ability-card" style="background:linear-gradient(160deg,#f0fdfa 0%,rgba(255,255,255,.92) 75%);border-color:var(--teal-100)">
+      <h2 class="section-title" style="color:var(--teal-700);font-size:15px"><span id="ico-ability"></span>本场将重点考察（4 项）</h2>
+      <div class="row row-wrap" style="margin-top:12px;gap:8px">
+        <span class="ability-chip">Java 基础与集合</span>
+        <span class="ability-chip">MySQL 索引与事务</span>
+        <span class="ability-chip">Redis 缓存设计</span>
+        <span class="ability-chip">项目经历与问题排查</span>
+      </div>
+    </section>
+
+    <!-- 澄清问题 -->
+    <section class="hidden" id="questions-section">
+      <h2 class="section-title" style="margin-bottom:10px">补充 2 个信息 <span style="font-size:12px;font-weight:600;color:var(--gray-400)">（选填，一句话即可）</span></h2>
+      <div class="stack-12">
+        <div class="question-card">
+          <p class="q">订单中心重构里，你个人具体负责了哪一部分？</p>
+          <p class="reason">简历里写的是团队成果，想确认你的实际职责边界。</p>
+          <textarea class="textarea" rows="2" maxlength="500" style="margin-top:10px;min-height:64px" placeholder="一句话说明即可，也可以不填" data-count="c1">我负责查询链路改造和慢 SQL 优化。</textarea>
+          <div class="field-foot"><span class="hint">不填也可以直接开始面试</span><span class="char-count" id="c1">17 / 500</span></div>
+        </div>
+        <div class="question-card">
+          <p class="q">算法题你更习惯用哪种语言作答？</p>
+          <p class="reason">用于调整追问时的术语与代码表达。</p>
+          <textarea class="textarea" rows="2" maxlength="500" style="margin-top:10px;min-height:64px" placeholder="一句话说明即可，也可以不填" data-count="c2"></textarea>
+          <div class="field-foot"><span class="hint">不填也可以直接开始面试</span><span class="char-count" id="c2">0 / 500</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 生成中骨架 -->
+    <section class="hidden" id="pending-skeleton" aria-hidden="true">
+      <div class="card card-raised">
+        <div class="sk" style="width:180px;height:16px;margin-bottom:14px"></div>
+        <div class="sk" style="width:92%;height:13px;margin-bottom:8px"></div>
+        <div class="sk" style="width:78%;height:13px;margin-bottom:18px"></div>
+        <div class="grid-3">
+          <div><div class="sk" style="width:60%;height:12px;margin-bottom:8px"></div><div class="sk" style="width:90%;height:11px;margin-bottom:6px"></div><div class="sk" style="width:75%;height:11px"></div></div>
+          <div><div class="sk" style="width:60%;height:12px;margin-bottom:8px"></div><div class="sk" style="width:85%;height:11px;margin-bottom:6px"></div><div class="sk" style="width:70%;height:11px"></div></div>
+          <div><div class="sk" style="width:60%;height:12px;margin-bottom:8px"></div><div class="sk" style="width:80%;height:11px;margin-bottom:6px"></div><div class="sk" style="width:65%;height:11px"></div></div>
+        </div>
+      </div>
+      <div class="card card-raised" style="margin-top:16px">
+        <div class="sk" style="width:150px;height:15px;margin-bottom:12px"></div>
+        <div class="row row-wrap" style="gap:8px"><div class="sk" style="width:120px;height:28px;border-radius:999px"></div><div class="sk" style="width:96px;height:28px;border-radius:999px"></div><div class="sk" style="width:140px;height:28px;border-radius:999px"></div></div>
+      </div>
+    </section>
+
+    <!-- 操作区 -->
+    <div class="action-card hidden" id="action-card">
+      <div class="action-row">
+        <button type="button" class="btn btn-primary btn-lg" id="primary-btn" data-toast="原型：提交预检并进入面试对话">
+          <span id="primary-label">开始面试</span>
+          <span id="ico-primary"></span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-lg" id="skip-btn" data-toast="原型：跳过预检，直接开始面试">
+          <span id="skip-label">跳过预检，直接开始</span>
+        </button>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:10px">预检结果只用于调整追问方向，不会计入你的评分。</p>
+    </div>
+  </div>
+</main>
+  </div>
+  <div id="shell-bottomnav"></div>
+</div>
+
+<script>
+(function () {
+  var I = Proto.icon, qs = Proto.qs, qsa = Proto.qsa;
+  // A 设计契约：/app/interview/:sessionId/precheck 属于 workspace 布局（侧栏 + 移动底栏）
+  Proto.mountShell('setup', { bottomNav: true });
+  qs('#ico-degraded').innerHTML = I('alert');
+  qs('#ico-submit-err').innerHTML = I('alert');
+  qs('#ico-load-err').innerHTML = I('alert', 'ico-lg');
+  qs('#ico-brief').innerHTML = I('info', 'ico-sm');
+  qs('#ico-ability').innerHTML = I('target', 'ico-sm');
+
+  // 字数统计
+  qsa('textarea[data-count]').forEach(function (ta) {
+    var out = qs('#' + ta.getAttribute('data-count'));
+    function sync() { out.textContent = ta.value.length + ' / 500'; }
+    ta.addEventListener('input', sync); sync();
+  });
+  qsa('[data-toast]').forEach(function (b) { b.addEventListener('click', function () { Proto.toast(b.getAttribute('data-toast')); }); });
+
+  var STATES = [
+    { id: 'ready', label: '就绪' },
+    { id: 'pending', label: '生成中' },
+    { id: 'slow', label: '生成较慢' },
+    { id: 'submitting', label: '提交中' },
+    { id: 'degraded', label: '预检降级' },
+    { id: 'submit-error', label: '提交失败' },
+    { id: 'load-error', label: '加载失败' }
+  ];
+
+  function show(sel, on) { qsa(sel).forEach(function (el) { el.classList.toggle('hidden', !on); }); }
+
+  function apply(id) {
+    var pending = id === 'pending' || id === 'slow';
+    var degraded = id === 'degraded';
+    var loadError = id === 'load-error';
+    var submitErr = id === 'submit-error';
+    var submitting = id === 'submitting';
+
+    show('#load-error', loadError);
+    show('#precheck-body', !loadError);
+
+    show('#pending-bar', pending);
+    show('#slow-hint', id === 'slow');
+    show('#degraded-bar', degraded);
+    show('#submit-error', submitErr);
+
+    show('#pending-skeleton', pending);
+    // 生成中/较慢：无画像与问题；降级：仍可展示已有画像（若后端已返回）
+    show('#brief-card', !pending || degraded);
+    show('#ability-card', !pending || degraded);
+    show('#questions-section', !pending && !degraded);
+    show('#action-card', !loadError);
+
+    var primary = qs('#primary-btn');
+    var label = qs('#primary-label');
+    if (pending) {
+      primary.disabled = id === 'pending';
+      label.textContent = '直接开始面试';
+    } else if (submitting) {
+      primary.disabled = true;
+      label.textContent = '正在准备...';
+    } else {
+      primary.disabled = false;
+      label.textContent = '开始面试';
+    }
+    qs('#skip-btn').disabled = submitting;
+    var icoSlot = qs('#ico-primary');
+    icoSlot.outerHTML = submitting
+      ? '<span class="spinner" id="ico-primary"></span>'
+      : '<span id="ico-primary">' + I('arrow-right', 'ico-sm') + '</span>';
+  }
+
+  Proto.initDemo(STATES, apply);
+})();
+</script>
+</body>
+</html>

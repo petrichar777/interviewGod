@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-23T02:23:19.492Z",
+  "total": 2,
+  "passed": 2,
+  "results": [
+    {
+      "id": "UI-01b",
+      "name": "1280×720 短屏滚动后打开/关闭帮助弹窗：侧栏/账户区不跳动、滚动位置保持、仅锁 body",
+      "ok": true,
+      "detail": {
+        "dims": {
+          "docH": 875,
+          "vh": 720
+        },
+        "b": {
+          "asideTop": 0,
+          "asideBottom": 720,
+          "acctTop": 606,
+          "scrollY": 135
+        },
+        "o": {
+          "asideTop": 0,
+          "acctTop": 606,
+          "scrollY": 135,
+          "dialog": true,
+          "bodyOverflow": "hidden",
+          "htmlOverflow": ""
+        },
+        "c": {
+          "scrollY": 135,
+          "dialog": false,
+          "acctTop": 606
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "IDEM-01",
+      "name": "服务端幂等：同 requestId 重放与同轮次再次提交均被拒绝，用户/助手消息不重复、额度不变",
+      "ok": true,
+      "detail": {
+        "firstStatus": 200,
+        "replay": {
+          "status": 500,
+          "body": ""
+        },
+        "staleTurn": {
+          "status": 500,
+          "body": ""
+        },
+        "db1": {
+          "user": 1,
+          "ai": 2
+        },
+        "db2": {
+          "user": 1,
+          "ai": 2,
+          "dup": 1
+        },
+        "quotaBefore": 4,
+        "quotaAfter": 3,
+        "sid": 3
+      },
+      "evidence": ""
+    }
+  ]
+}

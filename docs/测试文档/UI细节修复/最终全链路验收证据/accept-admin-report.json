@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-12-23T02:22:58.308Z",
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "id": "ADMIN-00",
+      "name": "管理员：真实 UI 登录成功（role=ADMIN）",
+      "ok": true,
+      "detail": {
+        "path": "/admin/users"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-12",
+      "name": "管理员管理题目：真实列表加载、搜索新建测试题、UI 二次确认删除并落库清理",
+      "ok": true,
+      "detail": {
+        "qPage": {
+          "len": 1101,
+          "has60": true,
+          "hasJava": true,
+          "hasError": false,
+          "head": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\nAI 模型管理\n返回用户端\n题库管理\n联系开发者\nuiacc_admin\n系统管理员\nU\n全部模块\n全部题型\n全部难度\n全部状态\n导入题目\n草稿审核\nAI 生成\n添加题目\nID\t模块\t题型\t难度\t题干\t状态\t更新时间\t操作\n#60\tJava 基础\t单选题\t简单\t【Java 基础】第 60 题：以下关于该知识点的描述，哪一项是正确的？\t上架\t2026-11-16T14:45:00\t\n下架\n编辑\n删除\n\n#59\tJava 基础\t单选题\t困难\t【Java "
+        },
+        "newId": 62,
+        "found": true,
+        "delClicked": true,
+        "confirmShown": true,
+        "dbGone": true,
+        "uiGone": true,
+        "createResp": {
+          "code": 0,
+          "data": {
+            "questionId": 62
+          },
+          "message": "OK"
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "SEC-01",
+      "name": "普通用户访问管理接口被拒绝（403，含上一轮 SEC-01 回归项）",
+      "ok": true,
+      "detail": [
+        {
+          "path": "/api/admin/questions?page=1&size=10",
+          "status": 403
+        },
+        {
+          "path": "/api/admin/auth/register",
+          "status": 403
+        },
+        {
+          "path": "/api/admin/analytics/summary",
+          "status": 403
+        }
+      ],
+      "evidence": ""
+    },
+    {
+      "id": "UI-LAYER-1",
+      "name": "AI 模型管理页（UI + 模拟 AI 接口）：业务配置渲染 5 个用途，服务渠道抽屉内下拉浮于抽屉之上、可命中、ESC 分层关闭",
+      "ok": true,
+      "detail": {
+        "aiSnap": {
+          "hasTitle": true,
+          "tabs": [
+            "业务配置",
+            "服务渠道",
+            "模型目录",
+            "操作记录"
+          ],
+          "hasPurpose": true,
+          "hasLegacy": true,
+          "hasError": false
+        },
+        "drawerOpen": true,
+        "comboBox": {
+          "x": 712.5,
+          "y": 207,
+          "label": "自定义 API / 中转站"
+        },
+        "layer": {
+          "parent": "BODY",
+          "position": "fixed",
+          "menuZ": "10050",
+          "drawerZ": "300",
+          "optionCount": 4,
+          "optionTexts": [
+            "自定义 API / 中转站",
+            "DeepSeek 官方",
+            "智谱开放平台",
+            "自定义中转"
+          ],
+          "lastHit": true,
+          "menuInViewport": true,
+          "toastRootZ": "9998"
+        },
+        "esc1": {
+          "listOpen": false,
+          "dialogOpen": true
+        },
+        "esc2": {
+          "dialogOpen": false,
+          "inert": false,
+          "bodyOverflow": ""
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-LAYER-2",
+      "name": "层级数值核对：下拉 10050 > 抽屉 300；下拉 10050 > Toast 9998（Toast 低于展开的下拉）",
+      "ok": true,
+      "detail": {
+        "menuZ": "10050",
+        "drawerZ": "300",
+        "toastRootZ": "9998"
+      },
+      "evidence": ""
+    }
+  ]
+}

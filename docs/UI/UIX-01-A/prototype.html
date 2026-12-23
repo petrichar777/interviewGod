@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>面试达人 · UIX-01-A 可审查原型（脱敏模拟数据）</title>
+<style>
+  :root {
+    --rose-50:#fff1f2; --rose-100:#ffe4e6; --rose-200:#fecdd3; --rose-300:#fda4af; --rose-400:#fb7185; --rose-500:#f43f5e; --rose-600:#e11d48;
+    --orange-50:#fff7ed; --orange-100:#ffedd5; --orange-200:#fed7aa; --orange-400:#fb923c; --orange-500:#f97316; --orange-600:#ea580c;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-300:#6ee7b7; --emerald-400:#34d399; --emerald-500:#10b981; --emerald-600:#059669;
+    --violet-50:#f5f3ff; --violet-100:#ede9fe; --violet-200:#ddd6fe; --violet-400:#a78bfa; --violet-500:#8b5cf6; --violet-600:#7c3aed; --violet-700:#6d28d9;
+    --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-200:#fde68a; --amber-400:#fbbf24; --amber-500:#f59e0b; --amber-600:#d97706; --amber-700:#b45309;
+    --sky-50:#f0f9ff; --sky-100:#e0f2fe; --sky-400:#38bdf8; --sky-500:#0ea5e9; --sky-600:#0284c7;
+    --indigo-50:#eef2ff; --indigo-100:#e0e7ff; --indigo-500:#6366f1; --indigo-600:#4f46e5;
+    --red-50:#fef2f2; --red-100:#fee2e2; --red-200:#fecaca; --red-500:#ef4444; --red-600:#dc2626; --red-700:#b91c1c;
+    --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db; --gray-400:#9ca3af; --gray-500:#6b7280; --gray-600:#4b5563; --gray-700:#374151; --gray-800:#1f2937; --gray-900:#111827;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; color: var(--gray-800); background:#eef0f4; -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Review toolbar (outside the app frame) ---------- */
+  .toolbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--gray-200); padding: 10px 20px; display:flex; flex-wrap: wrap; gap: 10px 18px; align-items:center; }
+  .toolbar .brand { font-weight: 800; font-size: 15px; color: var(--gray-900); display:flex; align-items:center; gap:8px; }
+  .toolbar .brand small { font-weight: 600; color: var(--gray-400); font-size: 11px; }
+  .tb-group { display:flex; align-items:center; gap:4px; background: var(--gray-100); padding: 3px; border-radius: 12px; }
+  .tb-group button { border:0; background: transparent; padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--gray-500); white-space: nowrap; min-height: 30px; }
+  .tb-group button.on { background: #fff; color: var(--rose-500); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .tb-label { font-size: 11px; font-weight: 700; color: var(--gray-400); margin-right: 2px; }
+  .tb-note { width: 100%; font-size: 12px; color: var(--gray-500); display:flex; gap: 14px; flex-wrap: wrap; }
+  .tb-note b { color: var(--rose-500); }
+  .tb-check { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color: var(--gray-500); }
+  .stage { padding: 24px 20px 48px; display:flex; justify-content:center; }
+  .scale-wrap { position: relative; }
+  .frame { width: 1440px; height: 900px; overflow-y: auto; overflow-x: hidden; border-radius: 24px; border: 1px solid #e2e5ea; box-shadow: 0 24px 60px rgba(15,23,42,.14); background: #f8f9fa; transform-origin: top left; scrollbar-width: thin; position: relative; }
+  .frame::-webkit-scrollbar { width: 8px; }
+  .frame::-webkit-scrollbar-thumb { background: #d5d9e0; border-radius: 8px; }
+
+  /* ---------- Shared app tokens (mirrors Tailwind tokens in repo) ---------- */
+  .ico { width: 20px; height: 20px; flex-shrink: 0; }
+  .ico-sm { width: 16px; height: 16px; flex-shrink: 0; }
+  .ico-lg { width: 24px; height: 24px; flex-shrink: 0; }
+  .muted { color: var(--gray-400); }
+  .card { background:#fff; border:1px solid var(--gray-50); border-radius: 24px; box-shadow: 0 4px 20px -2px rgba(0,0,0,.03); padding: 24px; }
+  .card-tight { padding: 16px; border-radius: 20px; }
+  .hero-card { background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%); border:1px solid var(--rose-100); border-radius: 28px; box-shadow: 0 8px 30px rgba(0,0,0,.04); padding: 28px; position: relative; overflow: hidden; display:flex; flex-direction:column; justify-content:center; }
+  .section-title { margin:0; font-size: 18px; font-weight: 800; color: var(--gray-900); letter-spacing: -.01em; }
+  .section-sub { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--gray-400); }
+  .head-row { display:flex; align-items:center; justify-content:space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap: 6px; border-radius: 12px; font-weight: 800; font-size: 13px; padding: 10px 16px; min-height: 44px; border: 1px solid transparent; transition: all .2s ease; white-space: nowrap; }
+  .btn-primary { background: linear-gradient(90deg, var(--rose-400), var(--orange-400)); color:#fff; box-shadow: 0 6px 16px rgba(244,63,94,.24); }
+  .btn-primary:hover { filter: brightness(.97); }
+  .btn-rose { background: var(--rose-500); color:#fff; box-shadow: 0 6px 16px rgba(244,63,94,.22); }
+  .btn-white { background:#fff; color: var(--rose-600); border-color: var(--rose-100); box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+  .btn-soft { background: var(--gray-50); color: var(--gray-700); }
+  .btn-soft-rose { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-100); }
+  .btn-ghost { background:#fff; color: var(--gray-600); border-color: var(--gray-200); }
+  .btn-sm { padding: 6px 12px; min-height: 36px; font-size: 12px; border-radius: 10px; }
+  .btn-icon { width: 44px; height: 44px; padding: 0; border-radius: 12px; background: transparent; color: var(--gray-400); border: 0; display:inline-flex; align-items:center; justify-content:center; }
+  .btn-icon:hover { background: var(--rose-50); color: var(--rose-500); }
+  .link { color: var(--gray-500); font-size: 13px; font-weight: 800; display:inline-flex; align-items:center; gap:4px; border:0; background:transparent; padding:0; min-height: 28px; }
+  .link:hover { color: var(--rose-500); }
+
+  .chip { display:inline-flex; align-items:center; gap: 5px; border-radius: 10px; padding: 3px 9px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .chip-rose { background: var(--rose-50); color: var(--rose-500); }
+  .chip-orange { background: var(--orange-50); color: var(--orange-500); }
+  .chip-emerald { background: var(--emerald-50); color: var(--emerald-600); }
+  .chip-violet { background: var(--violet-50); color: var(--violet-600); }
+  .chip-sky { background: var(--sky-50); color: var(--sky-600); }
+  .chip-amber { background: var(--amber-50); color: var(--amber-700); }
+  .chip-gray { background: var(--gray-100); color: var(--gray-500); }
+  .chip-red { background: var(--red-50); color: var(--red-600); }
+
+  .progress { height: 8px; border-radius: 99px; background: var(--gray-100); overflow: hidden; }
+  .progress > i { display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, var(--rose-400), var(--orange-400)); }
+  .progress.emerald > i { background: linear-gradient(90deg, var(--emerald-400), #2dd4bf); }
+  .progress.amber > i { background: linear-gradient(90deg, var(--amber-400), var(--orange-400)); }
+  .progress.violet > i { background: linear-gradient(90deg, var(--violet-400), #818cf8); }
+  .progress.sky > i { background: linear-gradient(90deg, #22d3ee, var(--sky-400)); }
+
+  /* ---------- Shell ---------- */
+  .shell { display:flex; min-height: 100%; align-items: stretch; }
+  .sidebar { width: 224px; flex-shrink: 0; background: rgba(255,255,255,.88); border-right: 1px solid rgba(229,231,235,.7); padding: 18px 12px 16px; display:flex; flex-direction:column; gap: 6px; position: sticky; top: 0; align-self: flex-start; height: 900px; backdrop-filter: blur(12px); z-index: 5; }
+  .frame.short .sidebar { height: 100%; position: static; }
+  .sidebar.collapsed { width: 64px; padding: 18px 8px 16px; }
+  .side-logo { display:flex; align-items:center; gap: 9px; padding: 4px 8px 14px; }
+  .side-logo .mark { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--rose-400), var(--orange-400)); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow: 0 6px 14px rgba(251,113,133,.3); flex-shrink: 0; }
+  .side-logo .name { font-size: 16px; font-weight: 900; color: var(--gray-900); letter-spacing: -.02em; white-space: nowrap; }
+  .sidebar.collapsed .name, .sidebar.collapsed .group-label, .sidebar.collapsed .item-label, .sidebar.collapsed .side-user-text, .sidebar.collapsed .side-collapse span { display: none; }
+  .side-group { padding: 8px 0 2px; }
+  .group-label { font-size: 11px; font-weight: 800; color: var(--gray-300); padding: 0 10px 5px; letter-spacing: .04em; }
+  .side-item { display:flex; align-items:center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--gray-500); margin-bottom: 2px; width: 100%; border: 0; background: transparent; text-align:left; }
+  .side-item:hover { background: rgba(255,241,242,.7); color: var(--rose-500); }
+  .side-item.active { background: var(--rose-50); color: var(--rose-500); font-weight: 800; }
+  .side-item .ico { width: 19px; height: 19px; }
+  .side-item.locked { opacity: .55; }
+  .sidebar.collapsed .side-item { justify-content: center; padding: 0; }
+  .side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--gray-100); display:flex; flex-direction:column; gap: 2px; }
+  .side-user { display:flex; align-items:center; gap: 9px; padding: 6px 8px; border-radius: 14px; border: 0; background: transparent; width: 100%; min-height: 52px; text-align:left; }
+  .side-user:hover { background: var(--rose-50); }
+  .avatar { width: 34px; height: 34px; border-radius: 12px; background: linear-gradient(135deg, var(--rose-400), var(--orange-400)); color:#fff; font-weight: 800; font-size: 13px; display:flex; align-items:center; justify-content:center; flex-shrink: 0; }
+  .side-user-text { min-width: 0; }
+  .side-user-text b { display:block; font-size: 13px; color: var(--gray-800); white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .side-user-text span { font-size: 11px; font-weight: 700; color: var(--gray-400); }
+  .side-collapse { display:flex; align-items:center; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 10px; border:0; background: transparent; color: var(--gray-400); font-size: 12px; font-weight: 700; width: 100%; }
+  .side-collapse:hover { background: var(--gray-50); color: var(--rose-500); }
+
+  .main { flex: 1; min-width: 0; display:flex; flex-direction:column; }
+  .page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 32px 32px; flex: 1; }
+  .footer { text-align:center; padding: 14px 16px 18px; font-size: 11px; color: var(--gray-400); }
+  .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .page-head h1 { margin:0 0 6px; font-size: 28px; line-height: 1.2; font-weight: 900; letter-spacing: -.02em; color: var(--gray-900); }
+  .page-head .sub { margin:0; font-size: 14px; font-weight: 600; color: var(--gray-400); }
+  .back-link { display:inline-flex; align-items:center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--gray-500); margin-bottom: 14px; min-height: 32px; border:0; background:transparent; padding: 4px 0; }
+  .back-link:hover { color: var(--rose-500); }
+
+  /* ---------- Mobile top bar / bottom nav ---------- */
+  .m-topbar { display:none; align-items:center; justify-content:space-between; padding: 8px 16px; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--gray-100); position: sticky; top: 0; z-index: 10; }
+  .m-topbar .brand { display:flex; align-items:center; gap: 8px; color: var(--rose-500); font-weight: 900; font-size: 16px; }
+  .m-topbar .brand .ico { width: 22px; height: 22px; }
+  .m-topbar .brand span { color: var(--gray-900); }
+  .bottom-nav { display:none; position: sticky; bottom: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); border-top: 1px solid var(--gray-100); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); grid-template-columns: repeat(5, 1fr); }
+  .bottom-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px; min-height: 52px; border-radius: 12px; font-size: 11px; font-weight: 800; color: var(--gray-400); }
+  .bottom-nav a .ico { width: 21px; height: 21px; }
+  .bottom-nav a.active { color: var(--rose-500); background: var(--rose-50); }
+  .frame.mobile .sidebar, .frame.tablet .sidebar { display: none; }
+  .frame.mobile .m-topbar, .frame.tablet .m-topbar { display: flex; }
+  .frame.mobile .bottom-nav, .frame.tablet .bottom-nav { display: grid; }
+  .frame.mobile .page { padding: 18px 16px 24px; }
+  .frame.tablet .page { padding: 22px 24px 28px; }
+  .frame.mobile .page-head h1 { font-size: 24px; }
+  .frame.mobile .card { padding: 18px; border-radius: 22px; }
+  .frame.mobile .hero-card { padding: 20px; border-radius: 24px; }
+  .frame.w320 .page { padding-left: 12px; padding-right: 12px; }
+  .frame.w320 .hide-xs { display: none !important; }
+  .frame.mobile .stat-inline { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid { display:grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .frame.mobile .dash-grid, .frame.tablet .dash-grid { grid-template-columns: 1fr; }
+  .hero-eyebrow { display:inline-flex; align-items:center; gap: 6px; background: rgba(255,255,255,.75); border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--rose-600); border: 1px solid rgba(255,228,230,.9); }
+  .hero-title { margin: 14px 0 4px; font-size: 26px; font-weight: 900; color: var(--gray-900); letter-spacing: -.02em; }
+  .hero-meta { font-size: 13px; font-weight: 600; color: var(--gray-500); margin: 0 0 16px; }
+  .hero-progress { height: 10px; background: rgba(255,255,255,.75); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .hero-progress > i { display:block; height:100%; width: 42%; border-radius: 99px; background: linear-gradient(90deg, var(--rose-400), var(--orange-400)); }
+  .hero-row { display:flex; align-items:center; justify-content:space-between; gap: 12px; flex-wrap: wrap; }
+  .hero-blob { position:absolute; right:-40px; top:-40px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(26px); pointer-events:none; }
+  .goal-top { display:flex; align-items:baseline; justify-content:space-between; gap: 10px; margin-bottom: 8px; }
+  .goal-number { font-size: 28px; font-weight: 900; color: var(--gray-900); letter-spacing: -.02em; }
+  .goal-number small { font-size: 13px; font-weight: 700; color: var(--gray-400); }
+  .goal-meta { display:flex; gap: 12px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--gray-400); margin-top: 8px; }
+  .divider { border: 0; border-top: 1px solid var(--gray-100); margin: 16px 0; }
+  .checkin-row { display:flex; align-items:center; gap: 12px; }
+  .checkin-status-icon { width: 42px; height: 42px; border-radius: 14px; display:flex; align-items:center; justify-content:center; background: var(--orange-50); color: var(--orange-500); flex-shrink: 0; }
+  .checkin-row b { display:block; font-size: 15px; font-weight: 900; color: var(--gray-900); }
+  .checkin-row span.hint { font-size: 11px; font-weight: 700; color: var(--gray-400); }
+  .quota-line { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: var(--gray-50); font-size: 12px; font-weight: 800; color: var(--gray-500); flex-wrap: wrap; }
+  .quota-line.warn { background: var(--amber-50); color: var(--amber-700); }
+  .quota-line.danger { background: var(--red-50); color: var(--red-600); }
+  .task-list { display:flex; flex-direction:column; gap: 10px; }
+  .task-row { display:flex; align-items:center; gap: 12px; border: 1px solid var(--gray-50); background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 12px rgba(0,0,0,.025); }
+  .task-row:hover { border-color: var(--rose-100); }
+  .task-row .body { min-width: 0; flex: 1; }
+  .task-row h4 { margin: 4px 0 2px; font-size: 14px; font-weight: 800; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-row p { margin: 0; font-size: 11px; font-weight: 600; color: var(--gray-400); }
+  .act-list { display:flex; flex-direction:column; gap: 10px; }
+  .act-item { display:flex; align-items:center; gap: 11px; padding: 11px 12px; border-radius: 14px; background: var(--gray-50); }
+  .act-item .body { flex: 1; min-width: 0; }
+  .act-item b { display:block; font-size: 13px; font-weight: 800; color: var(--gray-800); white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .act-item span { font-size: 11px; font-weight: 700; color: var(--gray-400); }
+  .act-ico { width: 34px; height: 34px; border-radius: 12px; display:flex; align-items:center; justify-content:center; flex-shrink: 0; }
+  .reminder { display:flex; align-items:center; justify-content:space-between; gap: 12px; flex-wrap: wrap; border: 1px solid var(--violet-100); background: rgba(245,243,255,.75); border-radius: 18px; padding: 12px 16px; margin-bottom: 18px; }
+  .reminder b { font-size: 13px; font-weight: 800; color: var(--violet-700); }
+
+  /* ---------- Overlays / menus / modals ---------- */
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); width: 192px; background:#fff; border: 1px solid var(--gray-100); border-radius: 16px; box-shadow: 0 18px 45px rgba(0,0,0,.12); padding: 6px; z-index: 60; }
+  .menu button { display:flex; align-items:center; gap: 9px; width: 100%; border: 0; background: transparent; border-radius: 10px; padding: 9px 10px; min-height: 40px; font-size: 13px; font-weight: 700; color: var(--gray-600); text-align:left; }
+  .menu button:hover { background: var(--rose-50); color: var(--rose-500); }
+  .menu button.danger { color: var(--red-600); }
+  .menu button.danger:hover { background: var(--red-50); color: var(--red-700); }
+  .menu .menu-sep { height: 1px; background: var(--gray-100); margin: 4px 6px; }
+  .rel { position: relative; display:inline-flex; }
+  .modal-mask { position: absolute; inset: 0; z-index: 80; background: rgba(17,24,39,.42); display:flex; align-items:center; justify-content:center; padding: 16px; }
+  .modal { width: 100%; max-width: 420px; background:#fff; border-radius: 24px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.2); }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
+  .modal p { margin: 0 0 16px; font-size: 13px; color: var(--gray-500); line-height: 1.6; }
+  .modal-actions { display:flex; justify-content:flex-end; gap: 8px; }
+  .toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; background: var(--gray-900); color:#fff; font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
+  /* ---------- Overview ---------- */
+  .stat-grid { display:grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+  .frame.tablet .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .frame.mobile .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background:#fff; border: 1px solid var(--gray-50); border-radius: 20px; box-shadow: 4px 20px -2px rgba(0,0,0,.03); padding: 16px; }
+  .stat .label { font-size: 11px; font-weight: 800; color: var(--gray-400); margin: 0 0 6px; }
+  .stat .value { font-size: 24px; font-weight: 900; color: var(--gray-900); letter-spacing: -.02em; line-height: 1.15; }
+  .stat .value small { font-size: 12px; font-weight: 700; color: var(--gray-400); }
+  .stat .foot { font-size: 11px; font-weight: 700; color: var(--gray-400); margin-top: 5px; }
+  .two-col { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .frame.mobile .two-col, .frame.tablet .two-col { grid-template-columns: 1fr; }
+  .mod-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .frame.tablet .mod-grid { grid-template-columns: repeat(2, 1fr); }
+  .frame.mobile .mod-grid { grid-template-columns: 1fr; }
+  .mod-mini { display:block; border: 1px solid var(--gray-50); border-radius: 16px; padding: 12px 14px; background:#fff; }
+  .mod-mini:hover { border-color: var(--rose-100); box-shadow: 0 8px 20px rgba(0,0,0,.05); }
+  .mod-mini .t { display:flex; justify-content:space-between; gap: 8px; font-size: 13px; font-weight: 800; color: var(--gray-900); margin-bottom: 7px; }
+  .mod-mini .t span { color: var(--gray-400); font-size: 11px; flex-shrink: 0; }
+  .mod-mini .d { font-size: 11px; font-weight: 600; color: var(--gray-400); margin-top: 7px; }
+  .cal-head { display:grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-size: 11px; font-weight: 800; color: var(--gray-400); text-align:center; margin-bottom: 6px; }
+  .cal-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-cell { height: 34px; border-radius: 10px; display:flex; align-items:center; justify-content:center; font-size: 11px; font-weight: 800; background: var(--gray-50); color: var(--gray-300); }
+  .cal-cell.on { background: var(--rose-300); color:#fff; }
+  .cal-cell.blank { background: transparent; }
+  .legend { display:flex; align-items:center; gap: 12px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: var(--gray-400); margin-top: 12px; }
+  .legend i { display:inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+
+  /* ---------- Practice list ---------- */
+  .tabs { display:inline-flex; gap: 4px; background: #fff; border: 1px solid var(--gray-100); border-radius: 14px; padding: 4px; box-shadow: 0 4px 20px -2px rgba(0,0,0,.03); }
+  .tabs button { border: 0; background: transparent; border-radius: 10px; padding: 8px 16px; min-height: 40px; font-size: 13px; font-weight: 800; color: var(--gray-500); display:inline-flex; align-items:center; gap: 6px; white-space: nowrap; }
+  .tabs button.on { background: var(--rose-50); color: var(--rose-500); }
+  .frame.mobile .tabs { display:grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .frame.mobile .tabs button { padding: 8px 6px; justify-content:center; font-size: 12px; }
+  .pill-row { display:flex; gap: 8px; flex-wrap: wrap; align-items:center; margin-bottom: 12px; }
+  .pill-row .pill-label { font-size: 11px; font-weight: 800; color: var(--gray-300); margin-right: 2px; }
+  .pill { border: 1px solid var(--gray-100); background:#fff; border-radius: 12px; padding: 7px 14px; min-height: 40px; font-size: 13px; font-weight: 800; color: var(--gray-500); }
+  .pill:hover { color: var(--rose-500); }
+  .pill.on { background: var(--rose-50); border-color: var(--rose-100); color: var(--rose-500); }
+  .pill.on.emerald { background: var(--emerald-50); border-color: var(--emerald-100); color: var(--emerald-600); }
+  .mod-cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .frame.tablet .mod-cards { grid-template-columns: repeat(2, 1fr); }
+  .frame.mobile .mod-cards { grid-template-columns: 1fr; }
+  .mod-card { background:#fff; border: 1px solid var(--gray-50); border-radius: 24px; box-shadow: 0 4px 20px -2px rgba(0,0,0,.03); overflow: hidden; display:flex; flex-direction:column; }
+  .mod-card .bar { height: 6px; background: var(--gray-100); }
+  .mod-card .bar i { display:block; height:100%; }
+  .mod-card .inner { padding: 18px 18px 10px; flex: 1; }
+  .mod-card .top { display:flex; align-items:flex-start; justify-content:space-between; gap: 8px; margin-bottom: 10px; }
+  .mod-card .icon { width: 44px; height: 44px; border-radius: 14px; display:flex; align-items:center; justify-content:center; flex-shrink: 0; }
+  .mod-card h3 { margin: 0; font-size: 17px; font-weight: 900; color: var(--gray-900); }
+  .mod-card .desc { margin: 0 0 14px; font-size: 12px; line-height: 1.6; color: var(--gray-400); font-weight: 500; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px; }
+  .mod-card .prow { display:flex; justify-content:space-between; font-size: 12px; font-weight: 800; color: var(--gray-500); margin-bottom: 6px; }
+  .mod-card .cta { margin-top: 8px; padding: 0 18px 18px; }
+  .mod-card .cta .btn { width: 100%; }
+  .search-box { position: relative; z-index: 20; background: rgba(255,255,255,.9); border: 1px solid #fff; border-radius: 20px; box-shadow: 0 4px 20px -2px rgba(0,0,0,.03); padding: 16px; margin-bottom: 16px; }
+  .search-row { display:flex; gap: 10px; }
+  .input { flex: 1; min-width: 0; border: 1px solid var(--gray-200); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--gray-700); outline: none; min-height: 44px; background:#fff; font-family: inherit; }
+  .input:focus { border-color: var(--emerald-300); box-shadow: 0 0 0 3px rgba(16,185,129,.12); }
+  .select { border: 1px solid var(--gray-100); border-radius: 12px; padding: 9px 12px; min-height: 42px; font-size: 12px; font-weight: 800; color: var(--gray-600); background:#fff; font-family: inherit; width: 100%; outline:none; }
+  .select:focus { border-color: var(--rose-200); }
+  .filter-panel { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--gray-200); display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .frame.mobile .filter-panel { grid-template-columns: 1fr; }
+  .result-list { display:flex; flex-direction:column; gap: 10px; }
+  .result-card { display:block; width: 100%; text-align:left; background:#fff; border: 1px solid var(--gray-100); border-radius: 16px; padding: 14px 16px; box-shadow: 0 3px 12px rgba(0,0,0,.025); }
+  .result-card:hover { border-color: var(--emerald-200, #a7f3d0); box-shadow: 0 8px 20px rgba(0,0,0,.05); }
+  .result-card .stem { font-size: 13px; font-weight: 700; line-height: 1.65; color: var(--gray-700); margin: 0 0 8px; }
+  .result-card .tags { display:flex; gap: 6px; flex-wrap: wrap; }
+  .pager { display:flex; align-items:center; justify-content:space-between; gap: 10px; margin-top: 14px; font-size: 12px; font-weight: 800; color: var(--gray-500); }
+  .fav-row { display:flex; align-items:center; gap: 12px; background:#fff; border: 1px solid var(--gray-100); border-radius: 16px; padding: 12px 14px; }
+  .fav-row .body { flex: 1; min-width: 0; }
+  .fav-row .stem { font-size: 13px; font-weight: 800; color: var(--gray-700); white-space: nowrap; overflow:hidden; text-overflow: ellipsis; margin: 0 0 3px; }
+  .fav-row .meta { font-size: 11px; font-weight: 700; color: var(--gray-400); margin: 0; }
+  .frame.mobile .fav-row { flex-direction: column; align-items: stretch; }
+  .frame.mobile .fav-row .stem { white-space: normal; }
+  .fav-actions { display:flex; gap: 8px; flex-shrink: 0; }
+
+  /* ---------- Focus practice ---------- */
+  .focus-top { display:flex; align-items:center; gap: 10px; padding: 10px 16px; background: rgba(255,255,255,.82); border-bottom: 1px solid rgba(255,255,255,.7); box-shadow: 0 8px 30px rgba(0,0,0,.04); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 20; }
+  .focus-top .inner { width: 100%; max-width: 768px; margin: 0 auto; display:flex; align-items:center; gap: 12px; }
+  .focus-top .title { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .focus-page { max-width: 768px; margin: 0 auto; padding: 24px 24px 40px; width: 100%; }
+  .frame.mobile .focus-page { padding: 16px 16px 28px; }
+  .meta-row { display:flex; align-items:center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .meta-chip { display:inline-flex; align-items:center; gap: 5px; border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 800; border: 1px solid transparent; }
+  .q-card { background: rgba(255,255,255,.86); border: 1px solid #fff; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,.04); backdrop-filter: blur(12px); padding: 26px; margin-bottom: 18px; position: relative; overflow: hidden; }
+  .frame.mobile .q-card { padding: 18px; border-radius: 22px; }
+  .q-stem { margin: 0 0 18px; font-size: 21px; line-height: 1.55; font-weight: 800; color: var(--gray-800); letter-spacing: -.01em; position: relative; z-index: 1; }
+  .frame.mobile .q-stem { font-size: 18px; }
+  .option { display:flex; align-items:flex-start; gap: 12px; width: 100%; text-align:left; border: 2px solid #fff; background: rgba(255,255,255,.72); border-radius: 16px; padding: 13px 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--gray-600); min-height: 54px; transition: all .15s ease; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
+  .option:hover { border-color: #bfdbfe; }
+  .option .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--gray-200); background:#fff; color: var(--gray-400); font-size: 12px; font-weight: 800; display:flex; align-items:center; justify-content:center; flex-shrink: 0; margin-top: 1px; }
+  .option.sel { border-color: var(--orange-300, #fdba74); background: var(--orange-50); }
+  .option.sel .dot { border-color: var(--orange-400); background: var(--orange-400); color:#fff; }
+  .option.correct { border-color: var(--emerald-400); background: rgba(16,185,129,.09); pointer-events: none; }
+  .option.correct .dot { border-color: var(--emerald-400); background: var(--emerald-400); color:#fff; }
+  .option.correct .txt { color: #065f46; font-weight: 800; }
+  .option.wrong { border-color: var(--rose-400); background: rgba(251,113,133,.09); pointer-events: none; }
+  .option.wrong .dot { border-color: var(--rose-400); background: var(--rose-400); color:#fff; }
+  .option.dim { pointer-events: none; opacity: .72; border-color: #fff; background: rgba(255,255,255,.55); box-shadow: none; }
+  .action-row { display:flex; align-items:center; justify-content:space-between; gap: 12px; margin-top: 18px; }
+  .action-row .btn { min-height: 48px; }
+  .notice { display:flex; align-items:center; gap: 8px; border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 800; border: 1px solid transparent; margin-bottom: 14px; }
+  .notice.emerald { background: var(--emerald-50); border-color: #a7f3d0; color: var(--emerald-600); }
+  .notice.orange { background: var(--orange-50); border-color: var(--orange-200); color: var(--orange-600); }
+  .notice.rose { background: var(--red-50); border-color: var(--red-200); color: var(--red-600); }
+  .result-card-block { background: rgba(255,255,255,.86); border: 1px solid #fff; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,.04); padding: 22px; margin-bottom: 16px; }
+  .frame.mobile .result-card-block { padding: 18px; border-radius: 22px; }
+  .result-title { display:flex; align-items:center; gap: 10px; font-size: 16px; font-weight: 900; color: var(--gray-800); margin: 0 0 14px; }
+  .result-title .mark { width: 32px; height: 32px; border-radius: 11px; background: var(--rose-50); border: 1px solid var(--rose-100); color: var(--rose-500); display:flex; align-items:center; justify-content:center; }
+  .answer-line { display:inline-flex; align-items:center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--emerald-500); margin-bottom: 12px; }
+  .explain { font-size: 14px; line-height: 1.75; color: var(--gray-600); font-weight: 500; }
+  .explain p { margin: 0 0 8px; }
+  .tag-row { display:flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-100); }
+  .tag { display:inline-flex; align-items:center; border-radius: 10px; background:#fff; border: 1px solid var(--gray-100); padding: 5px 10px; font-size: 12px; font-weight: 800; color: var(--orange-500); box-shadow: 0 2px 6px rgba(0,0,0,.03); }
+  .study-tip { display:flex; align-items:center; justify-content:space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--indigo-100); background: rgba(238,242,255,.7); color: var(--indigo-600); border-radius: 14px; padding: 10px 14px; font-size: 12px; font-weight: 800; margin-bottom: 14px; }
+
+  /* ---------- Mistake book ---------- */
+  .mist-stats { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .frame.mobile .mist-stats { grid-template-columns: 1fr; }
+  .mstat { display:flex; align-items:center; justify-content:space-between; gap: 10px; background:#fff; border: 1px solid var(--gray-50); border-radius: 18px; padding: 14px 16px; box-shadow: 0 4px 20px -2px rgba(0,0,0,.03); }
+  .mstat .label { font-size: 11px; font-weight: 800; color: var(--gray-400); margin: 0 0 3px; }
+  .mstat .value { font-size: 21px; font-weight: 900; margin: 0; }
+  .filter-bar { display:flex; align-items:center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg { display:inline-flex; background:#fff; border: 1px solid var(--gray-100); border-radius: 12px; padding: 3px; gap: 2px; box-shadow: 0 3px 12px rgba(0,0,0,.025); }
+  .seg button { border: 0; background: transparent; border-radius: 9px; padding: 7px 11px; min-height: 36px; font-size: 12px; font-weight: 800; color: var(--gray-500); white-space: nowrap; }
+  .seg button.on { background: var(--rose-50); color: var(--rose-500); }
+  .seg.amber button.on { background: var(--amber-50); color: var(--amber-700); }
+  .mist-card { background: rgba(255,255,255,.9); border: 1px solid #fff; border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,.04); padding: 18px 20px; display:flex; align-items:center; gap: 16px; margin-bottom: 12px; }
+  .mist-card:hover { border-color: var(--rose-100); }
+  .mist-card .body { flex: 1; min-width: 0; }
+  .mist-top { display:flex; align-items:center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+  .mist-card h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.55; font-weight: 800; color: var(--gray-800); display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mist-time { display:inline-flex; align-items:center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--rose-500); background: var(--rose-50); border: 1px solid var(--rose-100); border-radius: 10px; padding: 3px 8px; margin-bottom: 8px; }
+  .mist-tags { display:flex; align-items:center; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 800; color: var(--gray-400); }
+  .mist-note { margin: 7px 0 0; font-size: 12px; font-weight: 700; color: var(--gray-500); white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .mist-actions { display:flex; align-items:center; gap: 6px; flex-shrink: 0; }
+  .frame.mobile .mist-card { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; }
+  .frame.mobile .mist-actions { justify-content: flex-end; }
+  .frame.mobile .mist-actions .btn-primary { flex: 1; }
+  .pagination { display:flex; align-items:center; justify-content:center; gap: 4px; margin-top: 18px; }
+  .pagination button { min-width: 40px; height: 40px; border-radius: 12px; border: 1px solid transparent; background: transparent; font-size: 13px; font-weight: 800; color: var(--gray-600); display:inline-flex; align-items:center; justify-content:center; }
+  .pagination button.on { background: linear-gradient(90deg, var(--rose-400), var(--orange-400)); color:#fff; box-shadow: 0 4px 10px rgba(244,63,94,.3); }
+  .pagination button:disabled { opacity: .35; }
+
+  /* ---------- Skeleton / states ---------- */
+  .sk { border-radius: 16px; background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; }
+  @keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+  .error-box { border: 1px solid var(--red-100); background: rgba(254,242,242,.75); border-radius: 18px; padding: 20px; text-align:center; font-size: 13px; font-weight: 800; color: var(--red-600); }
+  .empty-box { border: 1px dashed var(--gray-200); background: rgba(255,255,255,.7); border-radius: 20px; padding: 28px 18px; text-align:center; }
+  .empty-box .eico { width: 46px; height: 46px; border-radius: 50%; background: var(--rose-50); color: var(--rose-400); display:flex; align-items:center; justify-content:center; margin: 0 auto 10px; }
+  .empty-box b { display:block; font-size: 13px; color: var(--gray-500); font-weight: 800; }
+  .empty-box p { margin: 5px 0 0; font-size: 12px; color: var(--gray-400); font-weight: 600; }
+
+  /* ---------- Auth / Admin compat ---------- */
+  .auth-wrap { min-height: 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 28px 16px; position: relative; overflow: hidden; }
+  .auth-card { width: 100%; max-width: 460px; background:#fff; border: 1px solid var(--gray-100); border-radius: 28px; box-shadow: 0 18px 45px rgba(0,0,0,.08); padding: 32px; position: relative; z-index: 1; }
+  .auth-card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; text-align:center; }
+  .auth-card p.sub { margin: 0 0 22px; text-align:center; font-size: 13px; color: var(--gray-400); font-weight: 600; }
+  .auth-mark { width: 56px; height: 56px; border-radius: 18px; background: linear-gradient(135deg, var(--rose-400), var(--orange-400)); color:#fff; display:flex; align-items:center; justify-content:center; margin: 0 auto 14px; box-shadow: 0 10px 24px rgba(251,113,133,.32); }
+  .field { margin-bottom: 14px; }
+  .field label { display:block; font-size: 12px; font-weight: 800; color: var(--gray-500); margin-bottom: 6px; }
+  .blob { position:absolute; border-radius: 50%; filter: blur(50px); opacity: .22; pointer-events:none; }
+  .admin-shell { display:flex; min-height: 100%; }
+  .admin-side { width: 200px; background:#1f2937; color:#e5e7eb; padding: 18px 12px; flex-shrink: 0; }
+  .admin-side .brand { font-size: 14px; font-weight: 900; color:#fff; margin-bottom: 16px; padding: 0 8px; }
+  .admin-side a { display:flex; align-items:center; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color:#9ca3af; margin-bottom: 2px; }
+  .admin-side a.on { background: rgba(244,63,94,.18); color:#fda4af; }
+  .admin-main { flex:1; padding: 24px; min-width: 0; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .admin-table th { text-align:left; font-size: 11px; color: var(--gray-400); padding: 8px 10px; border-bottom: 1px solid var(--gray-100); }
+  .admin-table td { padding: 10px; border-bottom: 1px solid var(--gray-50); color: var(--gray-700); font-weight: 600; }
+  .compat-note { margin-top: 16px; font-size: 12px; font-weight: 700; color: var(--gray-500); background: rgba(255,251,235,.8); border: 1px solid var(--amber-100); border-radius: 14px; padding: 10px 14px; line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .toolbar { padding: 8px 12px; gap: 8px; }
+    .stage { padding: 14px 8px 32px; }
+  }
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand">面试达人 · UIX-01-A 原型 <small>脱敏模拟数据 / 本地预览 / 非生产页面</small></div>
+  <div style="display:flex; align-items:center; gap:4px;">
+    <span class="tb-label">页面</span>
+    <div class="tb-group" id="page-group"></div>
+  </div>
+  <div style="display:flex; align-items:center; gap:4px;">
+    <span class="tb-label">视口</span>
+    <div class="tb-group" id="vp-group"></div>
+  </div>
+  <div style="display:flex; align-items:center; gap:4px;">
+    <span class="tb-label">数据</span>
+    <div class="tb-group" id="state-group"></div>
+  </div>
+  <label class="tb-check"><input type="checkbox" id="admin-toggle" /> 管理员视图</label>
+  <div class="tb-note">
+    <span>可交互：<b>页面/视口/数据状态切换</b>、答题页选项与提交、更多菜单、学习档案/历史/移除确认弹窗、题库页标签与筛选展开、错题筛选。</span>
+    <span>说明：右侧「更多」「筛选」等次级操作按方案默认收起；所有数据均为脱敏样例，不代表真实账号。</span>
+  </div>
+</header>
+<div class="stage">
+  <div class="scale-wrap" id="wrap">
+    <div class="frame" id="frame"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Icons ================= */
+  var ICONS = {
+    home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+    bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>',
+    chat: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>',
+    clipboard: '<path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+    file: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5"/><path d="M12 17h.01"/>',
+    chevronDown: '<path d="M6 9l6 6 6-6"/>',
+    chevronRight: '<path d="M9 5l7 7-7 7"/>',
+    chevronLeft: '<path d="M15 19l-7-7 7-7"/>',
+    arrowLeft: '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>',
+    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+    star: '<path d="M12 2.5l2.9 5.9 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.3l6.6-.9z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+    trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    check: '<path d="M5 12l5 5L20 7"/>',
+    checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+    alert: '<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+    collapse: '<path d="M15 6l-6 6 6 6"/>',
+    expand: '<path d="M9 6l6 6-6 6"/>',
+    logout: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    sparkles: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    x: '<path d="M6 18L18 6M6 6l12 12"/>',
+    bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="' + (cls || 'ico') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  /* ================= Prototype state (in-memory only) ================= */
+  var state = {
+    page: 'dashboard',
+    viewport: 1440,
+    dataState: 'normal',
+    sidebarCollapsed: false,
+    admin: false,
+    practiceTab: 'modules',
+    searchAdvanced: false,
+    selectedOption: null,
+    submitted: false,
+    moreMenu: null,
+    modal: null,
+    toast: '',
+    masteryFilter: 0,
+    starredFilter: 0
+  };
+
+  var PAGES = [
+    { key: 'dashboard', label: '工作台' },
+    { key: 'overview', label: '学习概览' },
+    { key: 'practice', label: '题库' },
+    { key: 'practice-focus', label: '答题专注' },
+    { key: 'mistakes', label: '错题本' },
+    { key: 'compat', label: '登录/后台兼容' }
+  ];
+  var VIEWPORTS = [1440, 1024, 768, 390, 320];
+  var DATA_STATES = [
+    { key: 'normal', label: '正常数据' },
+    { key: 'zero', label: '真实零值' },
+    { key: 'loading', label: '加载中' },
+    { key: 'error', label: '读取失败' },
+    { key: 'empty', label: '空数据' }
+  ];
+
+  /* ================= Mock data (desensitized) ================= */
+  var MOCK = {
+    user: { name: '文杰', role: '普通用户', email: 'demo@example.com', continuousDays: 8, doneCount: 186 },
+    doneCount: 186, totalTime: 1240, interviewCount: 3, remainingInterviews: 2, resumeRemaining: 1, continuousDays: 8,
+    week: { range: '12.14 – 12.20', done: 18, practiceCount: 22, correctRate: 0.72, minutes: 95, activeDays: 4 },
+    goal: { goal: 30, done: 18, percent: 60, achieved: false, updatedAt: true },
+    recentLearning: { moduleId: 2, moduleName: 'Java 集合框架', done: 25, total: 60, nextNo: 26, at: '昨天 21:40' },
+    tasks: [
+      { type: 'MISTAKE', label: '重点错题', tone: 'rose', title: '重点错题回顾', reason: '3 道重点错题超过 7 天未复习', count: 3, cta: '去复习' },
+      { type: 'WEAK_POINT', label: '薄弱知识点', tone: 'orange', title: '集合框架', reason: '近 30 天正确率 42%，6 道同类题出错', count: 6, cta: '练 6 道' },
+      { type: 'MODULE', label: '未完成模块', tone: 'violet', title: 'Java 并发', reason: '已练 0 / 32 道，尚未开始', count: 32, cta: '开始练习' }
+    ],
+    weakPoints: [
+      { name: '集合框架', reason: '近 30 天 7 道题中错 4 道', rate: '42%', count: 6 },
+      { name: 'JVM 内存模型', reason: '近 30 天 5 道题中错 2 道', rate: '60%', count: 8 },
+      { name: 'SQL 索引优化', reason: '近 30 天 4 道题中错 2 道', rate: '50%', count: 5 }
+    ],
+    modules: [
+      { id: 1, name: 'Java 基础', cat: '后端', done: 25, total: 60, theme: 'orange', desc: '面向对象、异常处理、泛型与基础语法等后端高频考点。' },
+      { id: 2, name: 'Java 集合框架', cat: '后端', done: 12, total: 40, theme: 'rose', desc: 'List / Map / Set 底层结构、扩容机制与并发容器选型。' },
+      { id: 3, name: 'Java 并发编程', cat: '后端', done: 0, total: 32, theme: 'emerald', desc: '线程池、锁、CAS、AQS 与内存可见性核心面试题。' },
+      { id: 4, name: 'Spring 原理', cat: '后端', done: 8, total: 45, theme: 'violet', desc: 'IOC、AOP、自动装配与事务传播等进阶知识点。' },
+      { id: 5, name: 'MySQL 数据库', cat: '后端', done: 15, total: 50, theme: 'sky', desc: '索引、事务隔离、锁机制与慢查询优化。' },
+      { id: 6, name: '算法与数据结构', cat: '算法', done: 0, total: 30, theme: 'orange', desc: '数组、双指针、树图与动态规划高频题型。' }
+    ],
+    favorites: [
+      { id: 101, stem: 'HashMap 的扩容机制是什么？为什么容量总是 2 的幂？', module: 'Java 集合框架', diff: '中等', available: true },
+      { id: 102, stem: 'ThreadPoolExecutor 的核心参数与拒绝策略有哪些？', module: 'Java 并发编程', diff: '困难', available: true },
+      { id: 103, stem: 'MySQL 为什么选择 B+ 树作为索引结构？', module: 'MySQL 数据库', diff: '中等', available: false }
+    ],
+    searchResults: [
+      { id: 201, stem: 'ArrayList 与 LinkedList 在随机访问和中间插入场景下的复杂度差异？', module: 'Java 集合框架', diff: '中等', type: '单选题', points: ['List', '集合框架'], fav: true },
+      { id: 202, stem: 'ConcurrentHashMap 在 JDK 1.8 中如何保证线程安全？', module: 'Java 并发编程', diff: '困难', type: '多选题', points: ['并发容器'], fav: false },
+      { id: 203, stem: 'Spring 事务在什么情况下会失效？', module: 'Spring 原理', diff: '中等', type: '多选题', points: ['事务'], fav: false },
+      { id: 204, stem: 'Redis 缓存穿透、击穿、雪崩分别如何应对？', module: 'Redis', diff: '简单', type: '简答题', points: ['缓存'], fav: false }
+    ],
+    mistakes: [
+      { id: 301, type: '单选题', module: 'Java 集合框架', diff: '中等', stem: '关于 HashMap 的底层结构与扩容机制，下列说法正确的是？', time: '2026-12-16 21:15', mastery: 0, starred: true, reason: '记忆错误', points: ['HashMap', '集合框架'], note: '记住负载因子 0.75，扩容后元素重新分布。' },
+      { id: 302, type: '多选题', module: 'Java 并发编程', diff: '困难', stem: '以下关于 ThreadPoolExecutor 拒绝策略的说法，正确的有哪些？', time: '2026-12-16 20:02', mastery: 1, starred: true, reason: '理解偏差', points: ['线程池'], note: '' },
+      { id: 303, type: '判断题', module: 'MySQL 数据库', diff: '中等', stem: '在可重复读隔离级别下，InnoDB 通过 MVCC 完全避免了幻读。', time: '2026-12-15 19:40', mastery: 1, starred: false, reason: '知识盲区', points: ['事务隔离'], note: '当前读场景仍需 next-key lock。' },
+      { id: 304, type: '单选题', module: 'Java 基础', diff: '简单', stem: '以下代码中，关于字符串拼接与 intern() 的说法正确的是？', time: '2026-12-14 18:10', mastery: 0, starred: false, reason: '审题粗心', points: ['String'], note: '' },
+      { id: 305, type: '多选题', module: 'Spring 原理', diff: '中等', stem: 'Spring AOP 中 JDK 动态代理与 CGLIB 代理的区别包括哪些？', time: '2026-12-13 22:05', mastery: 2, starred: false, reason: '理解偏差', points: ['AOP'], note: '' },
+      { id: 306, type: '单选题', module: 'Redis', diff: '中等', stem: 'Redis 持久化方式 RDB 与 AOF 的优缺点对比，哪项正确？', time: '2026-12-12 20:30', mastery: 0, starred: false, reason: '知识盲区', points: ['持久化'], note: '' }
+    ],
+    question: {
+      id: 401, module: 'Java 集合框架', type: '单选题', diff: '中等', index: 3, total: 10,
+      stem: '关于 ArrayList 与 LinkedList 的说法，以下哪一项是正确的？',
+      options: [
+        { key: 'A', text: 'ArrayList 在中间位置插入元素的平均时间复杂度为 O(1)' },
+        { key: 'B', text: 'LinkedList 基于双向链表实现，头尾插入和删除的时间复杂度为 O(1)' },
+        { key: 'C', text: '两者都实现了 RandomAccess 接口，支持 O(1) 随机访问' },
+        { key: 'D', text: 'LinkedList 在内存中连续存储，因此遍历速度一定快于 ArrayList' }
+      ],
+      answer: ['B'],
+      explanation: [
+        'ArrayList 底层是动态数组，随机访问 O(1)；但在中间位置插入或删除需要移动后续元素，平均时间复杂度为 O(n)。',
+        'LinkedList 底层是双向链表，已知节点时头尾增删为 O(1)；但不支持随机访问，get(i) 需要从头或尾遍历，复杂度为 O(n)。',
+        '遍历场景下 ArrayList 的 CPU 缓存局部性通常更好，实际性能往往优于 LinkedList。'
+      ],
+      tags: ['集合框架', 'ArrayList', 'LinkedList']
+    },
+    heatmap: { month: '2026 年 12 月', firstWeekday: 2, days: 31, checked: [1,2,4,5,6,8,9,10,11,12,13,15,16,17] }
+  };
+
+  function dataFor() {
+    var s = state.dataState;
+    if (s === 'normal') return MOCK;
+    if (s === 'zero') {
+      return Object.assign({}, MOCK, {
+        doneCount: 0, correctRate: '暂无', totalTime: 0, interviewCount: 0, remainingInterviews: 6, resumeRemaining: 1, continuousDays: 0,
+        week: { range: '12.14 – 12.20', done: 0, practiceCount: 0, correctRate: 0, minutes: 0, activeDays: 0 },
+        goal: { goal: 20, done: 0, percent: 0, achieved: false, updatedAt: false },
+        recentLearning: null, tasks: [], weakPoints: [], recentReport: null,
+        mistakes: [], favorites: [], modules: MOCK.modules.map(function (m) { return Object.assign({}, m, { done: 0 }); }),
+        searchResults: [], heatmap: { month: '2026 年 12 月', firstWeekday: 2, days: 31, checked: [] }
+      });
+    }
+    if (s === 'empty') {
+      return Object.assign({}, MOCK, {
+        doneCount: 0, correctRate: '暂无', totalTime: 0, interviewCount: 0, remainingInterviews: 6, resumeRemaining: 1, continuousDays: 0,
+        week: { range: '12.14 – 12.20', done: 0, practiceCount: 0, correctRate: 0, minutes: 0, activeDays: 0 },
+        goal: { goal: 20, done: 0, percent: 0, achieved: false, updatedAt: false },
+        recentLearning: null, tasks: [], weakPoints: [], recentReport: null, mistakes: [], favorites: [], modules: [],
+        searchResults: [], heatmap: { month: '2026 年 12 月', firstWeekday: 2, days: 31, checked: [] }
+      });
+    }
+    if (s === 'error') {
+      return Object.assign({}, MOCK, {
+        doneCount: 0, totalTime: 0, interviewCount: 0, resumeRemaining: null,
+        recentLearning: null, tasks: [], weakPoints: [],
+        mistakes: [], favorites: [], modules: []
+      });
+    }
+    return MOCK;
+  }
+
+  /* ================= Shared partials ================= */
+  function shellClass() {
+    if (state.viewport >= 1024) return '';
+    return state.viewport >= 768 ? 'tablet' : 'mobile';
+  }
+  function isMobile() { return state.viewport < 768; }
+
+  var NAV_GROUPS = [
+    { label: '工作台', items: [{ key: 'dashboard', label: '首页', icon: 'home', page: 'dashboard' }] },
+    { label: '学习提升', items: [
+      { key: 'practice', label: '题库练习', icon: 'book', page: 'practice' },
+      { key: 'mistakes', label: '错题本', icon: 'bookmark', page: 'mistakes' }
+    ] },
+    { label: '面试训练', items: [
+      { key: 'interview', label: 'AI 模拟面试', icon: 'chat', locked: true },
+      { key: 'reports', label: '面试记录', icon: 'clipboard', locked: true }
+    ] },
+    { label: '求职准备', items: [{ key: 'resume', label: '简历优化', icon: 'file', locked: true }] },
+    { label: '个人成长', items: [{ key: 'overview', label: '学习概览', icon: 'chart', page: 'overview' }] }
+  ];
+
+  function activeNavKey() {
+    if (state.page === 'dashboard') return 'dashboard';
+    if (state.page === 'overview') return 'overview';
+    if (state.page === 'practice') return 'practice';
+    if (state.page === 'mistakes') return 'mistakes';
+    if (state.page === 'practice-focus') return '';
+    return '';
+  }
+
+  function sidebarHtml(collapsed) {
+    var active = activeNavKey();
+    var groups = NAV_GROUPS.map(function (g) {
+      var items = g.items.map(function (it) {
+        var on = active === it.key;
+        var cls = 'side-item' + (on ? ' active' : '') + (it.locked ? ' locked' : '');
+        var action = it.page ? 'data-action="go" data-page="' + it.page + '"' : 'data-action="locked" data-label="' + it.label + '"';
+        return '<button type="button" class="' + cls + '" ' + action + ' title="' + it.label + '">' +
+          icon(it.icon) + '<span class="item-label">' + it.label + '</span></button>';
+      }).join('');
+      return '<div class="side-group"><div class="group-label">' + g.label + '</div>' + items + '</div>';
+    }).join('');
+    var foot = '<div class="side-foot">' +
+      '<button type="button" class="side-item" data-action="contact" title="帮助与反馈">' + icon('help') + '<span class="item-label">帮助与反馈</span></button>' +
+      (state.admin ? '<button type="button" class="side-item" style="color:#f97316" data-action="locked" data-label="管理后台（仅管理员）" title="管理后台">' + icon('shield') + '<span class="item-label">管理后台</span></button>' : '') +
+      '<button type="button" class="side-user" data-action="account" title="用户账户">' +
+        '<span class="avatar">文</span><span class="side-user-text"><b>' + (state.admin ? '管理员 · 文杰' : '文杰') + '</b><span>' + (state.admin ? '管理员' : '普通用户') + ' · 连续 8 天</span></span>' +
+      '</button>' +
+      '<button type="button" class="side-collapse" data-action="toggle-sidebar" title="' + (collapsed ? '展开侧边栏' : '收起侧边栏') + '">' +
+        icon(collapsed ? 'expand' : 'collapse', 'ico-sm') + '<span>' + (collapsed ? '展开侧边栏' : '收起侧边栏') + '</span></button>' +
+      '</div>';
+    return '<aside class="sidebar' + (collapsed ? ' collapsed' : '') + '">' +
+      '<div class="side-logo"><span class="mark">' + icon('sparkles', 'ico') + '</span><span class="name">面试达人</span></div>' +
+      groups + foot + '</aside>';
+  }
+
+  function mobileTopbarHtml() {
+    return '<div class="m-topbar"><div class="brand">' + icon('sparkles') + '<span>面试达人</span></div>' +
+      '<button type="button" class="btn-icon" data-action="account" aria-label="账号菜单">' +
+      '<span class="avatar" style="width:32px;height:32px;border-radius:11px;font-size:12px">文</span></button></div>';
+  }
+
+  function bottomNavHtml() {
+    var active = activeNavKey();
+    var items = [
+      { k: 'dashboard', label: '首页', icon: 'home', page: 'dashboard' },
+      { k: 'practice', label: '学习', icon: 'book', page: 'practice' },
+      { k: 'interview', label: '面试', icon: 'chat', locked: true },
+      { k: 'resume', label: '求职', icon: 'file', locked: true },
+      { k: 'overview', label: '我的', icon: 'user', page: 'overview' }
+    ];
+    return '<nav class="bottom-nav" aria-label="移动端底部导航">' + items.map(function (it) {
+      var on = active === it.k;
+      var action = it.page ? 'data-action="go" data-page="' + it.page + '"' : 'data-action="locked" data-label="' + it.label + '"';
+      return '<a href="javascript:void(0)" class="' + (on ? 'active' : '') + '" ' + action + '>' + icon(it.icon) + '<span>' + it.label + '</span></a>';
+    }).join('') + '</nav>';
+  }
+
+  function accountMenuHtml() {
+    return '<div class="modal-mask" data-action="close-modal"><div class="modal" style="max-width:340px" data-stop="1">' +
+      '<div style="display:flex; gap:10px; align-items:center; margin-bottom:14px"><span class="avatar" style="width:42px;height:42px;border-radius:14px;font-size:15px">文</span><div><b style="font-size:14px">' + (state.admin ? '管理员 · 文杰' : '文杰') + '</b><div style="font-size:11px;color:var(--gray-400);font-weight:700">demo@example.com · ' + (state.admin ? '管理员' : '普通用户') + '</div></div></div>' +
+      '<div style="display:grid; gap:6px; margin-bottom:14px">' +
+        '<div class="quota-line" style="margin:0"><span>身份</span><b style="color:var(--rose-500)">' + (state.admin ? '管理员' : '普通用户') + '</b></div>' +
+        '<div class="quota-line" style="margin:0"><span>连续学习</span><b style="color:var(--orange-500)">8 天</b></div>' +
+        '<div class="quota-line" style="margin:0"><span>已刷题目</span><b style="color:var(--emerald-500)">186 题</b></div>' +
+      '</div>' +
+      (state.admin ? '<a href="javascript:void(0)" class="btn btn-soft" style="width:100%; background:var(--orange-50); color:var(--orange-600); border-color:var(--orange-100); margin-bottom:8px" data-action="locked" data-label="进入管理后台">进入管理后台</a>' : '') +
+      '<button type="button" class="btn btn-ghost" style="width:100%" data-action="logout">退出登录</button>' +
+      '</div></div>';
+  }
+
+  function contactModalHtml() {
+    return '<div class="modal-mask" data-action="close-modal"><div class="modal" data-stop="1">' +
+      '<h3>帮助与反馈</h3><p>遇到问题或有改进建议，可以直接联系开发者。原型中此处仅展示入口形态，正式页面沿用现有「联系开发者」弹窗，不新增字段或接口。</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-soft-rose" data-action="close-modal">知道了</button></div></div></div>';
+  }
+
+  function frameOpen() {
+    var cls = 'frame ' + shellClass() + ' vp-' + state.viewport + ' w' + state.viewport;
+    return cls;
+  }
+
+  /* ================= Page 1: Dashboard ================= */
+  function greeting() {
+    return { title: '下午好，文杰', sub: '今天也一起进步吧，12 月 17 日 周四' };
+  }
+
+  function skeletonLine(w, h) { return '<div class="sk" style="height:' + (h || 14) + 'px; width:' + w + '; border-radius:8px"></div>'; }
+
+  function dashboardPage(d) {
+    var s = state.dataState;
+    var g = greeting();
+    var html = '<div class="page">';
+    html += '<div class="page-head" style="margin-bottom:16px"><div><h1>' + g.title + '</h1><p class="sub">' + g.sub + '</p></div></div>';
+
+    /* review reminder */
+    if (s === 'normal') {
+      html += '<div class="reminder"><div style="min-width:0"><b>刚完成的面试可以复盘一下 <span class="chip chip-violet" style="background:#fff">82 分</span></b>' +
+        '<div style="font-size:11px; font-weight:700; color:var(--violet-500); margin-top:3px">Java 后端模拟面试 · 昨天 22:10</div></div>' +
+        '<div style="display:flex; gap:8px; align-items:center"><button type="button" class="btn btn-sm" style="background:var(--violet-500); color:#fff" data-action="go" data-page="overview">查看报告</button>' +
+        '<button type="button" class="btn btn-sm btn-white" style="border-color:var(--violet-200); color:var(--violet-600)" data-action="toast" data-msg="已关闭本次复盘提醒">关闭</button></div></div>';
+    }
+
+    if (s === 'error') {
+      html += '<div class="error-box" style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; text-align:left"><span>累计数据加载失败：网络异常，请稍后重试</span><button type="button" class="btn btn-sm btn-ghost" data-action="toast" data-msg="已重新请求摘要接口（原型模拟）">重试</button></div>';
+    }
+
+    /* Row 1: hero + goal/checkin */
+    html += '<div class="dash-grid">';
+
+    /* hero: continue learning */
+    if (s === 'loading') {
+      html += '<div class="hero-card"><div class="sk" style="width:90px;height:22px;border-radius:99px"></div><div class="sk" style="width:60%;height:28px;margin:16px 0 10px"></div><div class="sk" style="width:45%;height:14px;margin-bottom:18px"></div><div class="sk" style="height:10px;margin-bottom:14px"></div><div class="sk" style="width:140px;height:44px"></div></div>';
+    } else if (s === 'error') {
+      html += '<section class="hero-card"><div class="hero-blob"></div><div style="position:relative; z-index:1">' +
+        '<span class="hero-eyebrow">' + icon('play', 'ico-sm') + ' 继续学习</span>' +
+        '<h2 class="hero-title">暂时无法读取最近学习</h2>' +
+        '<p class="hero-meta">今日看板加载失败，不显示为「尚未开始」</p>' +
+        '<div class="hero-row"><span style="font-size:12px; font-weight:800; color:var(--gray-400)">读取失败</span>' +
+        '<button type="button" class="btn btn-primary" data-action="toast" data-msg="已重试最近学习（原型模拟）">重试</button></div>' +
+        '</div></section>';
+    } else if (d.recentLearning) {
+      var rl = d.recentLearning;
+      var pct = Math.round(rl.done / rl.total * 100);
+      html += '<section class="hero-card"><div class="hero-blob"></div><div style="position:relative; z-index:1">' +
+        '<span class="hero-eyebrow">' + icon('play', 'ico-sm') + ' 继续学习</span>' +
+        '<h2 class="hero-title">' + rl.moduleName + '</h2>' +
+        '<p class="hero-meta">上次练到第 ' + rl.nextNo + ' 题 · ' + rl.at + '</p>' +
+        '<div class="hero-progress"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="hero-row"><span style="font-size:12px; font-weight:800; color:var(--gray-500)">已完成 ' + rl.done + ' / ' + rl.total + ' 道</span>' +
+        '<button type="button" class="btn btn-primary" data-action="go" data-page="practice-focus">继续下一题 ' + icon('arrowRight', 'ico-sm') + '</button></div>' +
+        '</div></section>';
+    } else {
+      html += '<section class="hero-card"><div class="hero-blob"></div><div style="position:relative; z-index:1">' +
+        '<span class="hero-eyebrow">' + icon('play', 'ico-sm') + ' 继续学习</span>' +
+        '<h2 class="hero-title">从第一道题开始</h2>' +
+        '<p class="hero-meta">' + (s === 'empty' ? '题库暂无可用模块，可稍后再来看看' : '完成第一道题后，这里会记住你的学习进度') + '</p>' +
+        '<div class="hero-row"><span style="font-size:12px; font-weight:800; color:var(--gray-500)">还没有学习记录</span>' +
+        '<button type="button" class="btn btn-primary" data-action="go" data-page="practice">去题库看看 ' + icon('arrowRight', 'ico-sm') + '</button></div>' +
+        '</div></section>';
+    }
+
+    /* goal + checkin card */
+    html += '<section class="card" style="padding:22px 24px">';
+    html += '<div class="head-row" style="margin-bottom:12px"><h2 class="section-title" style="font-size:16px">本周学习目标</h2>' +
+      (s === 'error' || s === 'loading' ? '' : '<button type="button" class="link" data-action="toast" data-msg="打开周目标编辑（沿用原表单）">设置周目标</button>') + '</div>';
+    if (s === 'loading') {
+      html += '<div class="sk" style="width:120px;height:28px;margin-bottom:10px"></div><div class="sk" style="height:9px;margin-bottom:12px"></div><div class="sk" style="width:80%;height:12px"></div><hr class="divider"/><div class="sk" style="width:70%;height:40px"></div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box" role="alert">本周数据加载失败，请重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px" data-action="toast" data-msg="已重试本周数据（原型模拟）">重试</button></div>' +
+        '<div class="goal-meta" style="margin-top:10px"><span>面试额度读取失败</span><button type="button" class="link" style="font-size:12px; color:var(--amber-700)" data-action="toast" data-msg="已重试额度读取（原型模拟）">点击重试</button></div>';
+    } else {
+      var goal = d.goal, wk = d.week;
+      html += '<div class="goal-top"><div class="goal-number">' + goal.done + ' <small>/ ' + goal.goal + ' 道</small></div><span class="chip ' + (goal.achieved ? 'chip-emerald' : 'chip-amber') + '">完成度 ' + goal.percent + '%</span></div>';
+      html += '<div class="progress amber"><i style="width:' + goal.percent + '%"></i></div>';
+      html += '<div class="goal-meta"><span>本周练习 ' + wk.done + ' 道</span><span>正确率 ' + (wk.practiceCount > 0 ? Math.round(wk.correctRate * 100) + '%' : '暂无') + '</span><span>时长 ' + wk.minutes + ' 分钟</span></div>';
+      html += '<div style="font-size:11px; font-weight:700; color:var(--gray-300); margin-top:6px">' + wk.range + ' · 周一起算，重做同题不重复计数</div>';
+      html += '<hr class="divider"/>';
+      html += '<div class="checkin-row"><div class="checkin-status-icon">' + icon('calendar') + '</div><div style="flex:1; min-width:0"><b>连续学习 ' + (d.continuousDays != null ? d.continuousDays : MOCK.user.continuousDays) + ' 天</b>' +
+        '<span class="hint">' + (s === 'normal' ? '已解锁 7 天奖励：今日面试次数 +1' : '完成今日打卡即可保持连续学习势头') + '</span></div>' +
+        '<button type="button" class="btn btn-sm ' + (s === 'normal' ? 'btn-soft' : 'btn-rose') + '" ' + (s === 'normal' ? 'disabled style="opacity:.75"' : 'data-action="toast" data-msg="打卡成功，已连续打卡 9 天（原型模拟）"') + '>' + (s === 'normal' ? '今日已打卡' : '立即打卡') + '</button></div>';
+      /* quota line: keeps failure / zero semantics */
+      if (s === 'zero' || s === 'empty') {
+        html += '<div class="quota-line"><span>今日面试额度 6 / 6 次</span><button type="button" class="link" style="font-size:12px" data-action="go" data-page="overview">查看详情</button></div>';
+      } else if (state.admin) {
+        html += '<div class="quota-line"><span>今日面试额度 2 / 6 次 · 已完成 3 场</span><button type="button" class="link" style="font-size:12px" data-action="go" data-page="overview">查看详情</button></div>';
+      } else {
+        html += '<div class="quota-line"><span>今日面试额度 2 / 6 次 · 已完成 3 场</span><button type="button" class="link" style="font-size:12px" data-action="go" data-page="overview">查看详情</button></div>';
+      }
+      html += '<div style="margin-top:8px; text-align:right"><button type="button" class="link" data-action="go" data-page="overview">查看学习概览与打卡日历 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+    }
+    html += '</section></div>';
+
+    /* Row 2: today tasks + recent activity */
+    html += '<div class="dash-grid">';
+    /* today tasks */
+    html += '<section class="card" style="padding:22px 24px">';
+    html += '<div class="head-row"><div><h2 class="section-title" style="font-size:16px">今日任务</h2><p class="section-sub">按真实作答记录推荐，入口可练数不叠加</p></div>' +
+      '<button type="button" class="link" data-action="go" data-page="practice">去题库 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+    if (s === 'loading') {
+      html += '<div class="task-list"><div class="sk" style="height:62px"></div><div class="sk" style="height:62px"></div><div class="sk" style="height:62px"></div></div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box">今日看板加载失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px" data-action="toast" data-msg="已重试今日数据（原型模拟）">重试</button></div>';
+    } else if (!d.tasks.length) {
+      html += '<div class="empty-box"><div class="eico">' + icon('target') + '</div><b>还没有可推荐的任务</b><p>先从题库挑一个模块练几道，系统会按真实作答记录给出下一步</p>' +
+        '<button type="button" class="btn btn-sm btn-primary" style="margin-top:12px" data-action="go" data-page="practice">进入题库</button></div>';
+    } else {
+      html += '<div class="task-list">' + d.tasks.map(function (t, i) {
+        var chipTone = t.tone === 'rose' ? 'chip-rose' : t.tone === 'orange' ? 'chip-orange' : 'chip-violet';
+        return '<div class="task-row"><div class="body"><span class="chip ' + chipTone + '">' + t.label + '</span><h4>' + t.title + '</h4><p>' + t.reason + ' · 可练 ' + t.count + ' 道</p></div>' +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="' + (i === 0 ? 'go" data-page="mistakes' : i === 1 ? 'go" data-page="practice' : 'go" data-page="practice-focus') + '">' + t.cta + '</button></div>';
+      }).join('') + '</div>';
+    }
+    html += '</section>';
+
+    /* recent activity + weak points compact */
+    html += '<section class="card" style="padding:22px 24px">';
+    html += '<div class="head-row"><div><h2 class="section-title" style="font-size:16px">最近活动</h2><p class="section-sub">最近面试与学习记录</p></div>' +
+      '<button type="button" class="link" data-action="go" data-page="overview">全部记录 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+    if (s === 'loading') {
+      html += '<div class="act-list"><div class="sk" style="height:54px"></div><div class="sk" style="height:54px"></div><div class="sk" style="height:54px"></div></div>';
+    } else if (s === 'error') {
+      html += '<div class="empty-box"><b>最近活动暂无数据</b><p>读取失败，可稍后重试</p></div>';
+    } else if (!d.recentLearning && !d.weakPoints.length && s !== 'normal') {
+      html += '<div class="empty-box"><div class="eico">' + icon('clock') + '</div><b>还没有学习或面试记录</b><p>完成一次练习或模拟面试后，这里会显示最近动态</p></div>';
+    } else {
+      html += '<div class="act-list">';
+      if (s === 'normal') {
+        html += '<div class="act-item"><span class="act-ico" style="background:var(--violet-50); color:var(--violet-600)">' + icon('clipboard', 'ico-sm') + '</span><div class="body"><b>Java 后端模拟面试 · 82 分</b><span>昨天 22:10 · 查看面试报告</span></div><button type="button" class="btn btn-sm btn-white" style="border-color:var(--violet-100); color:var(--violet-600)" data-action="go" data-page="overview">报告</button></div>';
+        html += '<div class="act-item"><span class="act-ico" style="background:var(--orange-50); color:var(--orange-500)">' + icon('book', 'ico-sm') + '</span><div class="body"><b>完成 Java 集合框架 6 道题</b><span>昨天 21:40 · 正确率 83%</span></div></div>';
+      }
+      if (d.weakPoints.length) {
+        html += '<div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 0"><span style="font-size:11px; font-weight:800; color:var(--gray-300); letter-spacing:.04em">需要加强 · 近 30 天</span><button type="button" class="link" style="font-size:12px" data-action="go" data-page="overview">查看全部</button></div>';
+        html += d.weakPoints.slice(0, 2).map(function (w, i) {
+          return '<div class="act-item"><span class="act-ico" style="background:' + (i === 0 ? 'var(--rose-50); color:var(--rose-500)' : 'var(--orange-50); color:var(--orange-500)') + '; font-weight:900; font-size:12px">' + (i + 1) + '</span><div class="body"><b>' + w.name + '</b><span>' + w.reason + ' · 正确率 ' + w.rate + '</span></div><button type="button" class="btn btn-sm btn-soft-rose" data-action="go" data-page="practice">练 ' + w.count + ' 道</button></div>';
+        }).join('');
+      } else {
+        html += '<div class="empty-box" style="padding:16px"><b>暂无薄弱知识点</b><p>至少 3 道不同题出现同类错误才会进入排行</p></div>';
+      }
+      html += '</div>';
+    }
+    html += '</section></div></div>';
+    return html;
+  }
+
+  /* ================= Page 2: Learning overview ================= */
+  function buildHeatCells(checked) {
+    var cells = [];
+    for (var i = 0; i < MOCK.heatmap.firstWeekday; i++) cells.push(null);
+    for (var d = 1; d <= MOCK.heatmap.days; d++) cells.push({ day: d, on: checked.indexOf(d) >= 0 });
+    while (cells.length % 7 !== 0) cells.push(null);
+    return cells;
+  }
+
+  function overviewPage(d) {
+    var s = state.dataState;
+    var html = '<div class="page">';
+    html += '<button type="button" class="back-link" data-action="go" data-page="dashboard">' + icon('arrowLeft', 'ico-sm') + ' 返回工作台</button>';
+    html += '<div class="page-head"><div><h1>学习概览</h1><p class="sub">累计与本周学习数据、模块进度、打卡日历和薄弱知识点</p></div>' +
+      '<span class="chip chip-gray">本周 12.14 – 12.20 · 累计截至今天</span></div>';
+
+    /* stats */
+    html += '<div class="stat-grid">';
+    function stat(label, value, foot, tone) {
+      var color = tone === 'amber' ? 'var(--amber-600)' : tone === 'red' ? 'var(--red-600)' : tone === 'emerald' ? 'var(--emerald-600)' : tone === 'rose' ? 'var(--rose-500)' : tone === 'violet' ? 'var(--violet-600)' : 'var(--gray-900)';
+      return '<div class="stat"><p class="label">' + label + '</p><p class="value" style="color:' + color + '">' + value + '</p><p class="foot">' + foot + '</p></div>';
+    }
+    if (s === 'loading') {
+      for (var i = 0; i < 5; i++) html += '<div class="stat"><div class="sk" style="height:12px;width:50%;margin-bottom:10px"></div><div class="sk" style="height:26px;width:70%;margin-bottom:8px"></div><div class="sk" style="height:10px;width:40%"></div></div>';
+    } else if (s === 'error') {
+      html += stat('已刷题目', '—', '累计数据读取失败', 'red') + stat('累计刷题时长', '—', '累计数据读取失败', 'red') + stat('连续学习', '8 天', '打卡记录正常', 'amber') +
+        stat('今日面试额度', '读取失败', '点击工作台重试', 'amber') + stat('简历优化额度', '—', '额度读取失败', 'red');
+    } else if (s === 'zero' || s === 'empty') {
+      html += stat('已刷题目', '0 <small>道</small>', '正确率 暂无', 'rose') + stat('累计刷题时长', '0 <small>分钟</small>', '暂无作答记录') +
+        stat('连续学习', '0 <small>天</small>', '本月打卡 0 天', 'amber') + stat('今日面试额度', '6 <small>/ 6 次</small>', '已完成 0 场', 'violet') + stat('简历优化额度', '1 <small>次</small>', '今日剩余', 'emerald');
+    } else {
+      html += stat('已刷题目', d.doneCount + ' <small>道</small>', '正确率 72% · 有效作答 412 次', 'rose') +
+        stat('累计刷题时长', '1,240 <small>分钟</small>', '来自练习计时') +
+        stat('连续学习', '8 <small>天</small>', '本月已打卡 14 天', 'amber') +
+        stat('今日面试额度', '2 <small>/ 6 次</small>', '已完成 3 场', 'violet') +
+        stat('简历优化额度', '1 <small>次</small>', '今日剩余', 'emerald');
+    }
+    html += '</div>';
+
+    /* weekly goal card */
+    html += '<section class="card" style="margin-bottom:18px">';
+    html += '<div class="head-row"><div><h2 class="section-title" style="font-size:16px">本周学习</h2><p class="section-sub">12.14 – 12.20 · 周一起算，重做同题不重复计数</p></div>' +
+      '<button type="button" class="btn btn-sm btn-white">设置周目标</button></div>';
+    if (s === 'loading') {
+      html += '<div class="sk" style="height:74px"></div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box">本周数据加载失败，请重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+    } else {
+      var wk = d.week, goal = d.goal;
+      html += '<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px" class="stat-inline">' +
+        '<div style="background:var(--orange-50); border-radius:14px; padding:10px 12px"><div style="font-size:11px;font-weight:800;color:var(--gray-500)">本周练习</div><div style="font-size:20px;font-weight:900">' + wk.done + ' <small style="font-size:11px;color:var(--gray-400)">道</small></div><div style="font-size:11px;color:var(--gray-400);font-weight:700">共 ' + wk.practiceCount + ' 次作答</div></div>' +
+        '<div style="background:var(--emerald-50); border-radius:14px; padding:10px 12px"><div style="font-size:11px;font-weight:800;color:var(--gray-500)">本周正确率</div><div style="font-size:20px;font-weight:900">' + (wk.practiceCount > 0 ? Math.round(wk.correctRate * 100) + '%' : '暂无') + '</div><div style="font-size:11px;color:var(--gray-400);font-weight:700">按有效作答次数</div></div>' +
+        '<div style="background:var(--rose-50); border-radius:14px; padding:10px 12px"><div style="font-size:11px;font-weight:800;color:var(--gray-500)">本周时长</div><div style="font-size:20px;font-weight:900">' + wk.minutes + ' <small style="font-size:11px;color:var(--gray-400)">分钟</small></div></div>' +
+        '<div style="background:var(--gray-50); border-radius:14px; padding:10px 12px"><div style="font-size:11px;font-weight:800;color:var(--gray-500)">本周活跃</div><div style="font-size:20px;font-weight:900">' + wk.activeDays + ' <small style="font-size:11px;color:var(--gray-400)">天</small></div></div></div>';
+      html += '<div style="border:1px solid var(--amber-100); background:rgba(255,251,235,.6); border-radius:16px; padding:12px 14px"><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--amber-700); margin-bottom:7px"><span>周目标 · ' + goal.done + '/' + goal.goal + ' 道' + (goal.achieved ? ' · 已达成' : '') + '</span><span>完成度 ' + goal.percent + '%</span></div><div class="progress amber" style="background:#fff"><i style="width:' + goal.percent + '%"></i></div>' +
+        (goal.updatedAt ? '' : '<div style="font-size:11px; font-weight:700; color:var(--amber-700); margin-top:6px">当前为默认目标，可按自己的节奏调整</div>') + '</div>';
+    }
+    html += '</section>';
+
+    /* module progress */
+    html += '<section class="card" style="margin-bottom:18px"><div class="head-row"><div><h2 class="section-title" style="font-size:16px">模块进度</h2><p class="section-sub">全部可练模块的完成情况</p></div><button type="button" class="link" data-action="go" data-page="practice">去题库 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+    if (s === 'loading') {
+      html += '<div class="mod-grid">' + [1, 2, 3, 4, 5, 6].map(function () { return '<div class="sk" style="height:86px"></div>'; }).join('') + '</div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box">模块进度读取失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+    } else if (!d.modules.length) {
+      html += '<div class="empty-box"><b>暂无可练模块</b><p>题库上架新模块后会显示在这里</p></div>';
+    } else {
+      html += '<div class="mod-grid">' + d.modules.map(function (m) {
+        var p = m.total > 0 ? Math.round(m.done / m.total * 100) : 0;
+        return '<button type="button" class="mod-mini" style="text-align:left" data-action="go" data-page="practice"><div class="t"><b style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + m.name + '</b><span>' + p + '%</span></div>' +
+          '<div class="progress ' + (m.theme === 'violet' ? 'violet' : m.theme === 'emerald' ? 'emerald' : m.theme === 'sky' ? 'sky' : '') + '" style="height:6px"><i style="width:' + p + '%"></i></div>' +
+          '<div class="d">已完成 ' + m.done + '/' + m.total + ' 道 · ' + (m.done === 0 ? '开始练习' : m.done === m.total ? '重新练习' : '继续练习') + '</div></button>';
+      }).join('') + '</div>';
+    }
+    html += '</section>';
+
+    /* calendar + weak points */
+    html += '<div class="two-col">';
+    html += '<section class="card"><div class="head-row"><div><h2 class="section-title" style="font-size:16px">打卡日历</h2><p class="section-sub">' + MOCK.heatmap.month + '</p></div>' +
+      '<div style="display:flex; align-items:center; gap:6px"><button type="button" class="btn-icon" style="width:36px;height:36px;border:1px solid var(--gray-100)" aria-label="上个月">' + icon('chevronLeft', 'ico-sm') + '</button>' +
+      '<button type="button" class="btn-icon" style="width:36px;height:36px;border:1px solid var(--gray-100); opacity:.4" aria-label="下个月">' + icon('chevronRight', 'ico-sm') + '</button></div></div>';
+    if (s === 'loading') {
+      html += '<div class="sk" style="height:220px"></div>';
+    } else if (s === 'error') {
+      html += '<div class="empty-box"><b>该月打卡数据读取失败</b><p>可切换月份重试，不显示为 0 天</p></div>';
+    } else {
+      var cells = buildHeatCells(s === 'normal' ? d.heatmap.checked : []);
+      html += '<div class="cal-head">' + ['一','二','三','四','五','六','日'].map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="cal-grid">' + cells.map(function (c) {
+          if (!c) return '<div class="cal-cell blank"></div>';
+          return '<div class="cal-cell' + (c.on ? ' on' : '') + '" title="' + (c.on ? '已打卡' : '未打卡') + '">' + c.day + '</div>';
+        }).join('') + '</div>' +
+        '<div class="legend"><span><i style="background:var(--gray-50); border:1px solid var(--gray-100)"></i>未打卡</span><span><i style="background:var(--rose-300)"></i>已打卡</span><span style="margin-left:auto">本月已打卡 ' + (s === 'normal' ? d.heatmap.checked.length : 0) + ' 天</span></div>';
+    }
+    html += '</section>';
+
+    html += '<section class="card"><div class="head-row"><div><h2 class="section-title" style="font-size:16px">需要加强</h2><p class="section-sub">薄弱知识点 · 近 30 天 · 至少 3 道不同题</p></div>' +
+      '<button type="button" class="link" data-action="go" data-page="mistakes">错题本 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+    if (s === 'loading') {
+      html += '<div class="act-list"><div class="sk" style="height:56px"></div><div class="sk" style="height:56px"></div><div class="sk" style="height:56px"></div></div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box">薄弱知识点读取失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+    } else if (!d.weakPoints.length) {
+      html += '<div class="empty-box"><div class="eico">' + icon('checkCircle') + '</div><b>暂无薄弱知识点</b><p>至少 3 道不同题出现同类错误才会进入排行，避免只凭一两道题下结论</p></div>';
+    } else {
+      html += '<div class="act-list">' + d.weakPoints.map(function (w, i) {
+        return '<div class="act-item"><span class="act-ico" style="background:' + (i === 0 ? 'var(--rose-100); color:var(--rose-500)' : i === 1 ? 'var(--orange-100); color:var(--orange-500)' : 'var(--gray-100); color:var(--gray-500)') + '; font-weight:900; font-size:12px">' + (i + 1) + '</span><div class="body"><b>' + w.name + '</b><span>' + w.reason + ' · 正确率 ' + w.rate + '</span></div><button type="button" class="btn btn-sm btn-white" data-action="go" data-page="practice">练 ' + w.count + ' 道</button></div>';
+      }).join('') + '</div>';
+    }
+    html += '</section></div></div>';
+    return html;
+  }
+
+  /* ================= Page 3: Practice list ================= */
+  var THEME = {
+    orange: { bar: 'linear-gradient(90deg,#fb923c,#fbbf24)', iconBg: 'var(--orange-50)', iconColor: 'var(--orange-400)', btn: 'background:var(--orange-50); color:var(--orange-600); border-color:var(--orange-100)', text: 'var(--orange-500)' },
+    rose: { bar: 'linear-gradient(90deg,#fb7185,#f472b6)', iconBg: 'var(--rose-50)', iconColor: 'var(--rose-400)', btn: 'background:var(--rose-50); color:var(--rose-600); border-color:var(--rose-100)', text: 'var(--rose-500)' },
+    emerald: { bar: 'var(--emerald-400)', iconBg: 'var(--emerald-50)', iconColor: 'var(--emerald-400)', btn: 'background:var(--emerald-50); color:var(--emerald-600); border-color:var(--emerald-100)', text: 'var(--emerald-500)' },
+    violet: { bar: 'linear-gradient(90deg,#a78bfa,#818cf8)', iconBg: 'var(--violet-50)', iconColor: 'var(--violet-500)', btn: 'background:var(--violet-50); color:var(--violet-600); border-color:var(--violet-100)', text: 'var(--violet-500)' },
+    sky: { bar: 'linear-gradient(90deg,#22d3ee,#38bdf8)', iconBg: 'var(--sky-50)', iconColor: 'var(--sky-500)', btn: 'background:var(--sky-50); color:var(--sky-600); border-color:var(--sky-100)', text: 'var(--sky-500)' }
+  };
+
+  function practicePage(d) {
+    var s = state.dataState;
+    var tab = state.practiceTab;
+    var html = '<div class="page">';
+    html += '<div class="page-head"><div><h1>题库练习</h1><p class="sub">按模块系统练习，答错自动收录错题本；支持后端 / 前端 / 算法</p></div>' +
+      '<button type="button" class="btn btn-sm btn-soft-rose hide-xs" data-action="go" data-page="mistakes">' + icon('bookmark', 'ico-sm') + ' 错题本</button></div>';
+
+    /* tabs */
+    html += '<div style="margin-bottom:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap"><div class="tabs" role="tablist" aria-label="题库视图">' +
+      '<button type="button" role="tab" aria-selected="' + (tab === 'modules') + '" class="' + (tab === 'modules' ? 'on' : '') + '" data-action="practice-tab" data-tab="modules">' + icon('book', 'ico-sm') + ' 全部题库</button>' +
+      '<button type="button" role="tab" aria-selected="' + (tab === 'favorites') + '" class="' + (tab === 'favorites' ? 'on' : '') + '" data-action="practice-tab" data-tab="favorites">' + icon('star', 'ico-sm') + ' 我的收藏（' + (s === 'empty' || s === 'zero' ? 0 : d.favorites.length) + '）</button>' +
+      '<button type="button" role="tab" aria-selected="' + (tab === 'search') + '" class="' + (tab === 'search' ? 'on' : '') + '" data-action="practice-tab" data-tab="search">' + icon('search', 'ico-sm') + ' 搜索题目</button>' +
+      '</div></div>';
+
+    if (tab === 'modules') {
+      /* directions & categories */
+      html += '<div class="pill-row"><span class="pill-label">方向</span><button type="button" class="pill on emerald">后端</button><button type="button" class="pill">前端</button><button type="button" class="pill">算法</button></div>';
+      html += '<div class="pill-row"><span class="pill-label">分类</span><button type="button" class="pill on">全部</button><button type="button" class="pill">Java</button><button type="button" class="pill">Spring</button><button type="button" class="pill">MySQL</button><button type="button" class="pill">Redis</button></div>';
+      if (s === 'loading') {
+        html += '<div class="mod-cards">' + [1,2,3,4,5,6].map(function () { return '<div class="sk" style="height:230px;border-radius:24px"></div>'; }).join('') + '</div>';
+      } else if (s === 'error') {
+        html += '<div class="error-box">题库模块加载失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+      } else if (!d.modules.length) {
+        html += '<div class="empty-box" style="padding:40px 18px"><div class="eico">' + icon('book') + '</div><b>暂无可练习模块</b><p>题库上架新模块后会显示在这里</p></div>';
+      } else {
+        html += '<div class="mod-cards">' + d.modules.map(function (m) {
+          var t = THEME[m.theme] || THEME.orange;
+          var pct = m.total > 0 ? Math.round(m.done / m.total * 100) : 0;
+          var cta = m.done === 0 ? '开始练习' : m.done === m.total ? '重新练习' : '继续练习';
+          return '<article class="mod-card"><div class="bar"><i style="width:' + pct + '%; background:' + t.bar + '"></i></div><div class="inner">' +
+            '<div class="top"><div style="display:flex; align-items:center; gap:10px; min-width:0"><span class="icon" style="background:' + t.iconBg + '; color:' + t.iconColor + '">' + icon('book') + '</span><h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + m.name + '</h3></div>' +
+            '<span class="chip chip-gray">' + m.cat + '</span></div>' +
+            '<p class="desc">' + m.desc + '</p>' +
+            '<div class="prow"><span>进度：' + m.done + '/' + m.total + ' 题</span><span style="color:' + t.text + '">' + pct + '%</span></div>' +
+            '<div class="progress" style="height:8px"><i style="width:' + pct + '%; background:' + t.bar + '"></i></div></div>' +
+            '<div class="cta"><button type="button" class="btn" style="' + (m.done === m.total && m.total > 0 ? 'background:#fff;color:var(--gray-600);border-color:var(--gray-200)' : t.btn) + '" data-action="go" data-page="practice-focus">' + cta + '</button></div></article>';
+        }).join('') + '</div>';
+      }
+    } else if (tab === 'search') {
+      var advCount = state.searchAdvanced ? 2 : 0;
+      html += '<section class="search-box" style="position:relative; z-index:20"><form onsubmit="return false"><div class="search-row">' +
+        '<input class="input" type="search" placeholder="搜索题干、解析或标签关键词" aria-label="题库关键词" value="' + (s === 'normal' ? 'HashMap' : s === 'zero' ? '不存在的关键词' : '') + '" />' +
+        '<button type="button" class="btn" style="background:linear-gradient(90deg,var(--emerald-400),#2dd4bf); color:#fff; border-radius:12px" data-action="toast" data-msg="已执行检索（原型模拟）">搜索</button></div>' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap">' +
+        '<button type="button" class="link" data-action="toggle-filters" aria-expanded="' + state.searchAdvanced + '">' + icon('filter', 'ico-sm') + ' 高级筛选' + (state.searchAdvanced ? '（收起）' : '') + '</button>' +
+        '<div style="display:flex; gap:8px"><button type="button" class="btn btn-sm btn-ghost" data-action="toast" data-msg="已清空筛选条件（原型模拟）">清空条件</button></div></div>' +
+        (state.searchAdvanced ? '<div class="filter-panel"><select class="select" aria-label="模块筛选"><option>全部模块</option><option>Java 集合框架</option><option>Java 并发编程</option></select>' +
+          '<select class="select" aria-label="难度筛选"><option>全部难度</option><option>简单</option><option>中等</option><option>困难</option></select>' +
+          '<select class="select" aria-label="知识点筛选"><option>全部知识点</option><option>集合框架</option><option>线程池</option></select></div>' : '') +
+        '</form></section>';
+      html += '<section><div class="head-row" style="margin-bottom:10px"><p class="section-sub" style="margin:0">' + (s === 'zero' ? '共匹配 0 道可答题目' : '共匹配 12 道可答题目 · 第 1 / 3 页') + '</p></div>';
+      if (s === 'loading') {
+        html += '<div class="result-list">' + [1,2,3].map(function () { return '<div class="sk" style="height:76px"></div>'; }).join('') + '</div>';
+      } else if (s === 'error') {
+        html += '<div class="error-box">题库检索失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+      } else if (s === 'zero' || s === 'empty' || !d.searchResults.length) {
+        html += '<div class="empty-box"><div class="eico">' + icon('search') + '</div><b>暂无符合条件的可答题目</b><p>换个关键词或减少筛选条件试试</p></div>';
+      } else {
+        html += '<div class="result-list">' + d.searchResults.map(function (r) {
+          return '<button type="button" class="result-card" data-action="go" data-page="practice-focus"><p class="stem">' + r.stem + '</p><div class="tags">' +
+            '<span class="chip chip-gray">' + r.module + '</span><span class="chip chip-violet">' + r.diff + '</span><span class="chip chip-orange">' + r.type + '</span>' +
+            r.points.map(function (p) { return '<span class="chip chip-sky">' + p + '</span>'; }).join('') +
+            (r.fav ? '<span class="chip chip-amber">已收藏</span>' : '') + '</div></button>';
+        }).join('') + '</div>' +
+        '<div class="pager"><button type="button" class="btn btn-sm btn-ghost" disabled>上一页</button><span>第 1 / 3 页</span><button type="button" class="btn btn-sm btn-ghost">下一页</button></div>';
+      }
+      html += '</section>';
+    } else {
+      /* favorites */
+      html += '<section><div class="head-row" style="margin-bottom:10px"><div><h2 class="section-title" style="font-size:16px">我的收藏（' + (s === 'normal' ? d.favorites.length : 0) + '）</h2><p class="section-sub">收藏的题目可随时继续练习，已下架题目不可开练</p></div>' +
+        '<select class="select" style="width:150px" aria-label="按模块筛选收藏"><option>全部模块</option><option>Java 集合框架</option></select></div>';
+      if (s === 'loading') {
+        html += '<div class="result-list">' + [1,2].map(function () { return '<div class="sk" style="height:64px"></div>'; }).join('') + '</div>';
+      } else if (s === 'error') {
+        html += '<div class="error-box">收藏列表读取失败，请稍后重试。<button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px">重试</button></div>';
+      } else if (!d.favorites.length) {
+        html += '<div class="empty-box"><div class="eico">' + icon('star') + '</div><b>还没有收藏题目</b><p>在题目详情点「收藏」即可加入，方便之后集中练习</p><button type="button" class="btn btn-sm btn-primary" style="margin-top:12px" data-action="practice-tab" data-tab="modules">去题库看看</button></div>';
+      } else {
+        html += '<div class="result-list">' + d.favorites.map(function (f) {
+          return '<article class="fav-row"><div class="body"><p class="stem">' + f.stem + '</p><p class="meta">' + f.module + ' · ' + f.diff + (f.available ? '' : ' · <span style="color:var(--rose-500)">已下架，不可开练</span>') + '</p></div>' +
+            '<div class="fav-actions"><button type="button" class="btn btn-sm btn-soft-rose" ' + (f.available ? 'data-action="go" data-page="practice-focus"' : 'disabled style="opacity:.45"') + '>继续练习</button>' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-action="toast" data-msg="已取消收藏（原型模拟）">取消收藏</button></div></article>';
+        }).join('') + '</div>' +
+        '<div class="pager"><button type="button" class="btn btn-sm btn-ghost" disabled>上一页</button><span>第 1 / 1 页</span><button type="button" class="btn btn-sm btn-ghost" disabled>下一页</button></div>';
+      }
+      html += '</section>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ================= Page 4: Practice focus ================= */
+  function practiceFocusPage() {
+    var s = state.dataState;
+    var q = MOCK.question;
+    var submitted = state.submitted;
+    var correct = submitted && q.answer.indexOf(state.selectedOption) >= 0;
+    var html = '<div class="focus-top"><div class="inner">' +
+      '<button type="button" class="btn btn-sm btn-ghost" style="border-radius:12px" data-action="go" data-page="practice">' + icon('arrowLeft', 'ico-sm') + ' <span class="hide-xs">返回题库</span></button>' +
+      '<span style="width:1px; height:20px; background:var(--gray-200)" class="hide-xs"></span>' +
+      '<span class="title">' + q.module + '</span>' +
+      '<div class="rel"><button type="button" class="btn btn-sm btn-ghost" style="border-radius:12px" data-action="toggle-more" data-menu="practice" aria-haspopup="menu" aria-expanded="' + (state.moreMenu === 'practice') + '">更多 ' + icon('chevronDown', 'ico-sm') + '</button>' +
+      (state.moreMenu === 'practice' ? '<div class="menu" role="menu" data-stop="1">' +
+        '<button type="button" role="menuitem" data-action="toast" data-msg="已收藏题目（原型模拟）">' + icon('star', 'ico-sm') + ' 收藏题目</button>' +
+        '<button type="button" role="menuitem" data-action="toast" data-msg="已加入错题本（原型模拟）">' + icon('bookmark', 'ico-sm') + ' 加入错题本</button>' +
+        '<div class="menu-sep"></div>' +
+        '<button type="button" role="menuitem" data-action="open-modal" data-modal="study">' + icon('book', 'ico-sm') + ' 学习档案</button>' +
+        '<button type="button" role="menuitem" data-action="open-modal" data-modal="history">' + icon('clock', 'ico-sm') + ' 作答历史</button>' +
+        '</div>' : '') + '</div></div></div>';
+
+    html += '<div class="focus-page">';
+    if (s === 'loading') {
+      html += '<div class="meta-row"><div class="sk" style="width:64px;height:30px"></div><div class="sk" style="width:64px;height:30px"></div><div class="sk" style="width:70px;height:30px"></div></div>' +
+        '<div class="q-card"><div class="sk" style="height:26px;width:85%;margin-bottom:14px"></div><div class="sk" style="height:18px;width:60%;margin-bottom:20px"></div>' +
+        [1,2,3,4].map(function () { return '<div class="sk" style="height:54px;margin-bottom:10px"></div>'; }).join('') + '</div>';
+    } else if (s === 'error') {
+      html += '<div class="error-box" style="margin-top:30px"><div style="font-size:28px;margin-bottom:8px">' + icon('alert', 'ico-lg') + '</div>题目加载失败，请重试。<div style="margin-top:12px"><button type="button" class="btn btn-sm btn-ghost" data-action="toast" data-msg="已重新加载题目（原型模拟）">重试</button></div></div>';
+    } else {
+      html += '<div class="meta-row"><span class="meta-chip" style="background:var(--orange-50); color:var(--orange-500); border-color:var(--orange-100)">' + q.type + '</span>' +
+        '<span class="meta-chip" style="background:var(--violet-50); color:var(--violet-600); border-color:var(--violet-100)">' + q.diff + '</span>' +
+        '<span class="meta-chip" style="background:#fff; color:var(--gray-500); border-color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.04)"><b style="color:var(--orange-500)">' + q.index + '</b> / ' + q.total + '</span>' +
+        '<span style="margin-left:auto; font-size:12px; font-weight:800; color:var(--gray-400)">' + (submitted ? (correct ? '已提交 · 回答正确' : '已提交 · 回答错误') : '选择答案后提交') + '</span></div>';
+
+      html += '<div class="q-card">';
+      if (submitted) {
+        html += '<div class="notice ' + (correct ? 'emerald' : 'orange') + '" role="status">' + icon(correct ? 'checkCircle' : 'alert', 'ico-sm') + (correct ? '回答正确，继续下一题' : '回答错误，已自动加入错题本') + '</div>';
+      }
+      html += '<h2 class="q-stem">' + q.stem + '</h2><div role="radiogroup" aria-label="选项">' + q.options.map(function (o) {
+        var cls = 'option';
+        var mark = o.key;
+        if (submitted) {
+          if (q.answer.indexOf(o.key) >= 0) { cls += ' correct'; mark = '√'; }
+          else if (state.selectedOption === o.key) { cls += ' wrong'; mark = '✗'; }
+          else cls += ' dim';
+        } else if (state.selectedOption === o.key) cls += ' sel';
+        return '<button type="button" class="' + cls + '" role="radio" aria-checked="' + (state.selectedOption === o.key) + '" ' + (submitted ? 'disabled' : 'data-action="select-option" data-key="' + o.key + '"') + '>' +
+          '<span class="dot">' + mark + '</span><span class="txt">' + o.text + '</span></button>';
+      }).join('') + '</div></div>';
+
+      if (submitted) {
+        html += '<div class="result-card-block" style="animation:fadeIn .35s ease both"><h3 class="result-title"><span class="mark">' + icon('check', 'ico-sm') + '</span>解析与知识点</h3>' +
+          '<div class="answer-line">' + icon('checkCircle', 'ico-sm') + ' 正确答案：' + q.answer.join('、') + '</div>' +
+          '<div class="explain">' + q.explanation.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>' +
+          '<div class="tag-row"><span style="font-size:11px; font-weight:800; color:var(--gray-300); letter-spacing:.04em; align-self:center">相关知识点</span>' +
+          q.tags.map(function (t) { return '<span class="tag"># ' + t + '</span>'; }).join('') + '</div></div>';
+        if (!correct) {
+          html += '<div class="study-tip"><span>记录这次错因、笔记或掌握状态，方便之后复习（可跳过）</span><button type="button" class="btn btn-sm btn-white" style="border-color:var(--indigo-100); color:var(--indigo-600)" data-action="open-modal" data-modal="study">填写学习档案</button></div>';
+        }
+        if (s === 'error') {
+          html += '<div class="error-box" style="margin-bottom:12px">提交失败，请稍后重试（保留当前选项，可直接再次提交）</div>';
+        }
+        html += '<div class="action-row"><button type="button" class="btn btn-ghost" style="border-color:#fff">' + icon('chevronLeft', 'ico-sm') + ' <span class="hide-xs">上一题</span></button>' +
+          '<button type="button" class="btn btn-primary" data-action="go" data-page="practice">下一题 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+      } else {
+        if (s === 'zero') {
+          html += '<div class="notice rose">请先选择答案（原型零值：尚未作答，未产生结果）</div>';
+        }
+        html += '<div class="action-row"><button type="button" class="btn btn-ghost" style="border-color:#fff; opacity:.5" disabled>' + icon('chevronLeft', 'ico-sm') + ' <span class="hide-xs">上一题</span></button>' +
+          '<button type="button" class="btn btn-primary" data-action="submit-answer" ' + (!state.selectedOption ? 'style="opacity:.65"' : '') + '>提交答案 ' + icon('chevronRight', 'ico-sm') + '</button></div>';
+      }
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ================= Page 5: Mistake book ================= */
+  function mistakesPage(d) {
+    var s = state.dataState;
+    var html = '<div class="page">';
+    html += '<div class="page-head"><div><h1>错题本</h1><p class="sub">共 <b style="color:var(--rose-500)">' + (s === 'loading' ? '…' : s === 'normal' ? d.mistakes.length : 0) + '</b> 道错题待复习，主操作是「复习这道题」，解析、档案和移除收在「更多」里</p></div>' +
+      '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap"><select class="select" style="width:92px" aria-label="重练题量"><option>10 题</option><option>5 题</option><option>20 题</option></select>' +
+      '<button type="button" class="btn btn-primary" data-action="toast" data-msg="开始随机重练（原型模拟）">' + icon('play', 'ico-sm') + ' 开始错题重练</button></div></div>';
+
+    /* stats */
+    html += '<div class="mist-stats">';
+    if (s === 'loading') {
+      html += '<div class="sk" style="height:72px"></div><div class="sk" style="height:72px"></div><div class="sk" style="height:72px"></div>';
+    } else if (s === 'error') {
+      html += '<div class="mstat"><div><p class="label">本周重练完成率</p><p class="value" style="color:var(--gray-300)">—</p></div><button type="button" class="link" style="font-size:12px" data-action="toast" data-msg="已重试错题统计（原型模拟）">统计读取失败 · 重试</button></div>' +
+        '<div class="mstat"><div><p class="label">连续复习天数</p><p class="value" style="color:var(--gray-300)">—</p></div><span style="font-size:11px;font-weight:700;color:var(--gray-400)">不显示为 0 天</span></div>' +
+        '<div class="mstat"><div><p class="label">今日已解决错题</p><p class="value" style="color:var(--gray-300)">—</p></div><span style="font-size:11px;font-weight:700;color:var(--gray-400)">不显示为 0 题</span></div>';
+    } else {
+      var zero = s === 'zero' || s === 'empty';
+      html += '<div class="mstat"><div><p class="label">本周重练完成率</p><p class="value" style="color:var(--rose-500)">' + (zero ? '暂无记录' : '68%') + '</p></div><span class="chip chip-rose">' + (zero ? '0 条重练' : '本周') + '</span></div>' +
+        '<div class="mstat"><div><p class="label">连续复习天数</p><p class="value" style="color:var(--emerald-500)">' + (zero ? 0 : 4) + ' 天</p></div><span class="chip chip-emerald">' + (zero ? '尚未开始' : '保持中') + '</span></div>' +
+        '<div class="mstat"><div><p class="label">今日已解决错题</p><p class="value" style="color:var(--orange-500)">' + (zero ? 0 : 2) + ' 题</p></div><span class="chip chip-orange">今日</span></div>';
+    }
+    html += '</div>';
+
+    /* filters */
+    html += '<div class="filter-bar"><div class="seg" role="group" aria-label="掌握状态筛选">' +
+      [{ v: 0, l: '全部掌握状态' }, { v: 1, l: '未掌握' }, { v: 2, l: '复习中' }, { v: 3, l: '已掌握' }].map(function (o) {
+        return '<button type="button" class="' + (state.masteryFilter === o.v ? 'on' : '') + '" data-action="mastery" data-v="' + o.v + '">' + o.l + '</button>';
+      }).join('') + '</div>' +
+      '<div class="seg amber" role="group" aria-label="重点筛选">' + [{ v: 0, l: '全部标记' }, { v: 1, l: '仅重点' }].map(function (o) {
+        return '<button type="button" class="' + (state.starredFilter === o.v ? 'on' : '') + '" data-action="starred" data-v="' + o.v + '">' + o.l + '</button>';
+      }).join('') + '</div>' +
+      '<div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap"><select class="select" style="width:130px" aria-label="排序"><option>最近错题</option><option>按模块</option><option>难度高→低</option></select>' +
+      '<select class="select" style="width:130px" aria-label="模块"><option>全部模块</option><option>Java 集合框架</option></select></div></div>';
+
+    if (s === 'loading') {
+      html += [1,2,3].map(function () { return '<div class="sk" style="height:130px;margin-bottom:12px;border-radius:22px"></div>'; }).join('');
+    } else if (s === 'error') {
+      html += '<div class="error-box">获取错题列表失败，请稍后重试。<div style="margin-top:10px"><button type="button" class="btn btn-sm btn-ghost" data-action="toast" data-msg="已重新加载错题（原型模拟）">重试</button></div></div>';
+    } else if (!d.mistakes.length) {
+      html += '<div class="empty-box" style="padding:40px 18px"><div class="eico">' + icon('checkCircle') + '</div><b>当前没有错题</b><p>继续保持，去题库挑战新题吧；答错的题会自动收录到这里</p><button type="button" class="btn btn-sm btn-primary" style="margin-top:12px" data-action="go" data-page="practice">去题库</button></div>';
+    } else {
+      var list = d.mistakes.filter(function (m) {
+        if (state.masteryFilter === 1 && m.mastery !== 0) return false;
+        if (state.masteryFilter === 2 && m.mastery !== 1) return false;
+        if (state.masteryFilter === 3 && m.mastery !== 2) return false;
+        if (state.starredFilter === 1 && !m.starred) return false;
+        return true;
+      });
+      if (!list.length) {
+        html += '<div class="empty-box" style="padding:36px 18px"><b>没有符合当前筛选条件的错题</b><p>可以切换掌握状态或标记筛选查看全部</p></div>';
+      }
+      html += list.map(function (m) {
+        var mTone = m.mastery === 2 ? 'chip-emerald' : m.mastery === 1 ? 'chip-amber' : 'chip-gray';
+        var mText = m.mastery === 2 ? '已掌握' : m.mastery === 1 ? '复习中' : '未掌握';
+        var typeTone = m.type === '多选题' ? 'chip-orange' : m.type === '判断题' ? 'chip-emerald' : 'chip-rose';
+        var menuKey = 'mistake-' + m.id;
+        return '<article class="mist-card"><div class="body"><div class="mist-top"><span class="chip ' + typeTone + '">' + m.type + '</span>' +
+          '<span class="chip chip-gray">' + m.module + '</span><span class="chip chip-violet">' + m.diff + '</span><span class="chip ' + mTone + '">' + mText + '</span>' +
+          (m.starred ? '<span class="chip chip-amber">★ 重点</span>' : '') + '<span class="chip chip-sky">' + m.reason + '</span></div>' +
+          '<h3>' + m.stem + '</h3>' +
+          '<span class="mist-time">' + icon('clock', 'ico-sm') + ' 最近错题：' + m.time + '</span>' +
+          '<div class="mist-tags">' + m.points.map(function (p) { return '<span class="chip chip-sky">' + p + '</span>'; }).join('') + (m.note ? '<span style="font-weight:700">笔记：' + m.note + '</span>' : '') + '</div></div>' +
+          '<div class="mist-actions"><button type="button" class="btn btn-primary btn-sm" style="min-height:42px" data-action="toast" data-msg="开始复习这道题（原型模拟）">复习这道题</button>' +
+          '<div class="rel"><button type="button" class="btn btn-sm btn-ghost" style="min-height:42px" data-action="toggle-more" data-menu="' + menuKey + '" aria-haspopup="menu" aria-expanded="' + (state.moreMenu === menuKey) + '" aria-label="更多操作">' + icon('more', 'ico-sm') + '<span class="hide-xs">更多</span></button>' +
+          (state.moreMenu === menuKey ? '<div class="menu" role="menu" data-stop="1" style="bottom:calc(100% + 6px); top:auto">' +
+            '<button type="button" role="menuitem" data-action="open-modal" data-modal="parse">' + icon('book', 'ico-sm') + ' 查看解析</button>' +
+            '<button type="button" role="menuitem" data-action="open-modal" data-modal="study">' + icon('folder', 'ico-sm') + ' 学习档案</button>' +
+            '<div class="menu-sep"></div>' +
+            '<button type="button" role="menuitem" class="danger" data-action="open-modal" data-modal="remove">' + icon('trash', 'ico-sm') + ' 从错题本移除</button>' +
+          '</div>' : '') + '</div></div></article>';
+      }).join('');
+      html += '<nav class="pagination" aria-label="错题分页"><button type="button" disabled aria-label="上一页">' + icon('chevronLeft', 'ico-sm') + '</button>' +
+        '<button type="button" class="on" aria-current="page">1</button><button type="button">2</button><button type="button" aria-label="下一页">' + icon('chevronRight', 'ico-sm') + '</button></nav>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ================= Page 6: Auth / Admin compatibility ================= */
+  function compatPage() {
+    var html = '<div class="page" style="max-width:1000px">';
+    html += '<div class="page-head"><div><h1>登录 / 后台公共主题兼容</h1><p class="sub">A06：只做公共主题兼容检查与必要最小修正，不重做后台工作流、不改权限与流程</p></div></div>';
+    html += '<div class="two-col" style="align-items:start">';
+    /* auth mock */
+    html += '<section><div style="font-size:12px; font-weight:800; color:var(--gray-400); margin-bottom:8px">登录页（AuthLayout 现有居中卡片，保持）</div>' +
+      '<div class="auth-wrap" style="background:#f8f9fa; border-radius:22px; border:1px solid var(--gray-100); min-height:420px">' +
+      '<div class="blob" style="width:180px;height:180px;background:#fb7185;left:-40px;top:-40px"></div><div class="blob" style="width:200px;height:200px;background:#fb923c;right:-50px;bottom:-50px"></div>' +
+      '<div class="auth-card" style="max-width:330px; padding:26px; border-radius:24px"><div class="auth-mark" style="width:46px;height:46px;border-radius:14px">' + icon('sparkles', 'ico') + '</div>' +
+      '<h1 style="font-size:20px">欢迎回来</h1><p class="sub" style="font-size:12px">登录面试达人，继续你的求职成长</p>' +
+      '<div class="field"><label>邮箱</label><input class="input" style="width:100%" value="demo@example.com" /></div>' +
+      '<div class="field"><label>密码</label><input class="input" style="width:100%" type="password" value="password" /></div>' +
+      '<button type="button" class="btn btn-primary" style="width:100%">登录</button>' +
+      '<div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px; font-weight:700"><a href="javascript:void(0)" style="color:var(--rose-500)">忘记密码？</a><a href="javascript:void(0)" style="color:var(--gray-400)">注册账号</a></div></div></div></section>';
+    /* admin mock */
+    html += '<section><div style="font-size:12px; font-weight:800; color:var(--gray-400); margin-bottom:8px">后台题目管理（AdminLayout 现有暗色侧栏 + 表格，仅确认全局样式不冲突）</div>' +
+      '<div class="admin-shell" style="background:#f9fafb; border-radius:22px; border:1px solid var(--gray-100); overflow:hidden; min-height:420px">' +
+      '<div class="admin-side"><div class="brand">面试达人 · 后台</div><a class="on" href="javascript:void(0)">' + icon('clipboard', 'ico-sm') + ' 题库管理</a><a href="javascript:void(0)">' + icon('user', 'ico-sm') + ' 用户管理</a><a href="javascript:void(0)">' + icon('chart', 'ico-sm') + ' 数据分析</a></div>' +
+      '<div class="admin-main"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px"><div><div style="font-size:14px;font-weight:900">题库管理</div><div style="font-size:11px;color:var(--gray-400);font-weight:700">全局按钮 min-height 44px 与焦点环在表格行内保持可用</div></div><button type="button" class="btn btn-sm btn-primary">+ 添加题目</button></div>' +
+      '<div style="background:#fff;border-radius:14px;border:1px solid var(--gray-100);padding:6px 10px;overflow:hidden"><table class="admin-table"><thead><tr><th>题目</th><th>模块</th><th>难度</th><th>操作</th></tr></thead><tbody>' +
+      '<tr><td>HashMap 的扩容机制是什么？</td><td>Java 集合框架</td><td>中等</td><td><button type="button" class="btn btn-sm btn-ghost" style="min-height:32px;padding:4px 10px">编辑</button></td></tr>' +
+      '<tr><td>ThreadPoolExecutor 核心参数</td><td>Java 并发编程</td><td>困难</td><td><button type="button" class="btn btn-sm btn-ghost" style="min-height:32px;padding:4px 10px">编辑</button></td></tr>' +
+      '<tr><td>MySQL B+ 树索引</td><td>MySQL 数据库</td><td>中等</td><td><button type="button" class="btn btn-sm btn-ghost" style="min-height:32px;padding:4px 10px">编辑</button></td></tr>' +
+      '</tbody></table></div></div></div></section>';
+    html += '</div>';
+    html += '<div class="compat-note">验收口径：登录 / 注册 / 忘记密码、后台用户与题目管理流程、权限、数据与接口不变；公共样式只新增布局与卡片语义类，不引入全局重置、不修改后台组件结构。后台保留既有暗色侧栏与顶部栏，不套用用户端新侧栏。</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ================= Modals ================= */
+  function modalHtml() {
+    if (state.modal === 'history') {
+      return '<div class="modal-mask" data-action="close-modal"><div class="modal" style="max-width:460px" data-stop="1"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px"><div><div style="font-size:11px;font-weight:800;color:var(--indigo-500)">作答历史</div><h3 style="margin:2px 0 0;font-size:15px">关于 ArrayList 与 LinkedList 的说法…</h3></div>' +
+        '<button type="button" class="btn-icon" style="width:36px;height:36px;background:var(--gray-100)" data-action="close-modal" aria-label="关闭">' + icon('x', 'ico-sm') + '</button></div>' +
+        '<div style="font-size:11px;font-weight:700;color:var(--gray-500);background:var(--gray-50);border-radius:10px;padding:8px 10px;margin-bottom:10px">历史记录按作答当时结果展示，不会用当前题目答案重新判定旧记录。</div>' +
+        '<div style="border:1px solid var(--gray-100); border-radius:14px; padding:10px 12px; margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);font-weight:800"><span>2026-12-15 20:11</span><span style="color:var(--rose-500)">回答错误</span></div><div style="font-size:13px;font-weight:800;margin-top:5px">你的答案：A</div><div style="font-size:11px;color:var(--gray-400);font-weight:700;margin-top:3px">用时：18 秒</div></div>' +
+        '<div style="border:1px solid var(--gray-100); border-radius:14px; padding:10px 12px; margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);font-weight:800"><span>2026-12-01 08:00 · 旧记录</span><span style="color:var(--emerald-600)">回答正确</span></div><div style="font-size:13px;font-weight:800;margin-top:5px">你的答案：B</div><div style="font-size:11px;color:var(--gray-400);font-weight:700;margin-top:3px">用时：未知用时（旧记录）</div></div>' +
+        '<button type="button" class="btn btn-primary" style="width:100%" data-action="close-modal">再次练习本题</button></div></div>';
+    }
+    if (state.modal === 'study') {
+      return '<div class="modal-mask" data-action="close-modal"><div class="modal" data-stop="1"><div style="display:flex; justify-content:space-between; gap:10px"><div><div style="font-size:11px;font-weight:800;color:var(--indigo-500)">学习档案</div><h3 style="margin:2px 0 0;font-size:15px">关于 ArrayList 与 LinkedList 的说法…</h3></div><button type="button" class="btn-icon" style="width:36px;height:36px;background:var(--gray-100)" data-action="close-modal" aria-label="关闭">' + icon('x', 'ico-sm') + '</button></div>' +
+        '<p style="margin:6px 0 12px; font-size:11px; color:var(--gray-400); font-weight:700">笔记与掌握状态独立保存，答对移出错题本后仍会保留；所有字段可不填</p>' +
+        '<div class="field"><label>错误原因（可不填）</label><select class="select"><option>未填写</option><option>知识盲区</option><option>理解偏差</option><option>记忆错误</option><option>审题粗心</option></select></div>' +
+        '<div class="field"><label>掌握状态</label><select class="select"><option>未掌握</option><option>复习中</option><option>已掌握</option></select></div>' +
+        '<label style="display:flex; gap:8px; align-items:center; font-size:12px; font-weight:800; color:var(--gray-600); margin-bottom:12px"><input type="checkbox" /> 标记为重点，后续优先复习</label>' +
+        '<div class="field"><label>个人笔记（可不填，最多 2000 字）</label><textarea class="input" style="width:100%; height:78px; resize:vertical" placeholder="记录这道题错在哪、正确思路是什么"></textarea></div>' +
+        '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="button" class="btn" style="background:linear-gradient(90deg,var(--indigo-400),var(--violet-400)); color:#fff" data-action="toast" data-msg="学习档案已保存（原型模拟）">保存</button></div></div></div>';
+    }
+    if (state.modal === 'remove') {
+      return '<div class="modal-mask" data-action="close-modal"><div class="modal" data-stop="1"><h3>移除错题</h3><p>确定把这道题从错题本移除吗？移除后可在题库中重新练习并再次收藏。笔记与掌握状态会保留。</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="button" class="btn" style="background:var(--red-500); color:#fff" data-action="toast" data-msg="已从错题本移除该题（原型模拟）">确认移除</button></div></div></div>';
+    }
+    if (state.modal === 'parse') {
+      return '<div class="modal-mask" data-action="close-modal"><div class="modal" style="max-width:440px" data-stop="1"><div style="display:flex;justify-content:space-between;gap:10px"><div><div style="font-size:11px;font-weight:800;color:var(--rose-500)">题目解析</div><h3 style="margin:2px 0 0;font-size:15px">关于 HashMap 的底层结构与扩容机制…</h3></div><button type="button" class="btn-icon" style="width:36px;height:36px;background:var(--gray-100)" data-action="close-modal" aria-label="关闭">' + icon('x', 'ico-sm') + '</button></div>' +
+        '<div style="margin-top:12px; display:grid; gap:8px; font-size:12px; font-weight:700"><div style="background:var(--emerald-50);border:1px solid var(--emerald-100);border-radius:12px;padding:9px 11px"><div style="color:var(--gray-500)">正确答案</div><b style="color:var(--emerald-600)">B</b></div>' +
+        '<div style="background:var(--orange-50);border:1px solid var(--orange-100);border-radius:12px;padding:9px 11px"><div style="color:var(--gray-500)">最近错误答案</div><b style="color:var(--orange-500)">A</b></div>' +
+        '<div style="background:var(--gray-50);border-radius:12px;padding:9px 11px"><div style="color:var(--gray-500)">解析</div><div style="font-weight:600;color:var(--gray-600);line-height:1.65;margin-top:3px">HashMap 默认容量 16，负载因子 0.75；当元素数量超过阈值时扩容为原来的 2 倍，并重新分布元素。</div></div>' +
+        '<div style="background:var(--gray-50);border-radius:12px;padding:9px 11px"><div style="color:var(--gray-500)">学习档案</div><div style="color:var(--gray-600)">未掌握 · 重点 · 记忆错误</div><div style="color:var(--gray-400);font-weight:600">笔记：记住负载因子 0.75…</div></div></div>' +
+        '<div class="modal-actions" style="margin-top:14px"><button type="button" class="btn btn-soft-rose" data-action="close-modal">关闭</button></div></div></div>';
+    }
+    if (state.modal === 'account') return accountMenuHtml();
+    if (state.modal === 'contact') return contactModalHtml();
+    return '';
+  }
+
+  /* ================= Render ================= */
+  function renderFrame() {
+    var frame = document.getElementById('frame');
+    var d = dataFor();
+    var cls = frameOpen();
+    frame.className = cls;
+    var vh = state.viewport >= 1024 ? 900 : state.viewport >= 768 ? 1024 : state.viewport >= 390 ? 844 : 720;
+    frame.style.width = state.viewport + 'px';
+    frame.style.height = vh + 'px';
+
+    var inner = '';
+    if (state.page === 'practice-focus') {
+      inner = practiceFocusPage() + (state.modal ? modalHtml() : '') + (state.toast ? '<div class="toast">' + state.toast + '</div>' : '');
+    } else if (state.page === 'compat') {
+      inner = compatPage();
+    } else {
+      var pageHtml = state.page === 'dashboard' ? dashboardPage(d) : state.page === 'overview' ? overviewPage(d) : state.page === 'practice' ? practicePage(d) : mistakesPage(d);
+      var mobile = isMobile();
+      inner = '<div class="shell">' + sidebarHtml(state.sidebarCollapsed) + '<div class="main">' + mobileTopbarHtml() + pageHtml +
+        '<footer class="footer">蜀ICP备2026029887号-1</footer></div></div>' + (mobile ? bottomNavHtml() : '') +
+        (state.modal ? modalHtml() : '') + (state.toast ? '<div class="toast">' + state.toast + '</div>' : '');
+    }
+    frame.innerHTML = inner;
+    applyScale();
+  }
+
+  function applyScale() {
+    var frame = document.getElementById('frame');
+    var wrap = document.getElementById('wrap');
+    var stage = frame.parentElement.parentElement;
+    var vp = state.viewport;
+    var avail = Math.max(240, stage.clientWidth - 40);
+    var scale = Math.min(1, avail / vp);
+    frame.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = Math.round(vp * scale) + 'px';
+    wrap.style.height = Math.round(frame.offsetHeight * scale) + 'px';
+  }
+
+  function renderToolbar() {
+    document.getElementById('page-group').innerHTML = PAGES.map(function (p) {
+      return '<button type="button" class="' + (state.page === p.key ? 'on' : '') + '" data-tb-page="' + p.key + '">' + p.label + '</button>';
+    }).join('');
+    document.getElementById('vp-group').innerHTML = VIEWPORTS.map(function (v) {
+      return '<button type="button" class="' + (state.viewport === v ? 'on' : '') + '" data-tb-vp="' + v + '">' + v + '</button>';
+    }).join('');
+    document.getElementById('state-group').innerHTML = DATA_STATES.map(function (s) {
+      return '<button type="button" class="' + (state.dataState === s.key ? 'on' : '') + '" data-tb-state="' + s.key + '">' + s.label + '</button>';
+    }).join('');
+    document.getElementById('admin-toggle').checked = state.admin;
+  }
+
+  function sync() {
+    renderToolbar();
+    renderFrame();
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= Events ================= */
+  document.addEventListener('click', function (e) {
+    var tb = e.target.closest('[data-tb-page],[data-tb-vp],[data-tb-state]');
+    if (tb) {
+      if (tb.dataset.tbPage) { state.page = tb.dataset.tbPage; state.modal = null; state.moreMenu = null; state.toast = ''; if (state.page === 'practice-focus') { state.submitted = false; state.selectedOption = null; } }
+      if (tb.dataset.tbVp) state.viewport = Number(tb.dataset.tbVp);
+      if (tb.dataset.tbState) { state.dataState = tb.dataset.tbState; state.modal = null; state.toast = ''; }
+      sync();
+      return;
+    }
+    if (e.target && e.target.id === 'admin-toggle') {
+      state.admin = e.target.checked;
+      renderFrame();
+      return;
+    }
+    var el = e.target.closest('[data-action]');
+    if (!el) {
+      if (state.moreMenu && !e.target.closest('.menu') && !e.target.closest('[data-action="toggle-more"]')) {
+        state.moreMenu = null;
+        renderFrame();
+      }
+      return;
+    }
+    /* clicks inside modal bubble to mask: ignore if inside [data-stop] and target is not an action */
+    if (el.dataset.action === 'close-modal' && e.target.closest('[data-stop]') && e.target !== el) return;
+    var action = el.dataset.action;
+    if (action === 'go') {
+      state.page = el.dataset.page;
+      state.modal = null; state.moreMenu = null; state.toast = '';
+      if (state.page === 'dashboard' || state.page === 'overview') state.practiceTab = 'modules';
+      if (state.page === 'practice-focus') { state.submitted = false; state.selectedOption = null; }
+      sync();
+      return;
+    }
+    if (action === 'locked') {
+      state.toast = '「' + el.dataset.label + '」由 Agent B 实现，不在 A 的原型范围';
+      state.moreMenu = null;
+      renderFrame();
+      setTimeout(function () { if (state.toast) { state.toast = ''; if (state.page !== 'practice-focus' && state.page !== 'compat') renderFrame(); } }, 2200);
+      return;
+    }
+    if (action === 'toggle-sidebar') { state.sidebarCollapsed = !state.sidebarCollapsed; renderFrame(); return; }
+    if (action === 'practice-tab') { state.practiceTab = el.dataset.tab; state.modal = null; renderFrame(); return; }
+    if (action === 'toggle-filters') { state.searchAdvanced = !state.searchAdvanced; renderFrame(); return; }
+    if (action === 'toggle-more') { var key = el.dataset.menu; state.moreMenu = state.moreMenu === key ? null : key; renderFrame(); return; }
+    if (action === 'select-option') { state.selectedOption = el.dataset.key; renderFrame(); return; }
+    if (action === 'submit-answer') {
+      if (!state.selectedOption) { state.toast = '请先选择答案'; renderFrame(); setTimeout(function () { state.toast = ''; renderFrame(); }, 1500); return; }
+      state.submitted = true; state.moreMenu = null; renderFrame(); return;
+    }
+    if (action === 'mastery') { state.masteryFilter = Number(el.dataset.v); renderFrame(); return; }
+    if (action === 'starred') { state.starredFilter = Number(el.dataset.v); renderFrame(); return; }
+    if (action === 'open-modal') { state.modal = el.dataset.modal; state.moreMenu = null; renderFrame(); return; }
+    if (action === 'close-modal') { state.modal = null; renderFrame(); return; }
+    if (action === 'account') { state.modal = 'account'; state.moreMenu = null; renderFrame(); return; }
+    if (action === 'contact') { state.modal = 'contact'; state.moreMenu = null; renderFrame(); return; }
+    if (action === 'toast') {
+      state.toast = el.dataset.msg || '操作成功（原型模拟）';
+      state.modal = null; state.moreMenu = null;
+      renderFrame();
+      setTimeout(function () { if (state.toast) { state.toast = ''; renderFrame(); } }, 2200);
+      return;
+    }
+    if (action === 'logout') { state.modal = null; state.toast = '已退出登录并返回登录页（原型模拟）'; sync(); setTimeout(function () { state.toast = ''; renderFrame(); }, 1800); return; }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (state.modal || state.moreMenu) { state.modal = null; state.moreMenu = null; renderFrame(); }
+    }
+  });
+
+  /* 支持通过 query 直达指定页面/视口/状态，便于评审与截图：?page=practice&vp=390&state=normal */
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var pPage = params.get('page');
+    var pVp = Number(params.get('vp'));
+    var pState = params.get('state');
+    if (pPage && PAGES.some(function (p) { return p.key === pPage; })) state.page = pPage;
+    if (VIEWPORTS.indexOf(pVp) >= 0) state.viewport = pVp;
+    if (pState && DATA_STATES.some(function (s) { return s.key === pState; })) state.dataState = pState;
+    if (params.get('tab') && ['modules', 'favorites', 'search'].indexOf(params.get('tab')) >= 0) state.practiceTab = params.get('tab');
+    if (params.get('admin') === '1') state.admin = true;
+    if (params.get('advanced') === '1') state.searchAdvanced = true;
+    if (params.get('option')) state.selectedOption = params.get('option');
+    if (params.get('submitted') === '1') state.submitted = true;
+    if (params.get('modal')) state.modal = params.get('modal');
+    if (params.get('menu')) state.moreMenu = params.get('menu');
+  } catch (err) { /* ignore invalid query */ }
+
+  window.addEventListener('resize', applyScale);
+  sync();
+})();
+</script>
+</body>
+</html>

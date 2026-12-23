@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-18T07:52:38.065Z",
+  "mode": "Vite dev + 真实后端 8084 + 真实 Chrome CDP（无接口拦截；简历分析使用授权真实模型）",
+  "total": 26,
+  "passed": 25,
+  "results": [
+    {
+      "name": "前置：普通用户 UI 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "权限：普通用户不可调用管理员题目接口",
+      "ok": true,
+      "detail": "status=403 code=403"
+    },
+    {
+      "name": "权限：普通用户访问管理后台被重定向",
+      "ok": true,
+      "detail": "/app/dashboard"
+    },
+    {
+      "name": "简历：真实上传解析并回填正文",
+      "ok": true,
+      "detail": "Java Backend Engineer - Synthetic Test Resume\nEmail: synth.candidate@example.com  Phone: 13800138000\nEducation: B.S. Computer Science, 2019.09 - 2023.06\nWork Experience: Backend intern 2023.07 - 2024."
+    },
+    {
+      "name": "简历：真实异步分析任务提交并轮询完成",
+      "ok": true,
+      "detail": "calls=[\"OPTIONS /api/interviews/resume/optimize-async 200\",\"POST /api/interviews/resume/optimize-async 200\",\"OPTIONS /api/analytics/events 200\",\"POST /api/analytics/events 200\",\"OPTIONS /api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758 200\",\"GET /api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758 200\",\"GET /api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758 200\",\"GET /api/interviews/resume/optimize-result/ro_241_b"
+    },
+    {
+      "name": "简历：结果页展示真实评分且无失败提示",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n简历优化\n今日剩余 3 次\n历史版本（2）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n综合评分\n岗位匹配 6\n返回修改简历\n开始逐段优化\n15\n/ 100\n需改进\n简历综合评分\n\n你的简历基础框架齐全，但整体信息量偏薄：工作与项目各只有一句话，缺乏场景、个人动作和量化结果，而 JD 明确要求「接口性能优化与问题排查能力」，这"
+    },
+    {
+      "name": "简历：岗位匹配视图可显示 JD 要求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "简历：进入逐段优化对照与原稿保护提示",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n简历优化\n今日剩余 3 次\n历史版本（2）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n逐段优化 原文 / 改写稿对照，由你决定是否采纳\n\n已采纳 0\n已忽略 0\n共 4 段\n\n返回结果总览\n分段列表\n4 段\n1\n教育背景\n待处理\n2\n工作经历\n待处理\n3\n项目经历\n需核实\n待处理\n4\n专业技能\n待补充\n待处理\n#1\n教育背景"
+    },
+    {
+      "name": "简历：受控采纳可生效（或该段不可替换时保持原文）",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n简历优化\n今日剩余 3 次\n历史版本（2）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n逐段优化 原文 / 改写稿对照，由你决定是否采纳\n\n已采纳 1\n已忽略 0\n共 4 段\n\n返回结果总览\n分段列表\n4 段\n1\n教育背景\n已采"
+    },
+    {
+      "name": "简历：忽略与撤回操作可控",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "简历：可按采纳结果生成完整合并稿",
+      "ok": true,
+      "detail": "张小明（合成脱敏测试简历）\n邮箱：synth.candidate@example.com 手机：13800138000\n教育背景\n2019.09-2023.06 某大学 计算机科学与技术 本科\n主修课程：Java 程序设计、数据库原理、计算机网络、操作系统【待补充：填写与后端岗位相关的高分课程或成绩/GPA】\n在校荣誉：在校获奖学金或竞赛经历【待补充：填写真实荣誉名称与获得时间】\n工作经历\n202"
+    },
+    {
+      "name": "简历：可导出合并稿 Markdown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "简历：历史版本抽屉来自真实接口且包含本次版本",
+      "ok": false,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n简历优化\n今日剩余 3 次\n历史版本（2）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n逐段优化 原文 / 改写稿对照，由你决定是否采纳\n\n已采纳 4\n已忽略 0\n共 4 段\n\n返回结果总览\n分段列表\n4 段\n1\n教育背景\n已采纳\n2\n工作经历\n已采纳\n3\n项目经历\n需核实\n已采纳\n4\n专业技能\n待补充\n已采纳\n#1\n教育背景\n已采纳\n采纳\n忽略\n撤回\n\n原文\n\n教育背景：2019.09-2023.06 某大学 计算机科学与技术 本科\n\n改写稿（可直接编辑）\n\n改写说明：保留原有的时间与专业信息，补充主修课程与在校荣誉两行"
+    },
+    {
+      "name": "简历：刷新后可接回已完成任务结果",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n简历优化\n今日剩余 3 次\n历史版本（2）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n综合评分\n岗位匹配 6\n返回修改简历\n开始逐段优化\n48\n/ 100\n一般\n简历综合评分\n\n你的简历基础框架齐全，但整体信息量偏薄：工作与项目各只有一句话，缺乏场景、个人动作和量化结果，而 JD 明确要求「接口性能优化与问题排查能力」，这一"
+    },
+    {
+      "name": "简历 390px：无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "账户：退出登录真实调用并清理登录态",
+      "ok": true,
+      "detail": "{\"path\":\"/login\",\"token\":\"\"}[\"GET /api/dashboard/summary 200\",\"GET /api/interviews/resume/quota 200\",\"GET /api/users/me 200\",\"GET /api/checkin/heatmap 200\",\"GET /api/dashboard/today 200\",\"OPTIONS /api/auth/logout 200\",\"POST /api/auth/logout 200\",\"GET /api/checkin/heatmap 401\",\"GET /api/dashboard/today 401\",\"GET /api/interviews/resume/quota 401\",\"GET /api/dashboard/summary 401\"]"
+    },
+    {
+      "name": "管理员：UI 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "管理员：题目管理列表加载真实题库",
+      "ok": true,
+      "detail": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\n返回用户端\n题库管理\n联系开发者\nuix02_admin\n系统管理员\nU\n全部模块\n全部题型\n全部难度\n全部状态\n导入题目\n草稿审核\nAI 生成\n添加题目\nID\t模块\t题型\t难度\t题干\t状态\t更新时间\t操作\n#60\tJava 基础\t单选题\t简单\t【Java 基础】第 60 题：以下关于该知识点的描述，哪一项是正确的？\t上架\t2026-11-16T14:45:00\t\n下架\n编辑\n删除\n\n#59\tJava 基础\t单选题\t困难\t【Java 基础】第 59 题：以下关于该知识点的描述，哪一项是正确的？\t上架\t2026-11-16T14:"
+    },
+    {
+      "name": "管理员：新增专属测试题成功",
+      "ok": true,
+      "detail": "modulePicked=true opts=2 calls=[\"OPTIONS /api/admin/questions 200\",\"POST /api/admin/questions 200\",\"GET /api/admin/modules 200\",\"GET /api/admin/questions 200\"]"
+    },
+    {
+      "name": "管理员：可检索到新增测试题",
+      "ok": true,
+      "detail": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\n返回用户端\n题库管理\n联系开发者\nuix02_admin\n系统管理员\nU\n全部模块\n全部题型\n全部难度\n全部状态\n导入题目\n草稿审核\nAI 生成\n添加题目\nID\t模块\t题型\t难度\t题干\t状态\t更新时间\t操作\n#2402\tJava 基础\t单选题\t简单\t【UIX-02 隔离联调测试题】JVM 中类加载的双亲委派机制是什么？\t上架\t2026-12-18T15:52:26\t\n下架\n编辑\n删除\n显示 1 到 1 条，共 1 条\n上一页\n1\n下一页\n蜀ICP备2026029887号-1\n新增题目成功"
+    },
+    {
+      "name": "管理员：专属测试题可下架并重新上架",
+      "ok": true,
+      "detail": "offOk=true toggleOn=true calls=[\"OPTIONS /api/admin/questions/2402/status 200\",\"PATCH /api/admin/questions/2402/status 200\",\"PATCH /api/admin/questions/2402/status 200\"]"
+    },
+    {
+      "name": "管理员：专属测试题可编辑并保存",
+      "ok": true,
+      "detail": "[\"GET /api/admin/modules 200\",\"OPTIONS /api/admin/questions/2402 200\",\"GET /api/admin/questions/2402 200\",\"OPTIONS /api/admin/questions/2402 200\",\"PUT /api/admin/questions/2402 200\",\"GET /api/admin/modules 200\",\"GET /api/admin/questions 200\"]"
+    },
+    {
+      "name": "管理员：专属测试题可删除且不影响真实题库",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/admin/questions/2402 200\",\"DELETE /api/admin/questions/2402 200\",\"GET /api/admin/questions 200\"]"
+    },
+    {
+      "name": "管理员：用户管理页真实加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "管理员：分类与模块页真实加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "管理员：核心指标页真实加载",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": 117
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "E1 长列表（7 项）菜单限高并内部滚动",
+    "ok": false,
+    "detail": "{\"count\":8,\"top\":283,\"bottom\":573,\"maxH\":\"288px\",\"scrollH\":364,\"clientH\":288,\"canScroll\":true}"
+  },
+  {
+    "name": "E2 菜单内部滚轮：菜单保持打开且位置不变、内部滚动生效、页面不滚动",
+    "ok": false,
+    "detail": "{\"beforeWheel\":{\"sy\":0,\"menuTop\":283,\"innerTop\":0},\"afterWheel\":{\"closed\":false,\"sy\":0,\"menuTop\":283,\"innerTop\":76,\"count\":8}}"
+  },
+  {
+    "name": "E3 长列表键盘 End 定位末项并滚动进菜单可视区",
+    "ok": true,
+    "detail": "{\"id\":\"select-listbox-v-2-opt-7\",\"text\":\"Redis 缓存\",\"visible\":true,\"scrollTop\":76}"
+  },
+  {
+    "name": "E4 选择末项生效并关闭",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "E5 弹窗在短视口内自身可滚动（准备滚动容器内下拉场景）",
+    "ok": true,
+    "detail": "{\"scrollH\":582,\"clientH\":480,\"comboTop\":149,\"comboBottom\":193,\"x\":632.5,\"y\":171,\"scrollable\":true}"
+  },
+  {
+    "name": "E6 弹窗内滚动容器滚动：下拉菜单跟随触发元素重新定位（或离屏关闭）",
+    "ok": true,
+    "detail": "{\"pre\":{\"menuTop\":201,\"menuBottom\":474,\"tBottom\":193,\"top\":\"fixed\"},\"post\":{\"closed\":false,\"wrapperScroll\":80,\"comboTop\":69,\"comboBottom\":113,\"menuTop\":121,\"menuBottom\":399}}"
+  }
+]

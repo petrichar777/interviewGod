@@ -1,0 +1,294 @@
+{
+  "generatedAt": "2026-12-21T02:32:21.660Z",
+  "mode": "真实后端 + 真实 Chrome 视口模拟（非真机）",
+  "openReport": 500113,
+  "total": 57,
+  "passed": 57,
+  "results": [
+    {
+      "name": "首页 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "首页 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "首页 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "首页 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "首页 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "学习概览 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "学习概览 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "学习概览 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "学习概览 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "学习概览 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "题库 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "题库 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "题库 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "题库 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "题库 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "题库搜索 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "题库搜索 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "题库搜索 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "题库搜索 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "题库搜索 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "答题专注页 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "答题专注页 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "答题专注页 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "答题专注页 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "答题专注页 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "错题本 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "错题本 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "错题本 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "错题本 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "错题本 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "面试配置 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "面试配置 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "面试配置 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "面试配置 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "面试配置 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "面试记录列表 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "面试记录列表 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "面试记录列表 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "面试记录列表 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "面试记录列表 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "面试报告详情 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "面试报告详情 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "面试报告详情 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "面试报告详情 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "面试报告详情 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "简历优化 @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "简历优化 @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "简历优化 @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "简历优化 @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "简历优化 @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "面试对话(已结束) @320px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=320 vw=320"
+    },
+    {
+      "name": "面试对话(已结束) @390px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=390 vw=390"
+    },
+    {
+      "name": "面试对话(已结束) @768px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=768 vw=768"
+    },
+    {
+      "name": "面试对话(已结束) @1024px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1024 vw=1024"
+    },
+    {
+      "name": "面试对话(已结束) @1440px 无横向溢出",
+      "ok": true,
+      "detail": "scrollW=1440 vw=1440"
+    },
+    {
+      "name": "回归 F02：题库视图切换同步 URL 与视图",
+      "ok": true,
+      "detail": "fav=true search=true"
+    },
+    {
+      "name": "移动端：底部导航与账户菜单可用",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

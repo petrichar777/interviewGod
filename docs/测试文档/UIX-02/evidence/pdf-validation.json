@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-18",
+  "mode": "真实后端 8084 生成 PDF，pypdf 校验；证据大文件已删除，仅保留校验摘要",
+  "normalCases": [
+    {
+      "sessionId": 500111,
+      "endpoint": "GET /api/interviews/reports/500111/pdf",
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "pages": 2,
+      "bytes": 10140465,
+      "sha256Prefix": "46336ecb152815ff",
+      "textChecks": { "模拟面试": true, "Java": true, "得分": true, "改进": true },
+      "textSample": "面试评估报告 Java 后端工程师 - 模拟面试 | 综合面试 · 引导式 | 2026-12-18 64 / 100 (一般)"
+    },
+    {
+      "sessionId": 500113,
+      "endpoint": "GET /api/interviews/reports/500113/pdf",
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "pages": 2,
+      "bytes": 10141788,
+      "sha256Prefix": "6891a6f22c987a0d",
+      "textChecks": { "模拟面试": true, "Java": true, "得分": true, "改进": true },
+      "textSample": "面试评估报告 Java 后端工程师 - 模拟面试 | 综合面试 · 引导式 | 2026-12-18 57 / 100 (需努力)"
+    }
+  ],
+  "defect": {
+    "id": "UIX02-BE-01",
+    "severity": "P1",
+    "endpoint": "GET /api/interviews/reports/{sessionId}/pdf",
+    "sessionId": 500112,
+    "httpStatus": 500,
+    "responseBody": "{\"code\":500,\"data\":null,\"message\":\"服务器内部错误\"}",
+    "trigger": "该场报告存在证据不足维度（技术深度 score=null, evidenceInsufficient=true），totalScore=35",
+    "backendError": "java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"EvaluateInterviewResponse$DimensionScore.getScore()\" is null at InterviewService.renderPdf(InterviewService.java:3580)",
+    "expected": "证据不足维度分数留空的报告仍可导出 PDF，页面按未知/留空渲染，不应 500",
+    "actual": "PDF 导出接口 500；前端显示导出失败提示且页面不崩溃（已验证）",
+    "codeLocation": "Backend/src/main/java/com/interviewmaster/backend/service/InterviewService.java:3580 renderPdf"
+  }
+}

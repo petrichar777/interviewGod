@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-21T02:39:27.695Z",
+  "mode": "vite preview 4173 + 真实后端 8084",
+  "total": 3,
+  "passed": 3,
+  "results": [
+    {
+      "name": "预览：独立 dev 构建产物可访问登录页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "预览：构建产物可连接真实后端并进入工作台",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_user\n普通用户 · uixacc_user@example.com\n收起侧边栏\n上午好，uixacc_user\n\n今天也一起进步吧 · 12 月 21 日 周一\n\n继续学习\nJava 基础\n\n12-21 10:36 ·"
+    },
+    {
+      "name": "预览：构建产物题库页读取真实数据",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

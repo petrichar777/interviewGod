@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-12-21T02:45:23.905Z",
+  "mode": "Vite dev + 真实后端 8084 + Chrome",
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "name": "CORE-01：无效/过期 token 访问受保护页面被处理（跳转登录或明确失效提示，不展示脏数据）",
+      "ok": true,
+      "detail": "{\"path\":\"/login\",\"token\":\"\",\"text\":\"面试达人\\n\\n登录以继续您的面试准备之旅\\n\\n密码登录\\n验证码登录\\n用户名/邮箱\\n密码\\n忘记密码？\\n登录\\n还没有账号？ 立即注册\\n蜀ICP备2026029887号-1\"}"
+    },
+    {
+      "name": "前置：uixacc_user UI 登录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORE-02：搜索结果分页可翻页且 URL 与页码同步、请求真实 page=2",
+      "ok": true,
+      "detail": "{\"beforePage\":{\"text\":\"第 1 / 6 页\",\"hasNext\":true,\"url\":\"?view=search&keyword=Java\"},\"afterPage\":{\"text\":\"第 2 / 6 页\",\"url\":\"?view=search&keyword=Java&page=2\"},\"pageCalls\":[{\"method\":\"GET\",\"url\":\"/api/practice/questions?keyword=Java&page=2&size=10\"},{\"method\":\"OPTIONS\",\"url\":\"/api/practice/questions?keyword=Java&page=2&size=10\"}]}"
+    },
+    {
+      "name": "CORE-02：无结果搜索展示空态且不显示读取失败",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_user\n普通用户 · uixacc_user@example.com\n收起侧边栏\n题库练习\n\n按模块系统练习，答错自动收录错题本 · 支持后端 / 前端 / 算法\n\n进入错题重练 （3）\n全部题库\n我的收藏（0）\n搜索题目\n搜索\n高级筛选\n清空条件\n\n共匹配 0 道可答题目 · 第 1 / 1 页\n\n暂无符合条件的可答题目\n\n换个关键词或减少筛选条件试试\n\n蜀ICP备2026029887号-1"
+    },
+    {
+      "name": "CORE-02：高级筛选按需展开且可见难度/模块等条件",
+      "ok": true,
+      "detail": "opened=true"
+    },
+    {
+      "name": "CORE-02：URL 带筛选条件（moduleId/difficulty）可恢复并保留 query",
+      "ok": true,
+      "detail": "?view=search&moduleId=1&difficulty=2"
+    },
+    {
+      "name": "CORE-03：提交结果后可进入下一题并刷新题目内容",
+      "ok": true,
+      "detail": "{\"text\":\"返回题库\\nJava 基础\\n单选题\\n困难\\n5\\n/\\n60\\n选择答案后提交\\n更多\\n【Java 基础】第 5 题：以下关于该知识点的描述，哪一项是正确的？\\nA\\n正确选项 A\\nB\\n干扰选项 B\\nC\\n干扰选项 C\\nD\\n干扰选项 D\\n上一题\\n提交答案\",\"url\":\"\",\"path\":\"/app/practice/1\"}"
+    },
+    {
+      "name": "REG-01：面试配置页历史记录入口可点击跳转到面试记录页",
+      "ok": true,
+      "detail": "exists=true path=/app/reports"
+    },
+    {
+      "name": "REG-01：重新进入配置页可继续操作（步骤/输入区域可用，不报错）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "AI-01(配置页)：可切换算法面试模式并进入仅需算法方向的步骤 2",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuixacc_user\n普通用户 · uixacc_user@example.com\n收起侧边栏\n配置您的模拟面试\n\n三步完成配置：选择模式 → 准备资料 → 确认设置，让 AI 面试官更有针对性地提问。\n\n面试记录\n今日剩余面试次数 "
+    }
+  ]
+}

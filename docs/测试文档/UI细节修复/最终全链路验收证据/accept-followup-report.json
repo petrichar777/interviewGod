@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-23T02:20:09.258Z",
+  "total": 7,
+  "passed": 5,
+  "results": [
+    {
+      "id": "CORE-08b",
+      "name": "报告详情：真实评估落库并展示总分 71、五维点评与建议（模型为本地兼容桩）",
+      "ok": false,
+      "detail": {
+        "len": 475,
+        "hasScore": true,
+        "hasDims": false,
+        "hasSummary": true,
+        "hasExport": true,
+        "url": "http://localhost:5199/app/reports?sessionId=1",
+        "head": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\nJava 后端开发工程师 - 模拟面试\n综合面试\n引导式\n2026-12-23 10:19\n导出 PDF\n71\n/ 100\n良好\n作答 3 轮\n岗位能力覆盖 2 / 3 项（67%）\n完成度 38%\n\n评分依据本场真实作答；维度证据与覆盖详情见「能力分析」，参考表达与后续练习见「改进计划」。\n\n综合评估\n能力分析\n面试回放\n改进计划\n总体评价\n\n你的项目主线表达清楚，能结合实际场景说明技术取舍。若补充可验证的量化数据与边界分析，整体说服力会更强。\n\n亮点\n\n能够结合真实项目说明问题背景与处理方式，表达有条理。\n\n优先改进\n\n建议在回答中补充量化指标（如响应时间、吞吐量）与失败案例复盘。\n\n看完结论后，可以继续查看维度证据，或直接按改进建议开始下一步练习。\n\n查看能力分析\n查看改进计划"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-09b",
+      "name": "历史报告详情：能力分析/改进计划 tab 可切换",
+      "ok": true,
+      "detail": {
+        "abilityTab": true,
+        "planTab": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-10b",
+      "name": "简历优化逐段对照：原文/改写稿/采纳控件可用，点击采纳生效",
+      "ok": true,
+      "detail": {
+        "sectionView": {
+          "hasOriginal": true,
+          "hasRewrite": true,
+          "hasAdoptBtn": true,
+          "hasIgnoreBtn": true,
+          "hasReturn": true,
+          "head": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n简历优化\n今日剩余 4 次\n历史版本（1）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n逐段优化 原文 / 改写稿对照，由你决定是否采纳\n\n已采纳 0\n已忽略 0\n共 1 段\n\n返回结果总览\n分段列表\n1 段\n1\n项目经历\n待处理\n#1\n项目经历\n待处理\n采纳\n忽略\n撤回\n\n原文\n\n张明\n电话：13800000000\n\n教育背景\n2018-2022 某大学 计算机科学与技术 本科\n\n项目经历\n订单中心查询链路改造：负责 Java 后端开发，使用覆盖索引与分页优化，将平均响应时间从 800ms 降到 180ms。\n库存扣减服务：使用 MySQL 事务与 Redis 缓存，处理并发扣减与缓存一致性问题\n\n改写稿（可直接编辑）\n\n改写说明：按「背景—行动—结果」重组，并补充可验证指标。\n\n合并与导出\n\n以完整原稿为底，按采纳结果合并；未采纳或无法定位的段落保持原文。\n\n全部采纳\n生成简历（按采纳结果合并）\n复制全文\n下载 .md\n下载 .txt\n\n导出前请核对：改写稿只做表达优化，不应出现原文没有的项目、公司或数据。"
+        },
+        "adoptClicked": true,
+        "adopted": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-01b",
+      "name": "长页面（简历优化）滚动后打开/关闭帮助弹窗：侧栏与账户区不跳动、滚动位置保持",
+      "ok": false,
+      "detail": {
+        "b": {
+          "asideTop": 0,
+          "acctTop": 786,
+          "scrollY": 0,
+          "docH": 900
+        },
+        "o": {
+          "asideTop": 0,
+          "acctTop": 786,
+          "scrollY": 0,
+          "dialog": true
+        },
+        "c": {
+          "scrollY": 0,
+          "dialog": false
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-03b",
+      "name": "移动端 390×844 真实会话：无横向溢出、长 URL/英文换行、输入与发送按钮/顶栏按钮可见",
+      "ok": true,
+      "detail": {
+        "mSnap1": {
+          "vw": 390,
+          "vh": 844,
+          "docSW": 390,
+          "mainSW": 390,
+          "mainCW": 390,
+          "inputH": 320,
+          "inputTop": 472,
+          "inputBottom": 792,
+          "sendR": 362,
+          "sendB": 786,
+          "headerBtns": [
+            {
+              "l": 16,
+              "r": 60,
+              "t": 20,
+              "b": 64
+            },
+            {
+              "l": 254,
+              "r": 292,
+              "t": 20,
+              "b": 64
+            },
+            {
+              "l": 300,
+              "r": 374,
+              "t": 20,
+              "b": 64
+            }
+          ]
+        },
+        "mReply": true,
+        "mSnap2": {
+          "docSW": 390,
+          "mainSW": 390,
+          "vw": 390,
+          "bubbles": [
+            {
+              "l": 72,
+              "r": 374,
+              "w": 302
+            },
+            {
+              "l": 16,
+              "r": 318,
+              "w": 302
+            },
+            {
+              "l": 72,
+              "r": 374,
+              "w": 302
+            }
+          ],
+          "inputH": 112,
+          "overflow": false
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-03c",
+      "name": "移动端 320×568 真实会话：无横向溢出、输入/发送/顶栏按钮均在视口内",
+      "ok": true,
+      "detail": {
+        "docSW": 320,
+        "mainSW": 320,
+        "mainCW": 320,
+        "inputBottom": 516,
+        "sendR": 292,
+        "vw": 320,
+        "vh": 568,
+        "headerOk": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-05",
+      "name": "动效与减少动态效果：输入框有 0.2s 过渡，reduce 下压到近 0",
+      "ok": true,
+      "detail": {
+        "motionNormal": {
+          "dur": "0.2s",
+          "prop": "height"
+        },
+        "motionReduced": {
+          "match": true,
+          "dur": "1e-06s"
+        }
+      },
+      "evidence": ""
+    }
+  ]
+}

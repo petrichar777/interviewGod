@@ -1,0 +1,184 @@
+{
+  "generatedAt": "2026-12-18T06:50:32.194Z",
+  "mode": "Vite dev 真实页面 + CDP 脱敏模拟 API 拦截（非端到端）",
+  "passed": 35,
+  "total": 35,
+  "results": [
+    {
+      "name": "setup-1440 侧栏与标题",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "setup-390 移动底栏可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "precheck-1440 画像与问题",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "precheck-390 无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat-1440 轮次/标题/点评收起",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat-1440 focus 模式无侧栏/底栏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat-1440 输入区在视口内",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat-1440 面试信息抽屉",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat-390 无溢出且输入可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reports-1440 列表与统计",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reports-390 无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report-1440 标题唯一/四标签/默认综合评估",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report-1440 能力分析",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report-1440 证据定位回放",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report-1440 改进计划",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report-390 无溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume-1440 结果总览",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume-1440 逐段优化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume-1440 历史抽屉",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume-390 逐段与无溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume-390 元素无越界",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "F01 setup-390 空记录：入口可见且在视口内",
+      "ok": true,
+      "detail": "{\"left\":16,\"right\":116,\"top\":237,\"h\":44,\"w\":100,\"vw\":390,\"vh\":844,\"scrollW\":390}"
+    },
+    {
+      "name": "F01 setup-390 → 空记录页直达",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 setup-320 首页接口失败：入口可见且无横向溢出",
+      "ok": true,
+      "detail": "{\"left\":16,\"right\":116,\"top\":235,\"h\":44,\"w\":100,\"vw\":320,\"vh\":720,\"scrollW\":320}"
+    },
+    {
+      "name": "F01 setup-320 → 记录列表直达",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 setup-390 正常数据：入口可见",
+      "ok": true,
+      "detail": "{\"left\":16,\"right\":116,\"top\":237,\"h\":44,\"w\":100,\"vw\":390,\"vh\":844,\"scrollW\":390}"
+    },
+    {
+      "name": "F01 setup-390 正常 → 记录列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 setup-1440 次级入口与侧栏并存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 消息失败：报告仍可读，轮次/完成度显示未知",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 回放失败页可重试（不显示空回放）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 回放单独重试成功恢复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 重试后轮次/完成度恢复（3 轮 / 50%）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 会话计划失败：完成度未知且不推导 100%",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 会话信息单独重试恢复完成度",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N02 场次 10→11：标题/轮次/完成度/元信息不借用上一场",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "unmatched": []
+}

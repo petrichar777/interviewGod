@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-21T02:40:19.156Z",
+  "mode": "真实后端 8084 + 后端本地模板降级（无模型 key）",
+  "retrainSessionId": 500117,
+  "results": [
+    {
+      "name": "前置：来源场次归属用户 uix02_user 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "AI-02：从报告维度启动专项续练成功创建会话",
+      "ok": true,
+      "detail": "{\"status\":200,\"code\":0,\"msg\":\"OK\",\"sessionId\":500117,\"retrainAbility\":\"技术深度\",\"retrainSourceSessionId\":500111,\"phase\":\"OPENING\",\"mode\":\"COMPREHENSIVE\",\"keys\":[\"sessionId\",\"sessionCode\",\"title\",\"mode\",\"status\",\"quotaExhausted\",\"welcomeText\",\"algoFlow\",\"stageFlow\",\"firstMessage\",\"interviewPhase\",\"simulationMode\",\"featureFlags\",\"targetLevel\",\"interview"
+    },
+    {
+      "name": "AI-02：续练会话关联正确原场次（retrainFromSessionId=500111）且继承模式",
+      "ok": true,
+      "detail": "{\"mode\":\"COMPREHENSIVE\",\"retrain\":true,\"retrainFromSessionId\":500111,\"phase\":\"OPENING\",\"turnPlan\":{\"strategy\":\"FIXED_3\",\"totalTurns\":3,\"plannedAbilities\":1,\"coveredAbilities\":0,\"currentTurn\":null,\"goals\":[{\"turnNo\":1,\"ability\":\"技术深度\",\"angle\":\"PRINCIPLE\",\"angleLabel\":\"原理（为什么这样做、背后的机制）\",\"covered\":false},{\"turnNo\":2,\"ability\":\"技术深度\",\"angle\":\"EXECUTION"
+    },
+    {
+      "name": "AI-02：专项续练固定 3 轮（3 轮作答后进入结束/反问收尾，不早停）",
+      "ok": false,
+      "detail": "{\"userTurns\":3,\"totalMsgs\":7,\"lastKinds\":[\"assistant:3:ASSISTANT\",\"user:3:ANSWER\",\"assistant:4:ASSISTANT\"]}"
+    },
+    {
+      "name": "AI-02：无模型 key 时续练评估明确失败（报告生成需真实模型授权）",
+      "ok": true,
+      "detail": "{\"status\":202,\"code\":202,\"msg\":\"评估正在生成中，请稍后再查看\"}"
+    },
+    {
+      "name": "AI-02：来源场次派生列表包含本次续练会话",
+      "ok": true,
+      "detail": "status=200 data={\"items\":[{\"sessionId\":500117,\"title\":\"技术深度专项 - 模拟面试\",\"finishedAt\":\"2026-12-21T10:40:19\",\"turnCount\":3,\"totalScore\":null}]}"
+    },
+    {
+      "name": "AI-02：普通面试记录列表不包含专项续练场次（统计入口隔离）",
+      "ok": true,
+      "detail": "{\"count\":3,\"containsRetrain\":false,\"sampleIds\":[500113,500112,500111]}"
+    }
+  ],
+  "detail": {
+    "create": {
+      "status": 200,
+      "code": 0,
+      "msg": "OK",
+      "sessionId": 500117,
+      "retrainAbility": "技术深度",
+      "retrainSourceSessionId": 500111,
+      "phase": "OPENING",
+      "mode": "COMPREHENSIVE",
+      "keys": [
+        "sessionId",
+        "sessionCode",
+        "title",
+        "mode",
+        "status",
+        "quotaExhausted",
+        "welcomeText",
+        "algoFlow",
+        "stageFlow",
+        "firstMessage",
+        "interviewPhase",
+        "simulationMode",
+        "featureFlags",
+        "targetLevel",
+        "interviewRound",
+        "targetCompany",
+        "hintRemaining",
+        "rephraseRemaining",
+        "precheck",
+        "retrainAbility",
+        "retrainSourceSessionId"
+      ]
+    },
+    "detail": {
+      "mode": "COMPREHENSIVE",
+      "retrain": true,
+      "retrainFromSessionId": 500111,
+      "phase": "OPENING",
+      "turnPlan": {
+        "strategy": "FIXED_3",
+        "totalTurns": 3,
+        "plannedAbilities": 1,
+        "coveredAbilities": 0,
+        "currentTurn": null,
+        "goals": [
+          {
+            "turnNo": 1,
+            "ability": "技术深度",
+            "angle": "PRINCIPLE",
+            "angleLabel": "原理（为什么这样做、背后的机制）",
+            "covered": false
+          },
+          {
+            "turnNo": 2,
+            "ability": "技术深度",
+            "angle": "EXECUTION",
+            "angleLabel": "落地（怎么做、踩过什么坑）",
+            "covered": false
+          },
+          {
+            "turnNo": 3,
+            "ability": "技术深度",
+            "angle": "TRADEOFF",
+            "angleLabel": "取舍（当时的方案对比与代价）",
+            "covered": false
+          }
+        ]
+      }
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "userCountBefore": 0,
+        "status": 200,
+        "ct": "text/event-stream;charset=UTF-8",
+        "hasDone": true,
+        "isFinished": false
+      },
+      {
+        "turn": 2,
+        "userCountBefore": 1,
+        "status": 200,
+        "ct": "text/event-stream;charset=UTF-8",
+        "hasDone": true,
+        "isFinished": false
+      },
+      {
+        "turn": 3,
+        "userCountBefore": 2,
+        "status": 200,
+        "ct": "text/event-stream;charset=UTF-8",
+        "hasDone": true,
+        "isFinished": false
+      }
+    ],
+    "afterTurns": {
+      "userTurns": 3,
+      "totalMsgs": 7,
+      "lastKinds": [
+        "assistant:3:ASSISTANT",
+        "user:3:ANSWER",
+        "assistant:4:ASSISTANT"
+      ]
+    },
+    "finish": {
+      "status": 200,
+      "code": 0
+    },
+    "evaluate": {
+      "status": 202,
+      "code": 202,
+      "msg": "评估正在生成中，请稍后再查看"
+    },
+    "reportsList": {
+      "count": 3,
+      "containsRetrain": false,
+      "sampleIds": [
+        500113,
+        500112,
+        500111
+      ]
+    },
+    "quota": {
+      "before": 6,
+      "after": 5,
+      "interviewCountBefore": 3,
+      "interviewCountAfter": 3
+    }
+  }
+}

@@ -1,0 +1,1608 @@
+{
+  "phase": "before",
+  "base": "http://localhost:5174",
+  "generatedAt": "2026-12-21T03:06:27.587Z",
+  "pages": {
+    "dashboard": {
+      "1440x900": {
+        "scrollWidth": 1425,
+        "innerWidth": 1440,
+        "scrollHeight": 1125,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "首页 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1068,
+        "mainClientHeight": 1068,
+        "shot": {
+          "width": 1425,
+          "height": 1125,
+          "clippedHeight": 1125
+        },
+        "errors": []
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 2094,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "title": "首页 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1905,
+        "mainClientHeight": 1905,
+        "shot": {
+          "width": 390,
+          "height": 2094,
+          "clippedHeight": 2094
+        },
+        "errors": []
+      }
+    },
+    "overview": {
+      "1440x900": {
+        "scrollWidth": 1425,
+        "innerWidth": 1440,
+        "scrollHeight": 1399,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "首页 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1342,
+        "mainClientHeight": 1342,
+        "shot": {
+          "width": 1425,
+          "height": 1399,
+          "clippedHeight": 1399
+        },
+        "errors": []
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 2687,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "title": "首页 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 2498,
+        "mainClientHeight": 2498,
+        "shot": {
+          "width": 390,
+          "height": 2687,
+          "clippedHeight": 2687
+        },
+        "errors": []
+      }
+    },
+    "practice": {
+      "1440x900": {
+        "scrollWidth": 1425,
+        "innerWidth": 1440,
+        "scrollHeight": 1496,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "题库练习 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1439,
+        "mainClientHeight": 1439,
+        "shot": {
+          "width": 1425,
+          "height": 1496,
+          "clippedHeight": 1496
+        },
+        "errors": []
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 3838,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "title": "题库练习 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 3649,
+        "mainClientHeight": 3649,
+        "shot": {
+          "width": 390,
+          "height": 3838,
+          "clippedHeight": 3838
+        },
+        "errors": []
+      }
+    },
+    "practice-search": {
+      "1440x900": {
+        "scrollWidth": 1425,
+        "innerWidth": 1440,
+        "scrollHeight": 1471,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "题库练习 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1414,
+        "mainClientHeight": 1414,
+        "shot": {
+          "width": 1425,
+          "height": 1471,
+          "clippedHeight": 1471
+        },
+        "errors": []
+      }
+    },
+    "mistakes": {
+      "1440x900": {
+        "scrollWidth": 1425,
+        "innerWidth": 1440,
+        "scrollHeight": 1497,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "错题本 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1440,
+        "mainClientHeight": 1440,
+        "shot": {
+          "width": 1425,
+          "height": 1497,
+          "clippedHeight": 1497
+        },
+        "errors": []
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 2531,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "title": "错题本 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 2342,
+        "mainClientHeight": 2342,
+        "shot": {
+          "width": 390,
+          "height": 2531,
+          "clippedHeight": 2531
+        },
+        "errors": []
+      }
+    },
+    "admin-users": {
+      "1440x900": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "scrollHeight": 900,
+        "innerHeight": 900,
+        "horizontalOverflow": false,
+        "title": "用户管理 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 1111,
+        "mainClientHeight": 836,
+        "shot": {
+          "width": 1440,
+          "height": 900,
+          "clippedHeight": 900
+        },
+        "errors": []
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "scrollHeight": 844,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "title": "用户管理 - 面试达人",
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "mainScrollHeight": 2949,
+        "mainClientHeight": 780,
+        "shot": {
+          "width": 390,
+          "height": 844,
+          "clippedHeight": 844
+        },
+        "errors": []
+      }
+    },
+    "login": {
+      "1440x900": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "footerRect": {
+          "top": 827,
+          "bottom": 884,
+          "height": 57
+        },
+        "linkVisible": true,
+        "footerHeight": 57,
+        "shot": {
+          "width": 1440,
+          "height": 900,
+          "clippedHeight": 900
+        }
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "hasFooter": true,
+        "footerText": "蜀ICP备2026029887号-1",
+        "footerRect": {
+          "top": 771,
+          "bottom": 828,
+          "height": 57
+        },
+        "linkVisible": true,
+        "footerHeight": 57,
+        "shot": {
+          "width": 390,
+          "height": 844,
+          "clippedHeight": 844
+        }
+      }
+    }
+  },
+  "sidebar": {
+    "longPageExpanded": {
+      "docInfo": {
+        "scrollHeight": 1497,
+        "innerHeight": 900
+      },
+      "maxY": 597,
+      "samples": [
+        {
+          "label": "expanded",
+          "requestedScrollY": 0,
+          "scrollY": 0,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": 0,
+            "left": 0,
+            "right": 224,
+            "bottom": 900,
+            "width": 224,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": 0,
+            "left": 0,
+            "right": 224,
+            "bottom": 900,
+            "width": 224,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": true,
+          "firstNav": {
+            "rect": {
+              "top": 106.5,
+              "left": 12,
+              "right": 211,
+              "bottom": 150.5,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "A"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 840,
+              "left": 12,
+              "right": 211,
+              "bottom": 884,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "BUTTON"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        },
+        {
+          "label": "expanded",
+          "requestedScrollY": 299,
+          "scrollY": 299,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": -299,
+            "left": 0,
+            "right": 224,
+            "bottom": 601,
+            "width": 224,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": -299,
+            "left": 0,
+            "right": 224,
+            "bottom": 601,
+            "width": 224,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": false,
+          "firstNav": {
+            "rect": {
+              "top": -192.5,
+              "left": 12,
+              "right": 211,
+              "bottom": -148.5,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": false,
+            "hitTag": "P"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 541,
+              "left": 12,
+              "right": 211,
+              "bottom": 585,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "BUTTON"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        },
+        {
+          "label": "expanded",
+          "requestedScrollY": 597,
+          "scrollY": 597,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": -597,
+            "left": 0,
+            "right": 224,
+            "bottom": 303,
+            "width": 224,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": -597,
+            "left": 0,
+            "right": 224,
+            "bottom": 303,
+            "width": 224,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": false,
+          "firstNav": {
+            "rect": {
+              "top": -490.5,
+              "left": 12,
+              "right": 211,
+              "bottom": -446.5,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": false,
+            "hitTag": "DIV"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 243,
+              "left": 12,
+              "right": 211,
+              "bottom": 287,
+              "width": 199,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "BUTTON"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        }
+      ]
+    },
+    "longPageCollapsed": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": 0,
+            "left": 0,
+            "right": 64,
+            "bottom": 900,
+            "width": 64,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": 0,
+            "left": 0,
+            "right": 64,
+            "bottom": 900,
+            "width": 64,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": true,
+          "firstNav": {
+            "rect": {
+              "top": 84,
+              "left": 8,
+              "right": 55,
+              "bottom": 128,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "svg"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 840,
+              "left": 8,
+              "right": 55,
+              "bottom": 884,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "svg"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        },
+        {
+          "scrollY": 299,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": -299,
+            "left": 0,
+            "right": 64,
+            "bottom": 601,
+            "width": 64,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": -299,
+            "left": 0,
+            "right": 64,
+            "bottom": 601,
+            "width": 64,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": false,
+          "firstNav": {
+            "rect": {
+              "top": -215,
+              "left": 8,
+              "right": 55,
+              "bottom": -171,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": false,
+            "hitTag": "A"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 541,
+              "left": 8,
+              "right": 55,
+              "bottom": 585,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "svg"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        },
+        {
+          "scrollY": 597,
+          "innerHeight": 900,
+          "innerWidth": 1440,
+          "scrollHeight": 1497,
+          "scrollWidth": 1425,
+          "aside": {
+            "top": -597,
+            "left": 0,
+            "right": 64,
+            "bottom": 303,
+            "width": 64,
+            "height": 900
+          },
+          "asidePosition": "sticky",
+          "asideOverflowY": "visible",
+          "rail": {
+            "top": -597,
+            "left": 0,
+            "right": 64,
+            "bottom": 303,
+            "width": 64,
+            "height": 900
+          },
+          "railIsAside": true,
+          "railBackground": "rgba(255, 255, 255, 0.85)",
+          "railBackdrop": "blur(24px)",
+          "railHeightRatio": 0.6012,
+          "railCoversVisible": false,
+          "firstNav": {
+            "rect": {
+              "top": -513,
+              "left": 8,
+              "right": 55,
+              "bottom": -469,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": false,
+            "hitTag": "DIV"
+          },
+          "collapseControl": {
+            "rect": {
+              "top": 243,
+              "left": 8,
+              "right": 55,
+              "bottom": 287,
+              "width": 47,
+              "height": 44
+            },
+            "hitInside": true,
+            "hitTag": "svg"
+          },
+          "navScrollHeight": {
+            "clientHeight": 651,
+            "scrollHeight": 651
+          }
+        }
+      ]
+    },
+    "shortPage": {
+      "scrollHeight": 2200,
+      "innerHeight": 2200,
+      "railHeight": 2200,
+      "railTop": 0,
+      "asideHeight": 2200,
+      "asideTop": 0,
+      "isShortPage": true
+    }
+  },
+  "footer": {
+    "dashboardDesktop": {
+      "footerRect": {
+        "top": 843,
+        "left": 224,
+        "right": 1425,
+        "bottom": 900,
+        "width": 1201,
+        "height": 57
+      },
+      "linkRect": {
+        "top": 866,
+        "left": 753.97,
+        "right": 895.03,
+        "bottom": 881,
+        "width": 141.06,
+        "height": 15
+      },
+      "innerRect": {
+        "top": 866,
+        "left": 753.97,
+        "right": 895.03,
+        "bottom": 881,
+        "width": 141.06,
+        "height": 15
+      },
+      "mainRect": {
+        "top": -225,
+        "left": 264.5,
+        "right": 1384.5,
+        "bottom": 843,
+        "width": 1120,
+        "height": 1068
+      },
+      "footerPaddingTop": "16px",
+      "footerPaddingBottom": "16px",
+      "footerBackground": "rgba(255, 255, 255, 0.3)",
+      "footerHeight": 57,
+      "linkFontSize": "12px",
+      "linkFontWeight": "500",
+      "linkColor": "rgb(75, 85, 99)",
+      "linkLineHeight": "16px",
+      "innerMaxWidth": "none",
+      "innerPaddingLeft": "0px",
+      "alignDeltaLeft": 489.47,
+      "alignDeltaRight": -489.47,
+      "bottomNav": {
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0,
+        "width": 0,
+        "height": 0
+      },
+      "visibleInViewport": true,
+      "coveredByBottomNav": true,
+      "gapToBottomNav": -900,
+      "scrollY": 225,
+      "scrollHeight": 1125,
+      "innerHeight": 900
+    },
+    "dashboardMobile": {
+      "footerRect": {
+        "top": 787,
+        "left": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 57
+      },
+      "linkRect": {
+        "top": 810,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 825,
+        "width": 141.06,
+        "height": 15
+      },
+      "innerRect": {
+        "top": 810,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 825,
+        "width": 141.06,
+        "height": 15
+      },
+      "mainRect": {
+        "top": -1194,
+        "left": 0,
+        "right": 390,
+        "bottom": 711,
+        "width": 390,
+        "height": 1905
+      },
+      "footerPaddingTop": "16px",
+      "footerPaddingBottom": "16px",
+      "footerBackground": "rgba(255, 255, 255, 0.3)",
+      "footerHeight": 57,
+      "linkFontSize": "12px",
+      "linkFontWeight": "500",
+      "linkColor": "rgb(75, 85, 99)",
+      "linkLineHeight": "16px",
+      "innerMaxWidth": "none",
+      "innerPaddingLeft": "0px",
+      "alignDeltaLeft": 124.47,
+      "alignDeltaRight": -124.47,
+      "bottomNav": {
+        "top": 787,
+        "left": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 57
+      },
+      "visibleInViewport": true,
+      "coveredByBottomNav": true,
+      "gapToBottomNav": -57,
+      "scrollY": 1250,
+      "scrollHeight": 2094,
+      "innerHeight": 844
+    },
+    "mistakesMobile": {
+      "footerRect": {
+        "top": 787,
+        "left": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 57
+      },
+      "linkRect": {
+        "top": 810,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 825,
+        "width": 141.06,
+        "height": 15
+      },
+      "innerRect": {
+        "top": 810,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 825,
+        "width": 141.06,
+        "height": 15
+      },
+      "mainRect": {
+        "top": -1631,
+        "left": 0,
+        "right": 390,
+        "bottom": 711,
+        "width": 390,
+        "height": 2342
+      },
+      "footerPaddingTop": "16px",
+      "footerPaddingBottom": "16px",
+      "footerBackground": "rgba(255, 255, 255, 0.3)",
+      "footerHeight": 57,
+      "linkFontSize": "12px",
+      "linkFontWeight": "500",
+      "linkColor": "rgb(75, 85, 99)",
+      "linkLineHeight": "16px",
+      "innerMaxWidth": "none",
+      "innerPaddingLeft": "0px",
+      "alignDeltaLeft": 124.47,
+      "alignDeltaRight": -124.47,
+      "bottomNav": {
+        "top": 787,
+        "left": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 57
+      },
+      "visibleInViewport": true,
+      "coveredByBottomNav": true,
+      "gapToBottomNav": -57,
+      "scrollY": 1687,
+      "scrollHeight": 2531,
+      "innerHeight": 844
+    },
+    "loginMobile": {
+      "footerRect": {
+        "top": 771,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 828,
+        "width": 141.06,
+        "height": 57
+      },
+      "linkRect": {
+        "top": 794,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 809,
+        "width": 141.06,
+        "height": 15
+      },
+      "innerRect": {
+        "top": 794,
+        "left": 124.47,
+        "right": 265.53,
+        "bottom": 809,
+        "width": 141.06,
+        "height": 15
+      },
+      "mainRect": {
+        "top": 0,
+        "left": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 844
+      },
+      "footerPaddingTop": "16px",
+      "footerPaddingBottom": "16px",
+      "footerBackground": "rgba(255, 255, 255, 0.3)",
+      "footerHeight": 57,
+      "linkFontSize": "12px",
+      "linkFontWeight": "500",
+      "linkColor": "rgb(75, 85, 99)",
+      "linkLineHeight": "16px",
+      "innerMaxWidth": "none",
+      "innerPaddingLeft": "0px",
+      "alignDeltaLeft": 124.47,
+      "alignDeltaRight": -124.47,
+      "bottomNav": null,
+      "visibleInViewport": true,
+      "coveredByBottomNav": false,
+      "gapToBottomNav": null,
+      "scrollY": 0,
+      "scrollHeight": 844,
+      "innerHeight": 844
+    },
+    "adminDesktop": {
+      "footerRect": {
+        "top": 843,
+        "bottom": 900,
+        "height": 57
+      },
+      "linkVisible": true,
+      "linkFontSize": "12px"
+    }
+  },
+  "modal": {
+    "welcome": {
+      "measure": {
+        "label": "新手引导",
+        "overlayRect": {
+          "top": 0,
+          "left": 0,
+          "right": 1440,
+          "bottom": 900,
+          "width": 1440,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overlayCoversViewport": true,
+        "hitTopIsOutsideDialog": true,
+        "hitBottomIsOutsideDialog": true,
+        "bodyInlineOverflow": "hidden",
+        "htmlInlineOverflow": "",
+        "bodyComputedOverflow": "hidden",
+        "htmlComputedOverflow": "visible",
+        "appInert": false,
+        "appInertAttr": false,
+        "dialogRect": {
+          "top": 151.25,
+          "left": 384,
+          "right": 1056,
+          "bottom": 748.75,
+          "width": 672,
+          "height": 597.5
+        },
+        "wrapperScrollTop": 0,
+        "wrapperScrollHeight": 900,
+        "wrapperClientHeight": 900,
+        "wrapperOverflowY": "auto",
+        "wrapperAlignItems": "center",
+        "focusableCount": 3,
+        "firstFocusableText": "刷题打基础\n\n按模块系统学习，夯实知识点，查漏补缺\n\n开始刷",
+        "lastFocusableText": "以后再说，直接进入首页",
+        "activeText": "刷题打基础\n\n按模块系统学习，夯实知识点，查漏补缺\n\n开始刷"
+      },
+      "scrollBefore": 0,
+      "scrollAfterWheel": 0,
+      "scrollAfterKey": 0,
+      "tabInfo": {
+        "count": 3,
+        "first": "刷题打基础\n\n按模块系统学习，夯实知识点",
+        "lastActive": "以后再说，直接进入首页"
+      },
+      "afterTab": {
+        "activeText": "刷题打基础\n\n按模块系统学习，夯实知识点",
+        "insideDialog": true
+      },
+      "fullShot": {
+        "width": 1440,
+        "height": 1125,
+        "clippedHeight": 1125
+      },
+      "afterClose": {
+        "dialogExists": false,
+        "appInert": false,
+        "bodyOverflow": "",
+        "htmlOverflow": "",
+        "scrollY": 0
+      }
+    },
+    "parseSheet": {
+      "measure": {
+        "label": "题目解析",
+        "overlayRect": {
+          "top": 0,
+          "left": 0,
+          "right": 1425,
+          "bottom": 900,
+          "width": 1425,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "overlayCoversViewport": false,
+        "hitTopIsOutsideDialog": true,
+        "hitBottomIsOutsideDialog": true,
+        "bodyInlineOverflow": "hidden",
+        "htmlInlineOverflow": "",
+        "bodyComputedOverflow": "hidden",
+        "htmlComputedOverflow": "visible",
+        "appInert": false,
+        "appInertAttr": false,
+        "dialogRect": {
+          "top": -188.5,
+          "left": 372.5,
+          "right": 1052.5,
+          "bottom": 1088.5,
+          "width": 680,
+          "height": 1277
+        },
+        "wrapperScrollTop": 0,
+        "wrapperScrollHeight": 1105,
+        "wrapperClientHeight": 900,
+        "wrapperOverflowY": "auto",
+        "wrapperAlignItems": "center",
+        "focusableCount": 1,
+        "firstFocusableText": "",
+        "lastFocusableText": "",
+        "activeText": "BUTTON"
+      },
+      "tall": {
+        "panelTopAtZero": -1104.75,
+        "panelHeight": 1584.75,
+        "panelBottomAtZero": 480,
+        "wrapper": {
+          "scrollHeight": 480,
+          "clientHeight": 480,
+          "scrollTop": 0
+        },
+        "scrollable": false,
+        "alignItems": "flow-end"
+      },
+      "afterScroll": {
+        "scrollTop": 0,
+        "maxScroll": 0,
+        "panelBottom": 480,
+        "panelTop": -1104.75
+      },
+      "afterClose": {
+        "dialogExists": false,
+        "appInert": false,
+        "bodyOverflow": ""
+      }
+    },
+    "adminDrawer": {
+      "measure": {
+        "label": "后台导航",
+        "overlayRect": {
+          "top": 0,
+          "left": 0,
+          "right": 390,
+          "bottom": 844,
+          "width": 390,
+          "height": 844
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "overlayCoversViewport": true,
+        "hitTopIsOutsideDialog": false,
+        "hitBottomIsOutsideDialog": false,
+        "bodyInlineOverflow": "hidden",
+        "htmlInlineOverflow": "",
+        "bodyComputedOverflow": "hidden",
+        "htmlComputedOverflow": "visible",
+        "appInert": false,
+        "appInertAttr": false,
+        "dialogRect": {
+          "top": 0,
+          "left": 0,
+          "right": 288,
+          "bottom": 844,
+          "width": 288,
+          "height": 844
+        },
+        "wrapperScrollTop": 0,
+        "wrapperScrollHeight": 844,
+        "wrapperClientHeight": 844,
+        "wrapperOverflowY": "visible",
+        "wrapperAlignItems": "stretch",
+        "focusableCount": 6,
+        "firstFocusableText": "",
+        "lastFocusableText": "返回用户端",
+        "activeText": "BUTTON"
+      },
+      "mainScrollBefore": 0,
+      "mainScrollAfterWheel": 0,
+      "afterOverlayClick": {
+        "dialogExists": false,
+        "appInert": false,
+        "bodyOverflow": "",
+        "htmlOverflow": ""
+      }
+    }
+  },
+  "unmatched": [],
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "dashboard 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1425,\"innerWidth\":1440}"
+    },
+    {
+      "name": "dashboard 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "dashboard 390px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "overview 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1425,\"innerWidth\":1440}"
+    },
+    {
+      "name": "overview 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "overview 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "overview 390px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "practice 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1425,\"innerWidth\":1440}"
+    },
+    {
+      "name": "practice 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "practice 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "practice 390px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "practice-search 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1425,\"innerWidth\":1440}"
+    },
+    {
+      "name": "practice-search 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mistakes 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1425,\"innerWidth\":1440}"
+    },
+    {
+      "name": "mistakes 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mistakes 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "mistakes 390px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin-users 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440}"
+    },
+    {
+      "name": "admin-users 1440px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin-users 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "admin-users 390px 无 console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "login 1440px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440,\"horizontalOverflow\":false,\"hasFooter\":true,\"footerText\":\"蜀ICP备2026029887号-1\",\"footerRect\":{\"top\":827,\"bottom\":884,\"height\":57},\"linkVisible\":true,\"footerHeight\":57}"
+    },
+    {
+      "name": "login 1440px 页脚可见",
+      "pass": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440,\"horizontalOverflow\":false,\"hasFooter\":true,\"footerText\":\"蜀ICP备2026029887号-1\",\"footerRect\":{\"top\":827,\"bottom\":884,\"height\":57},\"linkVisible\":true,\"footerHeight\":57}"
+    },
+    {
+      "name": "login 390px 无横向溢出",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390,\"horizontalOverflow\":false,\"hasFooter\":true,\"footerText\":\"蜀ICP备2026029887号-1\",\"footerRect\":{\"top\":771,\"bottom\":828,\"height\":57},\"linkVisible\":true,\"footerHeight\":57}"
+    },
+    {
+      "name": "login 390px 页脚可见",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390,\"horizontalOverflow\":false,\"hasFooter\":true,\"footerText\":\"蜀ICP备2026029887号-1\",\"footerRect\":{\"top\":771,\"bottom\":828,\"height\":57},\"linkVisible\":true,\"footerHeight\":57}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=0 粘滞在视口顶部",
+      "pass": true,
+      "detail": "{\"asideTop\":0,\"scrollY\":0}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=0 背景轨覆盖整页",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"rail\":{\"top\":0,\"left\":0,\"right\":224,\"bottom\":900,\"width\":224,\"height\":900},\"doc\":1497}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=0 导航可命中",
+      "pass": true,
+      "detail": "{\"firstNav\":{\"rect\":{\"top\":106.5,\"left\":12,\"right\":211,\"bottom\":150.5,\"width\":199,\"height\":44},\"hitInside\":true,\"hitTag\":\"A\"},\"collapseControl\":{\"rect\":{\"top\":840,\"left\":12,\"right\":211,\"bottom\":884,\"width\":199,\"height\":44},\"hitInside\":true,\"hitTag\":\"BUTTON\"}}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=299 粘滞在视口顶部",
+      "pass": false,
+      "detail": "{\"asideTop\":-299,\"scrollY\":299}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=299 背景轨覆盖整页",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"rail\":{\"top\":-299,\"left\":0,\"right\":224,\"bottom\":601,\"width\":224,\"height\":900},\"doc\":1497}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=299 导航可命中",
+      "pass": false,
+      "detail": "{\"firstNav\":{\"rect\":{\"top\":-192.5,\"left\":12,\"right\":211,\"bottom\":-148.5,\"width\":199,\"height\":44},\"hitInside\":false,\"hitTag\":\"P\"},\"collapseControl\":{\"rect\":{\"top\":541,\"left\":12,\"right\":211,\"bottom\":585,\"width\":199,\"height\":44},\"hitInside\":true,\"hitTag\":\"BUTTON\"}}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=597 粘滞在视口顶部",
+      "pass": false,
+      "detail": "{\"asideTop\":-597,\"scrollY\":597}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=597 背景轨覆盖整页",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"rail\":{\"top\":-597,\"left\":0,\"right\":224,\"bottom\":303,\"width\":224,\"height\":900},\"doc\":1497}"
+    },
+    {
+      "name": "侧栏展开 @scrollY=597 导航可命中",
+      "pass": false,
+      "detail": "{\"firstNav\":{\"rect\":{\"top\":-490.5,\"left\":12,\"right\":211,\"bottom\":-446.5,\"width\":199,\"height\":44},\"hitInside\":false,\"hitTag\":\"DIV\"},\"collapseControl\":{\"rect\":{\"top\":243,\"left\":12,\"right\":211,\"bottom\":287,\"width\":199,\"height\":44},\"hitInside\":true,\"hitTag\":\"BUTTON\"}}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=0 宽 64px 且粘滞",
+      "pass": true,
+      "detail": "{\"railWidth\":64,\"asideTop\":0}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=0 背景轨覆盖整页且图标可命中",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"firstNav\":{\"rect\":{\"top\":84,\"left\":8,\"right\":55,\"bottom\":128,\"width\":47,\"height\":44},\"hitInside\":true,\"hitTag\":\"svg\"}}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=299 宽 64px 且粘滞",
+      "pass": false,
+      "detail": "{\"railWidth\":64,\"asideTop\":-299}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=299 背景轨覆盖整页且图标可命中",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"firstNav\":{\"rect\":{\"top\":-215,\"left\":8,\"right\":55,\"bottom\":-171,\"width\":47,\"height\":44},\"hitInside\":false,\"hitTag\":\"A\"}}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=597 宽 64px 且粘滞",
+      "pass": false,
+      "detail": "{\"railWidth\":64,\"asideTop\":-597}"
+    },
+    {
+      "name": "侧栏收起 @scrollY=597 背景轨覆盖整页且图标可命中",
+      "pass": false,
+      "detail": "{\"ratio\":0.6012,\"firstNav\":{\"rect\":{\"top\":-513,\"left\":8,\"right\":55,\"bottom\":-469,\"width\":47,\"height\":44},\"hitInside\":false,\"hitTag\":\"DIV\"}}"
+    },
+    {
+      "name": "短页面（内容不足视口）侧栏背景仍铺满视口",
+      "pass": true,
+      "detail": "{\"scrollHeight\":2200,\"innerHeight\":2200,\"railHeight\":2200,\"railTop\":0,\"asideHeight\":2200,\"asideTop\":0,\"isShortPage\":true}"
+    },
+    {
+      "name": "短页面侧栏高度贴合视口且位于顶部",
+      "pass": true,
+      "detail": "{\"scrollHeight\":2200,\"innerHeight\":2200,\"railHeight\":2200,\"railTop\":0,\"asideHeight\":2200,\"asideTop\":0,\"isShortPage\":true}"
+    },
+    {
+      "name": "页脚桌面与正文列左右对齐",
+      "pass": false,
+      "detail": "{\"l\":489.47,\"r\":-489.47,\"main\":{\"top\":-225,\"left\":264.5,\"right\":1384.5,\"bottom\":843,\"width\":1120,\"height\":1068},\"inner\":{\"top\":866,\"left\":753.97,\"right\":895.03,\"bottom\":881,\"width\":141.06,\"height\":15}}"
+    },
+    {
+      "name": "页脚桌面在视口内可见",
+      "pass": true,
+      "detail": "{\"top\":843,\"left\":224,\"right\":1425,\"bottom\":900,\"width\":1201,\"height\":57}"
+    },
+    {
+      "name": "页脚移动端可见且不被底部导航遮挡",
+      "pass": false,
+      "detail": "{\"footer\":{\"top\":787,\"left\":0,\"right\":390,\"bottom\":844,\"width\":390,\"height\":57},\"nav\":{\"top\":787,\"left\":0,\"right\":390,\"bottom\":844,\"width\":390,\"height\":57},\"covered\":true,\"gap\":-57}"
+    },
+    {
+      "name": "长页面移动端页脚可见且不被底栏遮挡",
+      "pass": false,
+      "detail": "{\"footer\":{\"top\":787,\"left\":0,\"right\":390,\"bottom\":844,\"width\":390,\"height\":57},\"nav\":{\"top\":787,\"left\":0,\"right\":390,\"bottom\":844,\"width\":390,\"height\":57},\"covered\":true}"
+    },
+    {
+      "name": "登录页移动端页脚可见",
+      "pass": true,
+      "detail": "{\"top\":771,\"left\":124.47,\"right\":265.53,\"bottom\":828,\"width\":141.06,\"height\":57}"
+    },
+    {
+      "name": "管理端页脚在内部滚动到底部后可见",
+      "pass": true,
+      "detail": "{\"footerRect\":{\"top\":843,\"bottom\":900,\"height\":57},\"linkVisible\":true,\"linkFontSize\":\"12px\"}"
+    },
+    {
+      "name": "欢迎引导弹窗出现",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "欢迎弹窗遮罩覆盖整个视口",
+      "pass": true,
+      "detail": "{\"top\":0,\"left\":0,\"right\":1440,\"bottom\":900,\"width\":1440,\"height\":900}"
+    },
+    {
+      "name": "欢迎弹窗下背景不可滚动（滚轮/PageDown）",
+      "pass": true,
+      "detail": "{\"scrollBefore\":0,\"scrollAfterWheel\":0,\"scrollAfterKey\":0}"
+    },
+    {
+      "name": "欢迎弹窗锁定 html/body 滚动",
+      "pass": false,
+      "detail": "{\"body\":\"hidden\",\"html\":\"\",\"htmlComputed\":\"visible\"}"
+    },
+    {
+      "name": "欢迎弹窗背景 #app 不可交互(inert)",
+      "pass": false,
+      "detail": "{\"appInert\":false}"
+    },
+    {
+      "name": "欢迎弹窗 Tab 焦点循环在弹窗内",
+      "pass": true,
+      "detail": "{\"tabInfo\":{\"count\":3,\"first\":\"刷题打基础\\n\\n按模块系统学习，夯实知识点\",\"lastActive\":\"以后再说，直接进入首页\"},\"afterTab\":{\"activeText\":\"刷题打基础\\n\\n按模块系统学习，夯实知识点\",\"insideDialog\":true}}"
+    },
+    {
+      "name": "ESC 可关闭欢迎弹窗并恢复滚动与交互",
+      "pass": true,
+      "detail": "{\"dialogExists\":false,\"appInert\":false,\"bodyOverflow\":\"\",\"htmlOverflow\":\"\",\"scrollY\":0}"
+    },
+    {
+      "name": "错题解析弹窗打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "解析弹窗遮罩覆盖视口且背景锁定/inert",
+      "pass": false,
+      "detail": "{\"overlay\":false,\"body\":\"hidden\",\"html\":\"\",\"inert\":false}"
+    },
+    {
+      "name": "弹窗超高时内容从顶部可达（不被裁切）",
+      "pass": false,
+      "detail": "{\"panelTopAtZero\":-1104.75,\"panelHeight\":1584.75,\"panelBottomAtZero\":480,\"wrapper\":{\"scrollHeight\":480,\"clientHeight\":480,\"scrollTop\":0},\"scrollable\":false,\"alignItems\":\"flow-end\"}"
+    },
+    {
+      "name": "弹窗超高时可滚动到底部",
+      "pass": false,
+      "detail": "{\"scrollTop\":0,\"maxScroll\":0,\"panelBottom\":480,\"panelTop\":-1104.75}"
+    },
+    {
+      "name": "解析弹窗关闭后恢复滚动与交互",
+      "pass": true,
+      "detail": "{\"dialogExists\":false,\"appInert\":false,\"bodyOverflow\":\"\"}"
+    },
+    {
+      "name": "管理端移动抽屉打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "管理端抽屉遮罩覆盖视口且背景锁定/inert",
+      "pass": false,
+      "detail": "{\"overlay\":true,\"body\":\"hidden\",\"html\":\"\",\"inert\":false}"
+    },
+    {
+      "name": "管理端抽屉打开时滚轮不滚动后台内容",
+      "pass": true,
+      "detail": "{\"mainBefore\":0,\"mainAfter\":0}"
+    },
+    {
+      "name": "点击遮罩关闭管理端抽屉并恢复背景",
+      "pass": true,
+      "detail": "{\"dialogExists\":false,\"appInert\":false,\"bodyOverflow\":\"\",\"htmlOverflow\":\"\"}"
+    }
+  ],
+  "network": [
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/interview.ts 200",
+    "GET /src/api/modules/dashboard.ts 200",
+    "OPTIONS /api/dashboard/summary 204",
+    "OPTIONS /api/dashboard/today 204",
+    "OPTIONS /api/checkin/heatmap 204",
+    "OPTIONS /api/interviews/resume/quota 204",
+    "OPTIONS /api/users/me 204",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/dashboard.ts 304",
+    "GET /src/api/modules/interview.ts 304",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/dashboard.ts 304",
+    "GET /src/api/modules/interview.ts 304",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/dashboard.ts 304",
+    "GET /src/api/modules/interview.ts 304",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "OPTIONS /api/practice/modules 204",
+    "OPTIONS /api/practice/modules 204",
+    "GET /api/users/me 200",
+    "GET /api/practice/modules 200",
+    "GET /api/practice/modules 200",
+    "OPTIONS /api/practice/modules 204",
+    "GET /api/practice/modules 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /api/practice/modules 200",
+    "GET /api/practice/modules 200",
+    "GET /api/users/me 200",
+    "GET /api/practice/modules 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "OPTIONS /api/practice/knowledge-points 204",
+    "GET /api/practice/modules 200",
+    "GET /api/users/me 200",
+    "GET /api/practice/knowledge-points 200",
+    "OPTIONS /api/practice/questions 204",
+    "GET /api/practice/questions 200",
+    "GET /api/practice/modules 200",
+    "GET /api/practice/modules 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "OPTIONS /api/mistakes 204",
+    "OPTIONS /api/mistakes/stats 204",
+    "GET /api/users/me 200",
+    "GET /api/mistakes 200",
+    "GET /api/mistakes/stats 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /api/mistakes 200",
+    "GET /api/mistakes/stats 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /api/users/me 200",
+    "GET /src/api/modules/admin.ts 200",
+    "OPTIONS /api/admin/users 204",
+    "GET /api/users/me 200",
+    "GET /api/admin/users 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /api/users/me 200",
+    "GET /src/api/modules/admin.ts 304",
+    "GET /api/admin/users 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /api/mistakes 200",
+    "GET /api/mistakes/stats 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /src/api/modules/dashboard.ts 200",
+    "GET /src/api/modules/interview.ts 200",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/dashboard.ts 304",
+    "GET /src/api/modules/interview.ts 304",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /src/api/modules/dashboard.ts 200",
+    "GET /src/api/modules/interview.ts 200",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /api/mistakes 200",
+    "GET /api/mistakes/stats 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /api/users/me 200",
+    "GET /src/api/modules/admin.ts 200",
+    "GET /api/admin/users 200",
+    "GET /api/users/me 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /src/api/modules/dashboard.ts 200",
+    "GET /src/api/modules/interview.ts 200",
+    "GET /api/dashboard/summary 200",
+    "GET /api/dashboard/today 200",
+    "GET /api/checkin/heatmap 200",
+    "GET /api/interviews/resume/quota 200",
+    "GET /api/users/me 200",
+    "GET /src/api/client.ts 304",
+    "GET /src/api/modules/auth.ts 304",
+    "GET /src/api/modules/practice.ts 304",
+    "GET /src/api/modules/mistakes.ts 304",
+    "GET /api/mistakes 200",
+    "GET /api/mistakes/stats 200",
+    "GET /api/users/me 200",
+    "OPTIONS /api/mistakes/questions/2000 204",
+    "GET /api/mistakes/questions/2000 200",
+    "GET /src/api/modules/auth.ts 200",
+    "GET /src/api/client.ts 200",
+    "GET /src/api/modules/practice.ts 200",
+    "GET /src/api/modules/mistakes.ts 200",
+    "GET /api/users/me 200",
+    "GET /src/api/modules/admin.ts 200",
+    "GET /api/admin/users 200",
+    "GET /api/users/me 200"
+  ]
+}

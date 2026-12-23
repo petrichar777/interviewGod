@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-18T08:04:05.181Z",
+  "mode": "Vite dev + 真实后端 8084 + 真实 Chrome CDP（无接口拦截）",
+  "total": 26,
+  "passed": 26,
+  "results": [
+    {
+      "name": "登录：错误密码被拒绝且停留登录页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "登录：错误凭据真实请求返回非 0/非 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "账户：受保护页面未登录跳转登录页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "登录：真实账号登录成功进入工作台",
+      "ok": true,
+      "detail": "/app/dashboard"
+    },
+    {
+      "name": "登录：真实 API /api/auth/login 与 /api/users/me 成功",
+      "ok": true,
+      "detail": "[\"POST /api/auth/login 200\",\"OPTIONS /api/users/me 200\",\"GET /api/users/me 200\",\"GET /api/dashboard/summary 200\",\"OPTIONS /api/dashboard/summary 200\",\"OPTIONS /api/dashboard/today 200\",\"OPTIONS /api/checkin/heatmap 200\",\"OPTIONS /api/interviews/resume/quota 200\",\"GET /api/users/me 200\",\"GET /api/checkin/heatmap 200\",\"GET /api/dashboard/today 200\",\"GET /api/interviews/resume/quota 200\"]"
+    },
+    {
+      "name": "首页：显示工作台真实内容且无读取失败",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n下午好，uix02_user\n\n今天也一起进步吧 · 12 月 18 日 周五\n\n刚完成的面试可以复盘一下 57 分\n\nJava 后端工程师 - 模拟面试 · 12-18 15:48\n\n查看报告\n关闭提醒\n继续学习\nJava 基础\n\n12-18 15:38 · 已完成 1/60 道\n\n最近学习模块完成 2%\n继续下一题\n今日任务\n\n按真实作"
+    },
+    {
+      "name": "首页：真实 dashboard summary/today 成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首页：签到状态可用（已打卡或按钮可见）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首页 390px：无横向溢出且有移动底栏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "学习概览：真实字段展示且统计口径可见",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n返回工作台\n学习概览\n\n累计与本周学习数据、模块进度、打卡日历和薄弱知识点\n\n本周 12.14 – 12.20 · 累计截至今天\n\n已刷题目\n\n1 道\n\n正确率 0% · 有效作答 1 次\n\n累计刷题时长\n\n0 分钟\n\n来自练习计时\n\n连续学习\n\n1 天\n\n本月已打卡 1 天\n\n今日面试额度\n\n2 / 6 次\n\n已完成 3 场\n\n简历优化额"
+    },
+    {
+      "name": "学习概览 390px：无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题库：真实模块列表加载成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题库：切换到搜索视图并同步 URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题库：关键词搜索结果来自真实接口",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/practice/questions 200\",\"GET /api/practice/questions 200\"]"
+    },
+    {
+      "name": "题库搜索 390px：无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题库：我的收藏视图可打开（真实接口）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "答题：真实题目详情加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "答题：可选择选项 B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "答题：提交后展示判定与解析",
+      "ok": true,
+      "detail": "返回题库\nJava 基础\n单选题\n中等\n1\n/\n60\n已提交 · 可查看解析或继续\n更多\n回答错误，先看解析再继续\n【Java 基础】第 1 题：以下关于该知识点的描述，哪一项是正确的？\n√\n正确选项 A\n✗\n干扰选项 B\nC\n干扰选项 C\nD\n干扰选项 D\n解析与知识点\n\n正确答案：A\n\n参考答案为 A\n\n该题用于模拟面试题库压测，题干与选项均为合成数据\n\n相关知识点标签\n# 压测\n# 合成\n# Java 基础\n记录这次错因、笔记或掌握状态，方便之后复习（可跳过）\n填写学习档案\n上一题\n下一题"
+    },
+    {
+      "name": "答题：真实提交接口返回成功",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/practice/questions/1/submit 200\",\"POST /api/practice/questions/1/submit 200\"]"
+    },
+    {
+      "name": "答题：收藏题目真实持久化",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/practice/favorites/1 200\",\"PUT /api/practice/favorites/1 200\"]"
+    },
+    {
+      "name": "答题 390px：无横向溢出且提交按钮可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "错题本：自动收录的真实错题可查看",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n错题本\n\n共 1 道错题待复习 · 每张卡片主操作是「复习这道题」，解析、档案与移除收在「更多」里\n\n10 题\n开始错题重练\n\n本周重练完成率\n\n0%\n\n连续复习天数\n\n0 天\n\n今日已解决错题\n\n0 题\n\n全部掌握状态\n未掌握\n复习中\n已掌握\n全部标记\n仅重点\n非重点\n最近错题\n全部模块\n单选题\nJava 基础\n中等\n未掌握\n【Java 基础】第 1 题：以下关于该知识点的描述，哪一项是正确的？\n\n最近错题：2026-12-18 16:03\n\nJava 基础\n压测\n合成\n复习这道题\n更多\n1\n蜀ICP备2026029887号-1"
+    },
+    {
+      "name": "错题本：学习档案笔记真实保存",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/mistakes/questions/1/study 200\",\"PATCH /api/mistakes/questions/1/study 200\"]"
+    },
+    {
+      "name": "错题本 390px：无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "持久化：刷新后我的收藏仍包含刚收藏题目",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": 78
+}

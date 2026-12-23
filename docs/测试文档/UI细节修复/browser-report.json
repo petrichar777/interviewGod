@@ -1,0 +1,192 @@
+{
+  "generatedAt": "2026-12-22T08:00:26.181Z",
+  "environment": {
+    "base": "http://127.0.0.1:5199",
+    "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "mode": "Chrome DevTools Protocol + 模拟接口（无真实后端，未提交真实业务数据）"
+  },
+  "total": 36,
+  "passed": 36,
+  "results": [
+    {
+      "name": "UI-01 桌面 1440 侧栏初始 sticky 贴顶",
+      "ok": true,
+      "detail": "{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":0,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false}"
+    },
+    {
+      "name": "UI-01 滚动后侧栏仍贴顶",
+      "ok": true,
+      "detail": "{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false}"
+    },
+    {
+      "name": "UI-01 滚动中部打开帮助弹窗：侧栏底部不跳动",
+      "ok": true,
+      "detail": "{\"scrolled\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false},\"opened\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"hidden\",\"hasAdminLink\":false}}"
+    },
+    {
+      "name": "UI-01 ESC 关闭帮助弹窗：侧栏与滚动位置恢复",
+      "ok": true,
+      "detail": "{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false}"
+    },
+    {
+      "name": "UI-01 页面顶部打开帮助：侧栏底部位置不变",
+      "ok": true,
+      "detail": "{\"topBefore\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":0,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false},\"topOpened\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":0,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"hidden\",\"hasAdminLink\":false}}"
+    },
+    {
+      "name": "UI-01 侧栏收起状态打开帮助：宽度约 64 且底部不跳动",
+      "ok": true,
+      "detail": "{\"collapsed\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":63,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":0,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false},\"collapsedOpen\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":63,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":740,\"collapseTop\":840,\"scrollY\":0,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"hidden\",\"hasAdminLink\":false}}"
+    },
+    {
+      "name": "UI-01 短屏 1280×720 打开帮助：侧栏底部不跳动且不遮挡",
+      "ok": true,
+      "detail": "{\"shortBefore\":{\"asideTop\":0,\"asideBottom\":720,\"asideWidth\":223,\"acctTop\":606,\"acctBottom\":658,\"helpTop\":560,\"collapseTop\":660,\"scrollY\":171,\"docH\":1062,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":false},\"shortOpen\":{\"asideTop\":0,\"asideBottom\":720,\"asideWidth\":223,\"acctTop\":606,\"acctBottom\":658,\"helpTop\":560,\"collapseTop\":660,\"scrollY\":171,\"docH\":1062,\"htmlOverflow\":\"\",\"bodyOverflow\":\"hidden\",\"hasAdminLink\":false}}"
+    },
+    {
+      "name": "UI-01 管理员侧栏（含管理后台入口）打开帮助位置稳定",
+      "ok": true,
+      "detail": "{\"adminBefore\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":694,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"\",\"hasAdminLink\":true},\"adminOpen\":{\"asideTop\":0,\"asideBottom\":900,\"asideWidth\":223,\"acctTop\":786,\"acctBottom\":838,\"helpTop\":694,\"collapseTop\":840,\"scrollY\":47,\"docH\":994,\"htmlOverflow\":\"\",\"bodyOverflow\":\"hidden\",\"hasAdminLink\":true}}"
+    },
+    {
+      "name": "UI-01 移动端 390×844 账户菜单打开帮助：底栏位置稳定、无横向溢出",
+      "ok": true,
+      "detail": "{\"mobileBefore\":{\"navTop\":787,\"navBottom\":844,\"scrollW\":390,\"vw\":390},\"mobileOpen\":{\"navTop\":787,\"navBottom\":844,\"dialog\":true,\"scrollW\":390,\"vw\":390}}"
+    },
+    {
+      "name": "UI-02 面试配置「目标职级」菜单完整显示、不被卡片裁切且可命中末项",
+      "ok": true,
+      "detail": "{\"top\":480,\"bottom\":714,\"left\":443,\"right\":826,\"width\":383,\"height\":234,\"vh\":900,\"vw\":1440,\"position\":\"fixed\",\"zIndex\":\"10050\",\"parentTag\":\"BODY\",\"options\":[{\"text\":\"实习\",\"top\":487,\"bottom\":531,\"left\":450,\"right\":819},{\"text\":\"初级\",\"top\":531,\"bottom\":575,\"left\":450,\"right\":819},{\"text\":\"中级\",\"top\":575,\"bottom\":619,\"left\":450,\"right\":819},{\"text\":\"高级\",\"top\":619,\"bottom\":663,\"left\":450,\"right\":819},{\"text\":\"专家\",\"top\":663,\"bottom\":707,\"left\":450,\"right\":819}],\"lastHit\":true,\"scrollW\":1440}"
+    },
+    {
+      "name": "UI-02 可点击选择最后一项「专家」并关闭菜单",
+      "ok": true,
+      "detail": "{\"selectedText\":\"专家\",\"stillOpen\":false}"
+    },
+    {
+      "name": "UI-02 键盘 End + Enter 选择「HR 面」",
+      "ok": true,
+      "detail": "{\"activeBeforeEnter\":\"select-listbox-v-1-opt-4\",\"roundText\":\"HR 面\"}"
+    },
+    {
+      "name": "UI-02 ESC 关闭菜单且保留当前选择",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-02 点击外部关闭菜单",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-02 控件接近视口底部时菜单完整可见（自动向上展开）",
+      "ok": true,
+      "detail": "{\"bottomTrigger\":{\"x\":554.5,\"y\":717.5,\"top\":696,\"bottom\":740},\"bottomSnap\":{\"top\":454,\"bottom\":688,\"left\":363,\"right\":746,\"width\":383,\"height\":234,\"vh\":720,\"vw\":1280,\"position\":\"fixed\",\"zIndex\":\"10050\",\"parentTag\":\"BODY\",\"options\":[{\"text\":\"实习\",\"top\":461,\"bottom\":505,\"left\":370,\"right\":739},{\"text\":\"初级\",\"top\":505,\"bottom\":549,\"left\":370,\"right\":739},{\"text\":\"中级\",\"top\":549,\"bottom\":593,\"left\":370,\"right\":739},{\"text\":\"高级\",\"top\":593,\"bottom\":637,\"left\":370,\"right\":739},{\"text\":\"专家\",\"top\":637,\"bottom\":681,\"left\":370,\"right\":739}],\"lastHit\":true,\"scrollW\":1280}}"
+    },
+    {
+      "name": "UI-02 菜单打开时窗口缩放后仍完整位于视口内",
+      "ok": true,
+      "detail": "{\"top\":454,\"bottom\":688,\"left\":443,\"right\":826,\"width\":383,\"height\":234,\"vh\":900,\"vw\":1440,\"position\":\"fixed\",\"zIndex\":\"10050\",\"parentTag\":\"BODY\",\"options\":[{\"text\":\"实习\",\"top\":461,\"bottom\":505,\"left\":450,\"right\":819},{\"text\":\"初级\",\"top\":505,\"bottom\":549,\"left\":450,\"right\":819},{\"text\":\"中级\",\"top\":549,\"bottom\":593,\"left\":450,\"right\":819},{\"text\":\"高级\",\"top\":593,\"bottom\":637,\"left\":450,\"right\":819},{\"text\":\"专家\",\"top\":637,\"bottom\":681,\"left\":450,\"right\":819}],\"lastHit\":true,\"scrollW\":1440}"
+    },
+    {
+      "name": "UI-02 移动端 390×844 下拉完整显示且无横向溢出",
+      "ok": true,
+      "detail": "{\"top\":452,\"bottom\":686,\"left\":33,\"right\":357,\"width\":324,\"height\":234,\"vh\":844,\"vw\":390,\"position\":\"fixed\",\"zIndex\":\"10050\",\"parentTag\":\"BODY\",\"options\":[{\"text\":\"实习\",\"top\":459,\"bottom\":503,\"left\":40,\"right\":350},{\"text\":\"初级\",\"top\":503,\"bottom\":547,\"left\":40,\"right\":350},{\"text\":\"中级\",\"top\":547,\"bottom\":591,\"left\":40,\"right\":350},{\"text\":\"高级\",\"top\":591,\"bottom\":635,\"left\":40,\"right\":350},{\"text\":\"专家\",\"top\":635,\"bottom\":679,\"left\":40,\"right\":350}],\"lastHit\":true,\"scrollW\":390}"
+    },
+    {
+      "name": "UI-03 1920×1080 对话区放宽到 1000–1120 且顶栏/消息区/输入区对齐、无横向溢出",
+      "ok": true,
+      "detail": "{\"aligned\":true,\"wider\":true,\"noOverflow\":true,\"aiWide\":true,\"mainW\":1080,\"header\":1080,\"footer\":1080,\"bubbles\":[{\"role\":\"AI\",\"left\":500,\"right\":1030,\"width\":530,\"top\":143,\"bottom\":207},{\"role\":\"USER\",\"left\":660,\"right\":1420,\"width\":760,\"top\":223,\"bottom\":351},{\"role\":\"AI\",\"left\":500,\"right\":1400,\"width\":900,\"top\":367,\"bottom\":781},{\"role\":\"USER\",\"left\":660,\"right\":1420,\"width\":760,\"top\":797,\"bottom\":877}],\"docScrollW\":1920,\"vw\":1920}"
+    },
+    {
+      "name": "UI-03 1440×900 对话区放宽到 1000–1120 且顶栏/消息区/输入区对齐、无横向溢出",
+      "ok": true,
+      "detail": "{\"aligned\":true,\"wider\":true,\"noOverflow\":true,\"aiWide\":true,\"mainW\":1080,\"header\":1080,\"footer\":1080,\"bubbles\":[{\"role\":\"AI\",\"left\":260,\"right\":790,\"width\":530,\"top\":143,\"bottom\":207},{\"role\":\"USER\",\"left\":420,\"right\":1180,\"width\":760,\"top\":223,\"bottom\":351},{\"role\":\"AI\",\"left\":260,\"right\":1160,\"width\":900,\"top\":367,\"bottom\":781},{\"role\":\"USER\",\"left\":420,\"right\":1180,\"width\":760,\"top\":797,\"bottom\":877}],\"docScrollW\":1440,\"vw\":1440}"
+    },
+    {
+      "name": "UI-03 1280×720 对话区放宽到 1000–1120 且顶栏/消息区/输入区对齐、无横向溢出",
+      "ok": true,
+      "detail": "{\"aligned\":true,\"wider\":true,\"noOverflow\":true,\"aiWide\":true,\"mainW\":1080,\"header\":1080,\"footer\":1080,\"bubbles\":[{\"role\":\"AI\",\"left\":180,\"right\":710,\"width\":530,\"top\":143,\"bottom\":207},{\"role\":\"USER\",\"left\":340,\"right\":1100,\"width\":760,\"top\":223,\"bottom\":351},{\"role\":\"AI\",\"left\":180,\"right\":1080,\"width\":900,\"top\":367,\"bottom\":781},{\"role\":\"USER\",\"left\":340,\"right\":1100,\"width\":760,\"top\":797,\"bottom\":877}],\"docScrollW\":1280,\"vw\":1280}"
+    },
+    {
+      "name": "UI-03 390×844 移动端无横向溢出、输入区与发送按钮及顶栏按钮可见",
+      "ok": true,
+      "detail": "{\"noOverflow\":true,\"inputVisible\":true,\"headerInView\":true,\"m\":{\"docScrollW\":390,\"vw\":390,\"inputTop\":736,\"inputBottom\":792,\"send\":{\"l\":318,\"r\":362,\"t\":742,\"b\":786},\"headerButtons\":[{\"label\":\"返回面试配置\",\"left\":16,\"right\":60,\"top\":20,\"bottom\":64},{\"label\":\"面试信息\",\"left\":254,\"right\":292,\"top\":20,\"bottom\":64},{\"label\":\"结束面试\",\"left\":300,\"right\":374,\"top\":20,\"bottom\":64}]}}"
+    },
+    {
+      "name": "UI-03 320×568 移动端无横向溢出、输入区与发送按钮及顶栏按钮可见",
+      "ok": true,
+      "detail": "{\"noOverflow\":true,\"inputVisible\":true,\"headerInView\":true,\"m\":{\"docScrollW\":320,\"vw\":320,\"inputTop\":460,\"inputBottom\":516,\"send\":{\"l\":248,\"r\":292,\"t\":466,\"b\":510},\"headerButtons\":[{\"label\":\"返回面试配置\",\"left\":16,\"right\":60,\"top\":31,\"bottom\":75},{\"label\":\"面试信息\",\"left\":184,\"right\":222,\"top\":31,\"bottom\":75},{\"label\":\"结束面试\",\"left\":230,\"right\":304,\"top\":31,\"bottom\":75}]}}"
+    },
+    {
+      "name": "UI-04 空白未聚焦输入框紧凑（约 52–56px）",
+      "ok": true,
+      "detail": "{\"value\":\"\",\"height\":56,\"inlineHeight\":\"56px\",\"focused\":false,\"scrollTop\":0,\"scrollHeight\":56,\"clientHeight\":56}"
+    },
+    {
+      "name": "UI-04 聚焦后平滑展开到舒适高度（≥112px）",
+      "ok": true,
+      "detail": "{\"value\":\"\",\"height\":112,\"inlineHeight\":\"112px\",\"focused\":true,\"scrollTop\":0,\"scrollHeight\":112,\"clientHeight\":112}"
+    },
+    {
+      "name": "UI-04 多行输入随内容增长",
+      "ok": true,
+      "detail": "{\"value\":\"第 1 行回答内容\\n第 2 行回答内容\\n第 3 行回答内容\\n第 4 行回答内容\\n第 5 行回答内容\\n第 6 行回答内容\",\"height\":184,\"inlineHeight\":\"184px\",\"focused\":true,\"scrollTop\":0,\"scrollHeight\":184,\"clientHeight\":184}"
+    },
+    {
+      "name": "UI-04 超长输入达到上限（≤320px）后内部滚动",
+      "ok": true,
+      "detail": "{\"value\":\"第 1 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 2 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 3 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 4 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 5 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 6 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 7 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 8 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 9 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 10 行：很长的回答内容"
+    },
+    {
+      "name": "UI-04 有草稿失焦：保留草稿与可识别高度",
+      "ok": true,
+      "detail": "{\"value\":\"第 1 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 2 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 3 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 4 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 5 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 6 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 7 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 8 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 9 行：很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容很长的回答内容\\n第 10 行：很长的回答内容"
+    },
+    {
+      "name": "UI-04 空白失焦恢复紧凑高度",
+      "ok": true,
+      "detail": "{\"value\":\"\",\"height\":56,\"inlineHeight\":\"56px\",\"focused\":false,\"scrollTop\":0,\"scrollHeight\":56,\"clientHeight\":56}"
+    },
+    {
+      "name": "UI-04 查看历史消息时输入框展开不强制拉回底部",
+      "ok": true,
+      "detail": "{\"scrollState\":{\"scrollTop\":0,\"scrollHeight\":1238,\"clientHeight\":682},\"afterExpand\":0}"
+    },
+    {
+      "name": "UI-04 AI 回答到达时用户正在查看历史：不强制跳回底部",
+      "ok": true,
+      "detail": "{\"scrollTop\":0,\"scrollHeight\":1415,\"clientHeight\":626,\"text\":\"说明你如何避免幻读问题。\\n\\n文\\n在库存扣减场景中，我们使用 SELECT ... FOR UPDATE 锁定具体记录，并结合唯一索引避免并发插入。\\n文\\n这是一条用于验证历史滚动的回答\\n答得不错\\n\\n收到你的回答，下面继续追问第 5 轮的问题。\",\"userMsgCount\":5}"
+    },
+    {
+      "name": "UI-04 在底部发送成功后自动滚动到最新消息并清空输入",
+      "ok": true,
+      "detail": "{\"scrollTop\":966,\"scrollHeight\":1592,\"clientHeight\":626,\"text\":\"并发插入。\\n文\\n这是一条用于验证历史滚动的回答\\n答得不错\\n\\n收到你的回答，下面继续追问第 5 轮的问题。\\n\\n文\\n这是发送后应自动滚到底部的回答\\n答得不错\\n\\n收到你的回答，下面继续追问第 6 轮的问题。\"}"
+    },
+    {
+      "name": "UI-04 发送失败：回答内容保留在对话中且提供「点击重试」",
+      "ok": true,
+      "detail": "{\"text\":\"VCC 的关系。\\n\\n文\\n可重复读通过 ReadView 和 undo log 实现一致性读，当前读依赖 next-key lock。\\n本轮未评定\\n\\n请再结合一个实际案例说明你如何避免幻读问题。\\n\\n文\\n在库存扣减场景中，我们使用 SELECT ... FOR UPDATE 锁定具体记录，并结合唯一索引避免并发插入。\\n文\\n这是一条用于验证历史滚动的回答\\n答得不错\\n\\n收到你的回答，下面继续追问第 5 轮的问题。\\n\\n文\\n这是发送后应自动滚到底部的回答\\n答得不错\\n\\n收到你的回答，下面继续追问第 6 轮的问题。\\n\\n文\\n这条回答发送时会遇到模拟网络失败\\n本轮未评定\\n\\n网络连接中断，本轮点评未生成\\n\\n点击重试\",\"hasUserContent\":true,\"hasRetry\":true,\"textareaValue\":\"\",\"connecting\":true}"
+    },
+    {
+      "name": "UI-04 面试结束：输入禁用、提示清晰、高度紧凑",
+      "ok": true,
+      "detail": "{\"disabled\":true,\"placeholder\":\"面试已结束，无法继续发送\",\"sendDisabled\":true,\"height\":56,\"text\":true}"
+    },
+    {
+      "name": "UI-05 系统减少动态效果时过渡时长压到近 0 且页面仍可用",
+      "ok": true,
+      "detail": "{\"inputTransition\":\"1e-06s\",\"msgAnimation\":\"1e-06s\",\"match\":true}"
+    },
+    {
+      "name": "UI-05 减少动态效果下输入交互正常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-05 减少动态效果下下拉菜单仍可打开并选择",
+      "ok": true,
+      "detail": "{\"transition\":\"1e-06s\",\"count\":5}"
+    }
+  ]
+}

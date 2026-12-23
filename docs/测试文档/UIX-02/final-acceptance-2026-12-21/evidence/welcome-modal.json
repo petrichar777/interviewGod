@@ -1,0 +1,31 @@
+{
+  "viewport": "390x844",
+  "mode": "Chrome 视口模拟（非真机）",
+  "modalVisible": true,
+  "items": [
+    {
+      "text": "刷题打基础 按模块系统学习，夯实",
+      "w": 276,
+      "h": 248,
+      "color": "rgb(17, 24, 39)",
+      "fontSize": "16px",
+      "fontWeight": "400"
+    },
+    {
+      "text": "模拟面试 AI 面试官一对一深度",
+      "w": 276,
+      "h": 248,
+      "color": "rgb(17, 24, 39)",
+      "fontSize": "16px",
+      "fontWeight": "400"
+    },
+    {
+      "text": "以后再说，直接进入首页",
+      "w": 154,
+      "h": 44,
+      "color": "rgb(156, 163, 175)",
+      "fontSize": "14px",
+      "fontWeight": "700"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-18T08:02:03.934Z",
+  "mode": "vite preview 4173 + 真实后端 8084",
+  "total": 3,
+  "passed": 3,
+  "results": [
+    {
+      "name": "预览：独立 dev 构建产物可访问登录页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "预览：构建产物可连接真实后端并进入工作台",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n下午好，uix02_user\n\n今天也一起进步吧 · 12 月 18 日 周五\n\n刚完成的面试可以复盘一下 57 分\n\nJava 后端工程师 "
+    },
+    {
+      "name": "预览：构建产物题库页读取真实数据",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

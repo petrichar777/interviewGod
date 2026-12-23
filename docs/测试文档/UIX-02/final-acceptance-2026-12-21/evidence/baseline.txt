@@ -1,0 +1,127 @@
+7eb4010ebfb9ff5c4ba1eed85d5295d19bab4da6
+ M AGENTS.md
+ M Backend/src/main/java/com/interviewmaster/backend/mapper/PracticeMapper.java
+ M Backend/src/main/java/com/interviewmaster/backend/mapper/QuestionMapper.java
+ M Backend/src/main/java/com/interviewmaster/backend/mapper/ResumeOptimizationMapper.java
+ M Backend/src/main/java/com/interviewmaster/backend/model/dto/response/DashboardSummaryResponse.java
+ M Backend/src/main/java/com/interviewmaster/backend/model/entity/ResumeOptimization.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/AdminService.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/DashboardService.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/DeepSeekService.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/InterviewService.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/MistakeService.java
+ M Backend/src/main/java/com/interviewmaster/backend/service/PracticeService.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/AdminServiceTest.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/DashboardV13Test.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/InterviewServiceTest.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/MistakeServiceTest.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/PracticeV12ApiTest.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/ResumeOptimizationTest.java
+ M Backend/src/test/java/com/interviewmaster/backend/service/SampleAnswerTest.java
+ M Front/src/api/modules/dashboard.ts
+ M Front/src/components/layout/AppFooter.vue
+ M Front/src/composables/useInterviewQuota.ts
+ M Front/src/features/dashboard/TodayTasksCard.vue
+ M Front/src/features/dashboard/WeakPointsCard.vue
+ M Front/src/features/dashboard/WeeklyGoalCard.vue
+ M Front/src/features/interview/InterviewReplayTab.vue
+ M Front/src/features/interview/InterviewResultModal.vue
+ M Front/src/features/interview/RetrainActions.vue
+ M Front/src/features/interview/SampleAnswerPanel.vue
+ M Front/src/features/interview/__tests__/SampleAnswerPanel.test.ts
+ M Front/src/layouts/AppLayout.vue
+ M Front/src/pages/app/DashboardPage.vue
+ M Front/src/pages/app/DashboardPage.week.test.ts
+ M Front/src/pages/app/InterviewChatPage.vue
+ M Front/src/pages/app/InterviewPrecheckPage.vue
+ M Front/src/pages/app/InterviewReportPage.vue
+ M Front/src/pages/app/InterviewSetupPage.vue
+ M Front/src/pages/app/MistakeBookPage.vue
+ M Front/src/pages/app/PracticeDetailPage.vue
+ M Front/src/pages/app/PracticeListPage.vue
+ M Front/src/pages/app/ResumeOptimizerPage.vue
+ M Front/src/pages/auth/ForgotPasswordPage.vue
+ M Front/src/pages/auth/LoginPage.vue
+ M Front/src/pages/auth/RegisterPage.vue
+ M Front/src/router/routes/app.ts
+ M Front/src/stores/__tests__/interviewRetry.test.ts
+ M Front/src/stores/__tests__/practice.test.ts
+ M Front/src/stores/interview.ts
+ M Front/src/stores/practice.ts
+ M Front/src/styles/index.css
+ M Front/src/utils/__tests__/dashboard.test.ts
+ M Front/src/utils/__tests__/markdown.test.ts
+ M Front/src/utils/dashboard.ts
+ M Front/src/utils/markdown.ts
+ M Front/src/utils/practiceReturn.ts
+ M docs/README.md
+ M docs/技术文档/多Agent协作流程与任务卡模板.md
+ M sql/README.md
+?? .workbuddy/memory/2026-12-17.md
+?? .workbuddy/memory/2026-12-18.md
+?? .workbuddy/memory/2026-12-21.md
+?? Backend/src/main/java/com/interviewmaster/backend/service/QuestionPublishService.java
+?? Backend/src/test/java/com/interviewmaster/backend/service/InterviewReportPdfTest.java
+?? Backend/src/test/java/com/interviewmaster/backend/service/ResumeJsonRetryTest.java
+?? Front/AGENTS.md
+?? Front/src/components/layout/AccountMenu.vue
+?? Front/src/components/layout/MobileBottomNav.vue
+?? Front/src/components/layout/UserNavIcon.vue
+?? Front/src/components/layout/UserSidebar.vue
+?? Front/src/components/layout/userNav.ts
+?? Front/src/composables/__tests__/useInterviewQuota.test.ts
+?? Front/src/features/dashboard/LearningOverview.vue
+?? Front/src/features/dashboard/RecentActivityCard.vue
+?? Front/src/features/dashboard/__tests__/
+?? Front/src/layouts/__tests__/
+?? Front/src/pages/app/InterviewChatPage.test.ts
+?? Front/src/pages/app/InterviewPrecheckPage.test.ts
+?? Front/src/pages/app/InterviewReportPage.test.ts
+?? Front/src/pages/app/InterviewSetupPage.test.ts
+?? Front/src/pages/app/MistakeBookPage.test.ts
+?? Front/src/pages/app/PracticeDetailPage.test.ts
+?? Front/src/pages/app/PracticeListPage.router.test.ts
+?? Front/src/pages/app/PracticeListPage.test.ts
+?? Front/src/pages/app/ResumeOptimizerPage.test.ts
+?? Front/src/utils/__tests__/practiceReturn.test.ts
+?? Front/src/utils/__tests__/resumeAdoption.test.ts
+?? Front/src/utils/resumeAdoption.ts
+?? docs/UI/UIX-01-A/
+?? docs/UI/UIX-01-B/
+?? "docs/UI/面试达人 · 全站 UIUX 设计改造与演进方案.md"
+?? docs/技术文档/面试达人-UIUX双Agent任务清单与提示词.md
+?? docs/技术文档/面试达人-UIX-02正式前端与真实后端联调任务清单及提示词.md
+?? docs/技术文档/面试达人-UIX02-DEP-01-答题快照字段迁移与部署验证说明.md
+?? docs/技术文档/面试达人-前端Agent返修与续开发任务清单.md
+?? docs/技术文档/面试达人-后端Agent返修与续开发任务清单.md
+?? docs/测试文档/UIX-01-A/
+?? docs/测试文档/UIX-01-B/
+?? docs/测试文档/UIX-02/
+?? docs/测试文档/面试达人-UIX-01-A复审返修记录-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01-A实施交接记录-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01-A第三轮返修记录-N01-R1-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01-A第二轮返修记录-N01-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01双Agent原型审查与实施前返修清单-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01双Agent实施复审报告-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01双Agent第三轮返修复审报告-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01双Agent第二轮返修复审报告-2026-12-18.md
+?? docs/测试文档/面试达人-UIX-01第四轮返修复审与前端验收报告-2026-12-18.md
+?? docs/测试文档/面试达人-V1.1至V1.3-Q01与Q04第三轮复审返修报告-2026-12-17.md
+?? docs/测试文档/面试达人-V1.1至V1.3-Q01至Q08第三轮独立复审报告-2026-12-16.md
+?? docs/测试文档/面试达人-V1.1至V1.3-R01至R10第二轮独立复验报告-2026-12-16.md
+?? docs/测试文档/面试达人-V1.1至V1.3-R01至R10缺陷修复报告-2026-12-16.md
+?? docs/测试文档/面试达人-V1.1至V1.3-第二轮返修Q01至Q08修复报告-2026-12-16.md
+?? docs/测试文档/面试达人-V1.1至V1.3双Agent返修复审报告-2026-12-16.md
+?? docs/测试文档/面试达人-V1.1至V1.3最终验收阶段报告-2026-12-17.md
+?? sql/2026-12-16_create_knowledge_point_and_learning_tables_compat.sql
+?? sql/2026-12-16_resume_daily_quota_ledger.sql
+?? sql/2026-12-16_resume_daily_quota_ledger_rollback.sql
+?? sql/2026-12-16_resume_quota_compensation_fact.sql
+?? sql/2026-12-16_resume_quota_compensation_fact_rollback.sql
+?? sql/2026-12-16_resume_quota_operation.sql
+?? sql/2026-12-16_resume_quota_operation_rollback.sql
+?? sql/2026-12-17_dashboard_resume_quota_readonly_diagnosis.sql
+?? test-scripts/uix01a-uiux-browser-check.mjs
+?? 启动面试达人前端页面开发.miora
+5ea5da1c0a9d4c31edc7bd50d86dc56ab65077eb16aaedb793c189645f4f0ecf *Front/dist/index.html
+c6945566f87de09098fcfe0e74b2ab13a810f896a1b51d896fc80259438fcf3f *Backend/target/interview-master-backend-0.0.1-SNAPSHOT.jar

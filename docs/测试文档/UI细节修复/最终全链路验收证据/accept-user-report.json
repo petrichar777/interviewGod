@@ -1,0 +1,437 @@
+{
+  "generatedAt": "2026-12-23T02:19:20.957Z",
+  "total": 27,
+  "passed": 25,
+  "results": [
+    {
+      "id": "CORE-01",
+      "name": "登录：真实 UI 登录成功并进入工作台，token 已签发",
+      "ok": true,
+      "detail": {
+        "path": "/app/dashboard",
+        "tokenLen": 36
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-11a",
+      "name": "个人数据：工作台展示真实用户与统计（无读取失败）",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n上午好，uiacc_user\n\n今天也一起进步吧 · 12 月",
+      "evidence": ""
+    },
+    {
+      "id": "UI-01",
+      "name": "帮助弹窗打开/关闭：侧栏与账户区位置稳定、滚动位置保持、滚动锁仅 body、ESC 恢复",
+      "ok": true,
+      "detail": {
+        "docH0": 1025,
+        "hsBefore": {
+          "asideTop": 0,
+          "asideBottom": 900,
+          "acctTop": 786,
+          "helpTop": 740,
+          "scrollY": 62,
+          "docH": 1025,
+          "htmlOverflow": "",
+          "bodyOverflow": "",
+          "bodyPadRight": "",
+          "scrollbarW": 15,
+          "inert": false
+        },
+        "hsOpen": {
+          "asideTop": 0,
+          "asideBottom": 900,
+          "acctTop": 786,
+          "helpTop": 740,
+          "scrollY": 62,
+          "docH": 1025,
+          "htmlOverflow": "",
+          "bodyOverflow": "hidden",
+          "bodyPadRight": "15px",
+          "scrollbarW": 0,
+          "inert": true
+        },
+        "hsClosed": {
+          "asideTop": 0,
+          "asideBottom": 900,
+          "acctTop": 786,
+          "helpTop": 740,
+          "scrollY": 62,
+          "docH": 1025,
+          "htmlOverflow": "",
+          "bodyOverflow": "",
+          "bodyPadRight": "",
+          "scrollbarW": 15,
+          "inert": false
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-02",
+      "name": "进入题库：真实模块列表加载（6 个模块，无读取失败）",
+      "ok": true,
+      "detail": {
+        "hasJava": true,
+        "hasPractice": true,
+        "count": 1
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-03",
+      "name": "完成答题：真实提交错答，返回判定与解析",
+      "ok": true,
+      "detail": {
+        "records": "1",
+        "textHead": "返回题库\nJava 基础\n单选题\n中等\n1\n/\n60\n已提交 · 可查看解析或继续\n更多\n回答错误，已自动加入错题本\n【Java 基础】第 1 题：以下关于该知识点的描述，哪一项是正确的？\n√\n正确选项 A\n✗\n干扰选项 B\nC\n干扰选项 C\nD\n干扰选项 D\n解析与知识点\n\n正"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-04",
+      "name": "错题自动收录：答错后落库 im_user_mistake 且错题页可见",
+      "ok": true,
+      "detail": {
+        "mistakes": "1"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-05",
+      "name": "查看错题：错题本展示刚收录的错题与统计",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n错题本\n\n共 1 道错题待复习 · 每张卡片主操作是「复习这道题」，解析、档案与移除收在「更多」里\n\n",
+      "evidence": ""
+    },
+    {
+      "id": "UI-02a",
+      "name": "真实配置页目标职级下拉：挂载 body、fixed、全部选项可见且末项可命中",
+      "ok": true,
+      "detail": {
+        "position": "fixed",
+        "parent": "BODY",
+        "top": 480,
+        "bottom": 714,
+        "vh": 900,
+        "opts": [
+          {
+            "t": "实习",
+            "top": 487,
+            "bottom": 531
+          },
+          {
+            "t": "初级",
+            "top": 531,
+            "bottom": 575
+          },
+          {
+            "t": "中级",
+            "top": 575,
+            "bottom": 619
+          },
+          {
+            "t": "高级",
+            "top": 619,
+            "bottom": 663
+          },
+          {
+            "t": "专家",
+            "top": 663,
+            "bottom": 707
+          }
+        ],
+        "lastHit": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-02b",
+      "name": "真实配置页面试轮次下拉：打开、选项完整、点击可选",
+      "ok": true,
+      "detail": {
+        "count": 5,
+        "lastText": "HR 面",
+        "lastHit": true
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-06a",
+      "name": "进入模拟面试：真实三步配置 + 简历上传解析 + 创建会话进入预检",
+      "ok": true,
+      "detail": {
+        "sessionId": 1,
+        "resumeUploaded": true,
+        "uploadStatus": [
+          "简历优化",
+          "简历",
+          "简历追问项目细节。"
+        ]
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-06b",
+      "name": "跳过预检进入对话页，会话额度仅扣减 1（6→5）",
+      "ok": true,
+      "detail": {
+        "sessionId": 1,
+        "quotaBefore": 6,
+        "quotaAfter": 5
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-03a",
+      "name": "对话区 1440：顶栏/消息/输入区 1080 对齐、无横向溢出",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "headerW": 1080,
+        "mainW": 1080,
+        "footerW": 1080,
+        "inputH": 56,
+        "bubbles": [
+          {
+            "user": false,
+            "w": 900,
+            "l": 260,
+            "r": 1160
+          }
+        ],
+        "docScrollW": 1440
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04a",
+      "name": "输入框空闲高度约 56px",
+      "ok": true,
+      "detail": {
+        "inputH": 56
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04b",
+      "name": "输入框聚焦展开 ≥112px",
+      "ok": true,
+      "detail": {
+        "focusH": 112
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-07a",
+      "name": "第 1 轮真实 SSE 流式回答：真后端返回点评+追问并渲染、落库用户/助手各 1 条",
+      "ok": true,
+      "detail": {
+        "turn1Ok": true,
+        "uiAfter1": {
+          "hasReviewToggle": true,
+          "hasNext": true,
+          "hasBadge": true,
+          "ta": ""
+        },
+        "reviewExpanded": true,
+        "dbAfter1": {
+          "user": "1",
+          "ai": "2",
+          "turn1User": "1"
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-07b",
+      "name": "第 2 轮多轮对话：用户与助手消息继续落库，轮次递增",
+      "ok": true,
+      "detail": {
+        "user": "2",
+        "ai": "3",
+        "turns": "1,2,3"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04c",
+      "name": "中文输入法组合输入期间 Enter 不误发送",
+      "ok": true,
+      "detail": {
+        "beforeImeCount": 2,
+        "afterImeCount": 2,
+        "imeVal": "候选词已确认"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04d",
+      "name": "Shift+Enter 换行不发送",
+      "ok": true,
+      "detail": {
+        "users": 2,
+        "value": "第一行\n"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04e",
+      "name": "清空失焦恢复紧凑 56px",
+      "ok": true,
+      "detail": {
+        "idleH": 56
+      },
+      "evidence": ""
+    },
+    {
+      "id": "UI-04f",
+      "name": "查看历史消息时聚焦展开输入框，不强制拉回底部",
+      "ok": true,
+      "detail": {
+        "hist": {
+          "before": 88,
+          "sh": 859,
+          "ch": 682
+        },
+        "histAfter": {
+          "top": 88,
+          "h": 112,
+          "sh": 859,
+          "ch": 626
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "FAIL-01",
+      "name": "受控发送失败（网络层）：回答气泡保留、出现「点击重试」、输入框清空（方案 A）、数据库未新增消息",
+      "ok": true,
+      "detail": {
+        "failState": {
+          "failText": true,
+          "hasRetry": true,
+          "userBubble": 1,
+          "ta": "",
+          "users": 3
+        },
+        "beforeFail": {
+          "user": 2,
+          "ai": 3,
+          "quota": 5,
+          "sessions": 1
+        },
+        "dbDuringFail": {
+          "user": 2,
+          "ai": 3
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "FAIL-02",
+      "name": "点击重试成功：不重复生成用户消息、不重复扣额度、不错误增加轮次",
+      "ok": true,
+      "detail": {
+        "beforeFail": {
+          "user": 2,
+          "ai": 3,
+          "quota": 5,
+          "sessions": 1
+        },
+        "dbDuringFail": {
+          "user": 2,
+          "ai": 3
+        },
+        "dbAfterRetry": {
+          "user": 3,
+          "ai": 4,
+          "userAnswer3": 1,
+          "turns": "1,2,3,4",
+          "quota": 5,
+          "sessions": 1
+        },
+        "uiAfterRetry": {
+          "users": 3,
+          "answer3Bubbles": 1,
+          "hasRetry": false
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-08a",
+      "name": "结束面试：二次确认弹窗、真实 /finish 成功并进入结束态/评估",
+      "ok": true,
+      "detail": {
+        "confirmVisible": true,
+        "afterEnd": {
+          "path": "/app/interview/1",
+          "text": "Java 后端开发工程师 - 模拟面试\n引导模式\n本场作答 3 轮\n面试已结束\n面试信息\n查看评估\n专家 · 一面 · 综合能力模拟面试（引导风格）· 约 6 轮\n\n你好，我是本场模拟面试官，今天按综合能力引导式流程和你交流，共约 5 轮。我们将围绕项目经历、技术深度与系统设计逐步展开。第一问：请先介绍一段你最有代表性的项目经历，并说明你承担的核心职责。\n\nU\n我负责订单中心查询链路改造，通过覆盖索引与分页优化，将平均响应时间从 800ms 降到 180ms，并补充了慢查询监控。\n下一问\n\n请结合你自己的项目，说明「MySQL 索引与事务」的实现方式、依据及适用边界。\n\n本轮点评\n答得不错\n收",
+          "evaluating": false,
+          "hasReportBtn": true
+        },
+        "sessionRow": "1\tEVALUATING\tSET"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-08b",
+      "name": "报告生成：真实结束后面评估落库，报告页展示总分与维度（模型为本地兼容桩）",
+      "ok": false,
+      "detail": {
+        "evaluated": true,
+        "reportHasScore": true,
+        "reportHasDims": false,
+        "head": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n面试记录\n\n共 1 次面试记录 · 点开任意一场查看完整评估与改进建议\n\n全部\n综合面试\n算法面试\n\n累计面试 · 全部面试\n\n1 次\n\n其中已评估 1 次\n\n平均得分 · 已评估场次\n\n71 分\n\n基于 1 场已评估面试\n\n最高得分 · 已评估场次\n\n71 分"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-09",
+      "name": "查看历史报告：报告列表出现本场记录并可打开详情",
+      "ok": true,
+      "detail": {
+        "hasHistory": true,
+        "listHead": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n面试记录\n\n共 1 次面试记录 · 点开任意一场查看完整评估与"
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-10",
+      "name": "使用简历优化：真实上传文本→异步任务→结果展示（逐段建议/改写，模型为本地兼容桩）",
+      "ok": false,
+      "detail": {
+        "resumeState": {
+          "len": 489,
+          "has76": true,
+          "hasSection": false,
+          "hasAdopt": true,
+          "hasError": false,
+          "head": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n简历优化\n今日剩余 4 次\n历史版本（1）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n综合评分\n岗位匹配 2\n返回修改简历\n开始逐段优化\n76\n/ 100\n良好\n简历综合评分\n\n简历主线清晰，项目描述具体；建议补充量化结果并强化岗位关键词。\n\n完整性 19\n关键词匹配 18\n结构清晰度 20\n表达量化度 19\n完整性\n19 /25\n\n关键模块齐全，教育背景与技能可再提炼。\n\n关键词匹配\n18 /25\n\n核心技术关键词覆盖较好，可补充岗位要求术语。\n\n结构清晰度\n20 /25\n\n层次分明，建议项目部分按 STAR 组织。\n"
+        },
+        "resumeRow": "1",
+        "resumeQuotaBefore": {
+          "remainingResumeOptimizations": 5,
+          "maxResumeOptimizations": 5,
+          "baseRemaining": 5,
+          "extraRemaining": 0,
+          "totalRemaining": 5
+        }
+      },
+      "evidence": ""
+    },
+    {
+      "id": "CORE-11b",
+      "name": "查看个人数据：工作台统计与真实接口一致（已刷题数/额度），无读取失败",
+      "ok": true,
+      "detail": {
+        "meDone": 1,
+        "quota": 5,
+        "dashHead": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuiacc_user\n普通用户 · uiacc_user@example.com\n收起侧边栏\n上午好，uiacc_user\n\n今天也一起进步吧 · 12 月 23 日 周三\n\n刚完成的面试可以复盘一下 71 分\n\nJava 后端开发工程"
+      },
+      "evidence": ""
+    }
+  ]
+}

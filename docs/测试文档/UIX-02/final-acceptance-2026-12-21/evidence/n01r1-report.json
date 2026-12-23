@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-21T02:37:13.170Z",
+  "mode": "Vite dev + 真实后端 8084 + 真实 Chrome CDP；使用 Fetch 挂起真实请求制造可控时序（仅本地测试环境）",
+  "restoredFavoriteStatus": 200,
+  "total": 9,
+  "passed": 9,
+  "results": [
+    {
+      "name": "前置：uixacc_user UI 登录成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "前置：隔离测试账号收藏数量为 1（越界页 3 必然越界）",
+      "ok": true,
+      "detail": "favCount=1"
+    },
+    {
+      "name": "REG-03(停留收藏)：越界 favoritePage=3 自动校正为 1 并展示收藏题",
+      "ok": true,
+      "detail": "search=?view=favorites&favoritePage=1 calls=[\"page=3&size=10\",\"page=1&size=10\"]"
+    },
+    {
+      "name": "REG-03(N01-R1)：越界收藏请求挂起期间切搜索，旧响应返回后 URL 仍为 view=search 不被拉回",
+      "ok": true,
+      "detail": "held=1 released=1 before=?view=search after=?view=search"
+    },
+    {
+      "name": "REG-03(N01-R1)：旧响应返回后不补发越界校正请求、搜索视图保持可用",
+      "ok": true,
+      "detail": "favCalls=[\"page=3&size=10\"] input=true"
+    },
+    {
+      "name": "REG-03(N01-R1)：越界收藏挂起期间切全部题库，旧响应返回后仍停留全部题库",
+      "ok": true,
+      "detail": "held=1 after=/app/practice"
+    },
+    {
+      "name": "REG-03(取消最后一项收藏)：DELETE 挂起期间切全部题库，待删除完成后仍停留全部题库不回收藏视图",
+      "ok": true,
+      "detail": "held=1 released=1 pending=/app/practice final=/app/practice dt=480ms"
+    },
+    {
+      "name": "REG-03(取消最后一项收藏)：切换后不再补发收藏刷新请求覆盖当前视图",
+      "ok": true,
+      "detail": "seq=[\"DELETE /api/practice/favorites/1 @4ms\",\"OPTIONS /api/practice/favorites/1 @4ms\"]"
+    },
+    {
+      "name": "REG-03(取消最后一项收藏)：删除请求确已发出且列表切回全部题库",
+      "ok": true,
+      "detail": "seq=[\"DELETE /api/practice/favorites/1 @4ms\",\"OPTIONS /api/practice/favorites/1 @4ms\"]"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-21T10:59:00",
+  "mode": "隔离库 interviewmaster_dev + 本地 Redis，8084 隔离后端；无 AI 调用；仅保留摘要",
+  "checks": {
+    "unauthenticated": {
+      "analytics_summary": {
+        "httpStatus": 401,
+        "body": "{\"code\":401,\"data\":null,\"message\":\"未登录\"}"
+      },
+      "auth_register": {
+        "httpStatus": 401,
+        "body": "{\"code\":401,\"data\":null,\"message\":\"未登录\"}"
+      },
+      "users_list": {
+        "httpStatus": 401,
+        "body": "{\"code\":401,\"data\":null,\"message\":\"未登录\"}"
+      },
+      "noProbeUserCreated": true,
+      "passed": true
+    },
+    "normal_user_analytics_summary": {
+      "httpStatus": 403,
+      "body": "{\"code\":403,\"data\":null,\"message\":\"无权限\"}",
+      "passed": true
+    },
+    "normal_user_register_admin": {
+      "httpStatus": 403,
+      "body": "{\"code\":403,\"data\":null,\"message\":\"无权限\"}",
+      "probeUserRows": "0",
+      "passed": true
+    },
+    "normal_user_all_admin_endpoints": {
+      "total": 33,
+      "all403": true,
+      "failures": []
+    },
+    "admin_analytics_summary": {
+      "httpStatus": 200,
+      "code": 0,
+      "hasData": true,
+      "passed": true
+    },
+    "admin_other_admin_endpoints": {
+      "/api/admin/users?page=1&size=10": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      },
+      "/api/admin/directions": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      },
+      "/api/admin/categories": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      },
+      "/api/admin/modules": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      },
+      "/api/admin/questions?page=1&size=10": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      },
+      "/api/admin/questions/drafts?page=1&size=10": {
+        "httpStatus": 200,
+        "code": 0,
+        "ok": true
+      }
+    },
+    "admin_register_admin": {
+      "httpStatus": 200,
+      "code": 0,
+      "createdUserId": 246,
+      "createdRole": "ADMIN",
+      "passed": true
+    }
+  },
+  "cleanup": {
+    "restoredNormalUser243": true,
+    "restoredAdmin245": true,
+    "tempAdminDeleted": true,
+    "probeUsersRemaining": "0"
+  },
+  "defectIds": [
+    "UIX02-SEC-01",
+    "UIX02-SEC-02"
+  ],
+  "fixSummary": "新增 SaInterceptor 对 /api/admin/** 统一校验 ADMIN 角色；AdminService.registerAdmin/analyticsSummary 增加服务层 assertAdmin；AdminController 两个端点传递登录用户并显式 @SaCheckRole('ADMIN')"
+}

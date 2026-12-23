@@ -1,0 +1,35 @@
+# 源码与构建产物清单
+
+## Git 基线
+branch: master
+HEAD:   7eb4010ebfb9ff5c4ba1eed85d5295d19bab4da6
+HEAD commit time: 2026-12-14 14:18:02 +0800 chore: 补超时幂等用例，并清除仓库内明文凭据
+工作区未提交变更条目数: 188  （其中已跟踪修改 71，未跟踪 117）
+
+## 本轮修复/新增文件
+Backend/src/main/java/com/interviewmaster/backend/service/ai/AiModelTransport.java           dfc7cbec77365977df02a6b6d6d0c9aa95c2d455e9feaf13f63a202f88a99818
+Backend/src/test/java/com/interviewmaster/backend/service/ai/AiModelTransportWiringTest.java ec1eb1ebac9f8225f7847e614c624d56c36bfc33377732879971dc54f1bfc10a
+test-scripts/final-release-regression.mjs                                                    a607d2e1f1c6b997f1fc2e5d92a7a069fb531b6868cf239dd5ad64e066fae156
+
+## 后端构建产物
+-rw-r--r-- 1 wang 197121 71929927 2026-12-23 10:48:04.074980900 +0800 Backend/target/interview-master-backend-0.0.1-SNAPSHOT.jar
+73b4b2c2dcedddd5026556c920ad15a261430f2c680cc3f3b85e689e4c8076f4 *Backend/target/interview-master-backend-0.0.1-SNAPSHOT.jar
+
+## 运行中的后端进程（当前源码 JAR）
+java -jar Backend/target/interview-master-backend-0.0.1-SNAPSHOT.jar --server.port=8084 --spring.datasource.url=jdbc:mysql://127.0.0.1:3307/interviewmaster_acceptance... --spring.data.redis.database=9 --deepseek/zhipu.base-url=http://127.0.0.1:19090
+2026-12-23T10:48:57.938+08:00  INFO 36128 --- [interview-master-backend] [           main] c.i.b.InterviewMasterBackendApplication  : Started InterviewMasterBackendApplication in 7.608 seconds (process running for 8.315)
+
+## 运行时版本
+java version "17.0.15" 2025-04-15 LTS
+Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)
+v22.23.4
+
+## 前端构建（隔离输出目录，避免清理仓库内既有 dist 产物）
+命令: npx vite build --outDir C:/Users/wang/AppData/Local/Temp/front-build-verify --emptyOutDir
+
+[32m✓ built in 2.36s[39m
+vue-tsc -b 类型检查: 通过（npm run build 中 vue-tsc 阶段无报错）
+
+## 前端单元测试
+[2m Test Files [22m [1m[32m41 passed[39m[22m[90m (41)[39m
+[2m      Tests [22m [1m[32m364 passed[39m[22m[90m (364)[39m

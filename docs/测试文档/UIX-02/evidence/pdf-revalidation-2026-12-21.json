@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-21T09:43:32",
+  "mode": "隔离库 interviewmaster_dev（本地 phpstudy MySQL 5.7.26）+ 本地 Redis，8084 隔离后端；pypdf 校验；仅保留摘要，PDF 大文件未入库",
+  "checks": {
+    "pdf_500112_empty_dimension": {
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "contentDisposition": "attachment; filename=\"interview-report.pdf\"",
+      "sessionId": 500112,
+      "bytes": 10140407,
+      "pages": 2,
+      "sha256Prefix": "c0474c8f731f8dd6",
+      "pdfHeader": "%PDF-",
+      "textSample": "面试评估报告 Java 后端工程师 - 模拟面试 | 综合面试 · 引导式 | 2026-12-18 35 / 100 (需努力) 小周你好，这轮面试里你把自我介绍交代得干净利落，技术栈也和岗位方向对得上，这一点我认可。但我问的 Re dis 在这个订单查询服务里承担什么角色、为什么这样设计、背后机制是什么，你没有正面回答，整场下来我拿不 到任何能判断你技术深度的信息，这一点比较可惜。后面如果还有机会，请先把项目讲透、把机制讲清，再谈广度 。 各维度得分 岗位匹配度 10/20 你自述的订单中心查询链路重构经历与 ",
+      "textChecks": {
+        "header": true,
+        "title": true,
+        "totalScore": true,
+        "emptyDimensionUnknown": true,
+        "normalDimensions": true,
+        "noNullLiteral": true,
+        "noFakeZeroForEmptyDimension": true,
+        "commentKept": true,
+        "sectionsKept": true
+      },
+      "allPassed": true,
+      "dimensionLineSample": "技术深度 —/20 证据不足"
+    },
+    "pdf_500111_full_score": {
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "sessionId": 500111,
+      "bytes": 10140465,
+      "pages": 2,
+      "sha256Prefix": "bf7b7c7f48996c90",
+      "pdfHeader": "%PDF-",
+      "textSample": "面试评估报告 Java 后端工程师 - 模拟面试 | 综合面试 · 引导式 | 2026-12-18 64 / 100 (一般) 小周，你的自我介绍和项目概述很清晰，能把查询优化结果量化到 P95 220ms，这是加分项。但整场下来，你只讲 了做什么和结果如何，没有展开为什么这样做；在缓存一致性和索引设计的原理层面，也没有深入讨论。作为中级 候选人，这会让面试官难以判断你的技术判断力。 各维度得分 岗位匹配度 15/20 你做过的订单查询链路重构与岗位使用的 Spring Boot、MySQL、Redis 完全对口",
+      "textChecks": {
+        "header": true,
+        "title": true,
+        "totalScore": true,
+        "dimensions": true,
+        "noUnknownLabel": true,
+        "noNullLiteral": true
+      },
+      "allPassed": true
+    },
+    "pdf_500113_full_score": {
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "sessionId": 500113,
+      "bytes": 10141915,
+      "pages": 2,
+      "sha256Prefix": "ed83fc6b089a2bc4",
+      "pdfHeader": "%PDF-",
+      "textSample": "面试评估报告 Java 后端工程师 - 模拟面试 | 综合面试 · 引导式 | 2026-12-18 57 / 100 (需努力) 小周，你的回答方向是对的，订单查询链路、MySQL 索引、Redis 缓存的组合与 Java 后端岗位匹配，800ms 降到 P95 220ms 这个结果也很有说服力。但你几乎每轮都用一句话概括结论，没有展开，尤其是第 2 轮我问的“为什 么不用本地缓存、一致性怎么保证、如何取舍”，你没有正面回答。另外，你口述的 3 年经验与简历上 2023.07 —2024.06 的实习经历不一致，",
+      "textChecks": {
+        "header": true,
+        "title": true,
+        "totalScore": true,
+        "dimensions": true,
+        "noUnknownLabel": true,
+        "noNullLiteral": true
+      },
+      "allPassed": true
+    },
+    "pdf_unauthenticated": {
+      "httpStatus": 401,
+      "body": "{\"code\":401,\"data\":null,\"message\":\"未登录\"}",
+      "passed": true
+    },
+    "pdf_other_user_forbidden": {
+      "httpStatus": 403,
+      "body": "{\"code\":403,\"data\":null,\"message\":\"无权查看该面试记录\"}",
+      "passed": true
+    }
+  },
+  "restoredTestAccount": true,
+  "tempUserCleaned": true,
+  "isolatedDbColumnCheck": {
+    "table": "im_practice_record",
+    "columns": [
+      {
+        "name": "analysis_snapshot",
+        "type": "longtext",
+        "nullable": "YES"
+      },
+      {
+        "name": "tags_snapshot",
+        "type": "longtext",
+        "nullable": "YES"
+      },
+      {
+        "name": "mode_snapshot",
+        "type": "varchar(16)",
+        "nullable": "YES"
+      }
+    ],
+    "knowledgeTablesPresent": [
+      "im_knowledge_point",
+      "im_question_point"
+    ],
+    "mode": "只读查询；未执行 DDL"
+  },
+  "testAccountHandling": "仅隔离库 uix02_user 临时改密用于接口复测，结束已恢复原 password_hash/updated_at/last_login_at；临时越权测试账号已删除；无生产操作、无 AI 调用"
+}

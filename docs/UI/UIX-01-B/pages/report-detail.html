@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>B03 · 单场报告阅读（studio 专属工作区）· UIX-01-B 原型</title>
+<link rel="stylesheet" href="../shared.css" />
+<script src="../proto.js"></script>
+</head>
+<body class="has-bottom-nav" data-state="overview">
+<div class="bg-blobs"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <div id="shell-sidebar"></div>
+  <div class="main">
+    <div id="shell-topbar"></div>
+    <main class="page page-wide">
+
+      <!-- 单场报告头部：studio 布局保留 A 的侧栏/底栏，本页只负责页内标题与操作 -->
+      <div class="row between row-wrap ws-actions-row" style="gap:10px;margin-bottom:14px">
+        <div class="row" style="gap:8px;min-width:0;flex:1">
+          <button type="button" class="btn-icon" aria-label="返回面试记录" data-toast="原型：返回 /app/reports（保留列表筛选与页码）"><span id="ico-ws-back"></span></button>
+          <div style="min-width:0">
+            <h1 title="Java 后端开发工程师（实习） - 模拟面试" style="font-size:19px;font-weight:900;color:var(--gray-900);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Java 后端开发工程师（实习） - 模拟面试</h1>
+            <p class="hint">综合面试 · 引导式 · 2026-12-16 20:14 · 单场报告</p>
+          </div>
+        </div>
+        <div class="row ws-actions" style="gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" data-toast="原型：调用浏览器打印（保留版式，不改数据）"><span id="ico-print"></span><span class="btn-label">打印</span></button>
+          <button type="button" class="btn btn-soft-violet btn-sm" data-toast="原型：导出 PDF 报告（沿用现有下载接口）"><span id="ico-pdf"></span><span class="btn-label">导出 PDF</span></button>
+        </div>
+      </div>
+
+      <div class="ws-narrow">
+
+    <!-- 加载骨架 -->
+    <section id="sk-loading" class="hidden stack-16">
+      <div class="card card-raised" style="padding:24px"><div class="row" style="gap:20px"><div class="sk" style="width:112px;height:112px;border-radius:50%"></div><div class="grow"><div class="sk" style="width:55%;height:22px;margin-bottom:12px"></div><div class="row" style="gap:8px"><div class="sk" style="width:80px;height:26px;border-radius:999px"></div><div class="sk" style="width:70px;height:26px;border-radius:999px"></div><div class="sk" style="width:110px;height:26px;border-radius:999px"></div></div></div></div></div>
+      <div class="card"><div class="sk" style="width:30%;height:16px;margin-bottom:14px"></div><div class="sk" style="width:96%;height:12px;margin-bottom:8px"></div><div class="sk" style="width:88%;height:12px;margin-bottom:8px"></div><div class="sk" style="width:70%;height:12px"></div></div>
+      <div class="card"><div class="sk" style="width:30%;height:16px;margin-bottom:14px"></div><div class="sk" style="width:100%;height:10px;border-radius:99px;margin-bottom:14px"></div><div class="sk" style="width:100%;height:10px;border-radius:99px;margin-bottom:14px"></div><div class="sk" style="width:100%;height:10px;border-radius:99px"></div></div>
+    </section>
+
+    <!-- 加载失败 -->
+    <section id="sec-error" class="card card-raised hidden">
+      <div class="state-block">
+        <span class="ico-wrap" style="background:var(--red-50);color:var(--red-500)" id="ico-err-big"></span>
+        <h3>报告加载失败</h3>
+        <p>获取本场评估详情时网络异常，请稍后重试。你已完成的面试记录不会丢失。</p>
+        <div class="row" style="justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-toast="原型：重新加载本场报告">重试</button>
+          <button type="button" class="btn btn-ghost" data-toast="原型：返回面试记录列表">返回面试记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 整场未评估（40401） -->
+    <section id="sec-unevaluated" class="card card-raised hidden">
+      <div class="state-block">
+        <span class="ico-wrap" style="background:var(--amber-50);color:var(--amber-500)" id="ico-uneval"></span>
+        <h3>本场面试尚未生成评估报告</h3>
+        <p>整场尚未评估，暂无法查看维度、点评与参考表达。你可以回到面试对话页发起评估，或返回列表查看其他场次。</p>
+        <div class="row" style="justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-toast="原型：返回该场面试对话页生成评估">回到该场面试</button>
+          <button type="button" class="btn btn-ghost" data-toast="原型：返回面试记录列表">返回面试记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 报告正文 -->
+    <div id="sec-body" class="stack-16">
+
+      <!-- Hero -->
+      <section class="report-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="9"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="59" id="ring-progress"/>
+          </svg>
+          <div class="ring-center"><b style="color:#3b82f6" id="hero-score">82</b><span>/ 100</span></div>
+        </div>
+        <div>
+          <div class="row row-wrap" style="gap:6px;margin-bottom:8px">
+            <span class="chip chip-violet">综合面试</span>
+            <span class="chip chip-orange">引导式</span>
+            <span class="chip chip-gray" id="hero-date">2026-12-16</span>
+            <span class="chip chip-amber hidden" id="hero-retrain-badge">专项练习</span>
+            <span class="chip chip-blue hidden" id="hero-degraded-badge" style="background:var(--amber-50);color:var(--amber-700)">固定轮次</span>
+          </div>
+          <h1>Java 后端开发工程师（实习） - 模拟面试</h1>
+          <div class="hero-facts" id="hero-facts">
+            <span class="fact-pill">良好</span>
+            <span class="fact-pill">作答 <b style="color:var(--gray-900)">6</b> 轮</span>
+            <span class="fact-pill" id="fact-coverage">岗位能力覆盖 <b style="color:var(--emerald-600)">3 / 4</b> 项（75%）</span>
+            <span class="fact-pill" id="fact-completion">完成度 100%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 四视图标签 -->
+      <nav class="view-tabs" role="tablist" aria-label="报告视图">
+        <button type="button" role="tab" class="on" data-tab="overview" aria-selected="true">综合评估</button>
+        <button type="button" role="tab" data-tab="ability" aria-selected="false">能力分析 <span class="n" id="n-ability">4</span></button>
+        <button type="button" role="tab" data-tab="replay" aria-selected="false">面试回放</button>
+        <button type="button" role="tab" data-tab="plan" aria-selected="false">改进计划 <span class="n" id="n-plan">3</span></button>
+      </nav>
+
+      <!-- ============ 视图 1：综合评估 ============ -->
+      <section id="tab-overview" class="stack-16" role="tabpanel" aria-label="综合评估">
+        <!-- 降级说明 -->
+        <div class="alert alert-amber hidden" id="ov-degraded">
+          <span id="ico-ov-deg"></span>
+          <span><b>本场按固定轮次进行。</b>资料预检未完成或功能位未放开，本场按固定轮次进行；评分不参考岗位能力覆盖清单，覆盖率不参与本次结论。</span>
+        </div>
+        <!-- 专项未完成 -->
+        <div class="alert alert-amber hidden" id="ov-retrain">
+          <span id="ico-ov-retrain"></span>
+          <span><b>专项练习未完成。</b>本场为「MySQL 索引与事务」专项续练，已完成 2 / 3 轮，弱项覆盖未完成，评分仅代表当前 2 轮作答。</span>
+        </div>
+
+        <div class="card card-raised">
+          <h2 class="section-title" style="color:var(--sky-700)"><span id="ico-sum"></span>总体评价</h2>
+          <p style="margin-top:10px;font-size:13.5px;line-height:1.85;color:var(--gray-700);font-weight:500">整体表现稳健：基础概念回答准确，能在追问中回到真实项目和取舍理由；表达结构清晰，先给结论再展开。<br>主要短板在于量化结果与系统边界：项目收益有描述但缺少可核实的前后对比，高并发场景下的容量估算和降级方案展开不足。</p>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <div class="card" style="background:linear-gradient(160deg,#ecfdf5 0%,rgba(255,255,255,.92) 70%);border-color:var(--emerald-100)">
+            <h2 class="section-title" style="color:var(--emerald-600);font-size:14px"><span id="ico-good"></span>亮点</h2>
+            <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--gray-700);font-weight:500">能结合订单中心重构的真实经历说明索引设计依据，并主动提到慢查询定位过程；表达有结构，能先给结论再展开依据。</p>
+          </div>
+          <div class="card" style="background:linear-gradient(160deg,#fffbeb 0%,rgba(255,255,255,.92) 70%);border-color:var(--amber-100)">
+            <h2 class="section-title" style="color:var(--amber-600);font-size:14px"><span id="ico-improve"></span>改进方向</h2>
+            <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--gray-700);font-weight:500">补充可核实的量化结果（优化前后的耗时、QPS 或数据量级）；遇到“QPS 提升 10 倍”这类追问，先给容量估算思路与降级边界，再谈具体组件。</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <!-- 岗位能力覆盖 -->
+          <div class="card" id="ov-coverage" style="background:linear-gradient(160deg,#f0fdfa 0%,rgba(255,255,255,.92) 70%);border-color:var(--teal-100)">
+            <div class="row between">
+              <h2 class="section-title" style="color:var(--teal-700);font-size:14px"><span id="ico-cover"></span>岗位能力覆盖</h2>
+              <span class="chip chip-teal">覆盖率 75%</span>
+            </div>
+            <div class="progress teal" style="margin:12px 0 14px"><i style="width:75%"></i></div>
+            <div>
+              <div class="cover-row"><span class="cover-dot on"></span><div class="grow"><p style="font-size:12.5px;font-weight:800;color:var(--gray-700)">Java 基础与集合</p><p style="font-size:11.5px;color:var(--gray-500);margin-top:2px;font-weight:600">第 2 轮 · 能说明集合选型与扩容的影响</p></div></div>
+              <div class="cover-row"><span class="cover-dot on"></span><div class="grow"><p style="font-size:12.5px;font-weight:800;color:var(--gray-700)">MySQL 索引与事务</p><p style="font-size:11.5px;color:var(--gray-500);margin-top:2px;font-weight:600">第 3 轮 · 联合索引顺序与最左前缀解释清晰</p></div></div>
+              <div class="cover-row"><span class="cover-dot on"></span><div class="grow"><p style="font-size:12.5px;font-weight:800;color:var(--gray-700)">Redis 缓存设计</p><p style="font-size:11.5px;color:var(--gray-500);margin-top:2px;font-weight:600">第 4 轮 · 能说出缓存穿透与过期策略的基本做法</p></div></div>
+              <div class="cover-row"><span class="cover-dot off"></span><div class="grow"><p style="font-size:12.5px;font-weight:800;color:var(--gray-500)">分布式与高并发</p><p style="font-size:11.5px;color:var(--gray-400);margin-top:2px;font-weight:700">本场未覆盖到</p></div></div>
+            </div>
+            <p class="hint" style="margin-top:10px">覆盖率低的项说明面试没有问到或你没展开，建议下次面试前主动准备。</p>
+          </div>
+
+          <!-- 反问环节 -->
+          <div class="card" style="background:linear-gradient(160deg,#f0f9ff 0%,rgba(255,255,255,.92) 70%);border-color:var(--sky-100)">
+            <h2 class="section-title" style="color:var(--sky-700);font-size:14px"><span id="ico-reverse"></span>反问环节 <span class="chip chip-sky" style="margin-left:4px">不计入总分</span></h2>
+            <p style="margin-top:10px;font-size:13px;font-weight:800;color:var(--gray-700)">“团队目前的技术挑战是什么，新人大概多久能独立负责模块？”</p>
+            <p style="margin-top:6px;font-size:12.5px;line-height:1.75;color:var(--gray-600);font-weight:500"><b style="color:var(--gray-500)">面试官：</b>目前主要是老系统拆分和监控补齐，新人一般 1–2 个月可以独立负责一个子模块。</p>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--sky-100)">
+              <p style="color:var(--amber-500);font-size:14px;letter-spacing:2px">★★★★☆</p>
+              <p style="margin-top:4px;font-size:12px;line-height:1.65;color:var(--gray-600);font-weight:600">问题与岗位成长相关，能体现入职后的预期管理；如果能追问到团队协作或评价标准会更完整。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <!-- 面试事实 -->
+          <div class="card">
+            <h2 class="section-title" style="font-size:14px"><span id="ico-fact"></span>本场事实</h2>
+            <div class="summary-list" style="margin-top:6px">
+              <div class="summary-row"><div class="k" style="flex-basis:76px">轮次</div><div class="v">作答 6 轮 · 计划 6 轮 · 完成度 100%</div></div>
+              <div class="summary-row"><div class="k" style="flex-basis:76px">答题节奏</div><div class="v" style="font-weight:600;color:var(--gray-600)">第 1 轮 82 秒 · 第 2 轮 64 秒 · 第 3 轮 97 秒 · 第 4 轮 58 秒 · 第 5 轮 73 秒 · 第 6 轮 41 秒 <span class="chip chip-indigo" style="background:var(--indigo-50);color:var(--indigo-500);margin-left:4px">不计入总分</span></div></div>
+              <div class="summary-row"><div class="k" style="flex-basis:76px">训练辅助</div><div class="v" style="font-weight:600;color:var(--gray-600)">使用提示 1 次、跳过 0 次；使用过辅助的轮次评级上限为「待改进」，辅助记录本身不计入总分。</div></div>
+            </div>
+          </div>
+          <!-- 由本场衍生 -->
+          <div class="card" style="background:linear-gradient(160deg,#fff7ed 0%,rgba(255,255,255,.92) 70%);border-color:var(--orange-100)">
+            <h2 class="section-title" style="color:var(--orange-600);font-size:14px"><span id="ico-derived"></span>由本场衍生</h2>
+            <p class="hint" style="margin-top:4px">从本场弱项发起的专项续练单独展示，不与全场次混排。</p>
+            <button type="button" class="row between" style="width:100%;margin-top:12px;border:1px solid #fff;background:rgba(255,255,255,.9);border-radius:14px;padding:11px 12px;text-align:left" data-toast="原型：打开衍生专项报告">
+              <span style="font-size:12.5px;font-weight:800;color:var(--gray-700)">专项练习 · MySQL 索引与事务</span>
+              <span class="chip chip-orange">3 轮 · 71 分</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 2：能力分析 ============ -->
+      <section id="tab-ability" class="hidden stack-12" role="tabpanel" aria-label="能力分析">
+        <div class="alert alert-gray">
+          <span id="ico-rule"></span>
+          <span><b>评分口径：</b>评分依据来自本场真实作答；证据不足的维度留空，不生成无依据的参考答法。点击证据可跳到「面试回放」对应轮次。</span>
+        </div>
+
+        <!-- 专业知识 -->
+        <div class="dim-card">
+          <div class="d-head"><span class="d-name">专业知识</span><span class="d-score" style="color:var(--gray-800)">32 <small>/ 40</small></span></div>
+          <div class="progress" style="margin-top:8px"><i style="width:80%;background:var(--emerald-500)"></i></div>
+          <p class="d-comment">基础概念准确，能区分聚簇索引与二级索引的回表过程；对缓存一致性只提到删除缓存，缺少延迟双删或版本号的取舍说明。</p>
+          <div class="ev-chips">
+            <button type="button" class="ev-chip" data-jump="2"><span class="q">第 2 轮 · “等值列在前、范围列在后，避免索引失效”</span></button>
+            <button type="button" class="ev-chip" data-jump="3"><span class="q">第 3 轮 · “先用布隆过滤器挡住不存在的 key”</span></button>
+          </div>
+        </div>
+
+        <!-- 项目经历 -->
+        <div class="dim-card">
+          <div class="d-head"><span class="d-name">项目经历</span><span class="d-score" style="color:var(--gray-800)">26 <small>/ 35</small></span></div>
+          <div class="progress" style="margin-top:8px"><i style="width:74%;background:var(--amber-500)"></i></div>
+          <p class="d-comment">能讲清职责边界与排查路径，但收益缺少前后对比数据；被追问“QPS 提升 10 倍怎么办”时，容量估算和降级顺序没有展开。</p>
+          <div class="ev-chips">
+            <button type="button" class="ev-chip" data-jump="1"><span class="q">第 1 轮 · “我负责查询链路改造和慢 SQL 优化”</span></button>
+            <button type="button" class="ev-chip" data-jump="4"><span class="q">第 4 轮 · “大概快了一些，具体数字记不清了”</span></button>
+          </div>
+        </div>
+
+        <!-- 沟通表达 -->
+        <div class="dim-card">
+          <div class="d-head"><span class="d-name">沟通表达</span><span class="d-score" style="color:var(--gray-800)">24 <small>/ 25</small></span></div>
+          <div class="progress" style="margin-top:8px"><i style="width:96%;background:var(--emerald-500)"></i></div>
+          <p class="d-comment">回答有结构，先给结论再展开依据，术语使用准确；遇到不确定的问题会明确说明边界，而不是含糊带过。</p>
+          <div class="ev-chips">
+            <button type="button" class="ev-chip" data-jump="1"><span class="q">第 1 轮 · “先结论：我主要负责查询链路……”</span></button>
+          </div>
+        </div>
+
+        <!-- 证据不足 -->
+        <div class="dim-card" style="background:var(--gray-50);border-style:dashed">
+          <div class="d-head"><span class="d-name" style="color:var(--gray-500)">系统设计</span><span class="d-score" style="color:var(--gray-400)">证据不足，未给分</span></div>
+          <p class="d-comment">本场未展开到系统设计层面的作答，未给出评分；该维度不会生成参考答法。</p>
+        </div>
+      </section>
+
+      <!-- ============ 视图 3：面试回放 ============ -->
+      <section id="tab-replay" class="hidden" role="tabpanel" aria-label="面试回放">
+        <div class="row row-wrap between" style="margin-bottom:10px;gap:8px">
+          <div class="row row-wrap" style="gap:6px">
+            <span class="chip chip-violet">综合面试</span>
+            <span class="chip chip-orange">引导式</span>
+            <span class="chip chip-gray">6 轮</span>
+            <span class="chip chip-gray">回放仅用于复盘</span>
+          </div>
+          <span class="hint">逐轮点评代表当轮表现，不计入总分汇总</span>
+        </div>
+
+        <div class="replay-shell" id="replay-shell">
+          <div class="replay-list" id="replay-list"></div>
+        </div>
+        <div class="card hidden" id="replay-empty" style="text-align:center;padding:42px 20px">
+          <span class="ico-wrap" style="background:var(--gray-100);color:var(--gray-400)" id="ico-replay-empty"></span>
+          <h3 style="font-size:15px;font-weight:900;color:var(--gray-700);margin-bottom:6px">该面试暂无对话记录</h3>
+          <p class="hint">旧场次可能未保存逐条消息，报告中的维度与点评仍然有效。</p>
+        </div>
+      </section>
+
+      <!-- ============ 视图 4：改进计划 ============ -->
+      <section id="tab-plan" class="hidden stack-16" role="tabpanel" aria-label="改进计划">
+        <div class="card card-raised">
+          <h2 class="section-title"><span id="ico-plan-1"></span>优先改进</h2>
+          <div class="stack-12" style="margin-top:12px">
+            <div class="plan-item" style="border-color:var(--amber-100);background:var(--amber-50)">
+              <div class="p-head">
+                <span class="p-title"><span class="plan-num" style="background:var(--amber-100);color:var(--amber-700)">1</span>把量化结果说清楚</span>
+                <span class="chip chip-amber">项目经历</span>
+              </div>
+              <p style="margin-top:8px;font-size:12.5px;line-height:1.75;color:var(--gray-600);font-weight:600">准备 2–3 个可核实的数字：优化前后的平均耗时、数据量级或并发量，并说明你是如何测量和定位的。记不清时给出估算口径，不要含糊带过。</p>
+            </div>
+            <div class="plan-item" style="border-color:var(--sky-100);background:var(--sky-50)">
+              <div class="p-head">
+                <span class="p-title"><span class="plan-num" style="background:var(--sky-100);color:var(--sky-700)">2</span>补足系统设计的边界条件</span>
+                <span class="chip chip-sky">系统设计</span>
+              </div>
+              <p style="margin-top:8px;font-size:12.5px;line-height:1.75;color:var(--gray-600);font-weight:600">面对流量放大类追问，先给容量估算和瓶颈判断，再谈缓存、限流、降级与数据一致性的处理顺序，并明确哪些做法不适合当前阶段。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <div class="card" style="background:linear-gradient(160deg,#f5f3ff 0%,rgba(255,255,255,.92) 70%);border-color:var(--violet-100)">
+            <h2 class="section-title" style="color:var(--violet-600);font-size:14px"><span id="ico-plan-2"></span>学习建议</h2>
+            <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--gray-700);font-weight:500">先补齐“高并发场景下 Redis 与数据库的一致性取舍”，再练 2 道系统设计口述题；每题限时 2 分钟，强制包含容量估算与降级顺序。</p>
+          </div>
+          <div class="card" style="background:linear-gradient(160deg,#f0fdfa 0%,rgba(255,255,255,.92) 70%);border-color:var(--teal-100)">
+            <h2 class="section-title" style="color:var(--teal-700);font-size:14px"><span id="ico-plan-3"></span>简历优化建议</h2>
+            <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--gray-700);font-weight:500">订单中心重构这一条把“接口响应变快”替换为可核实的指标对比，并写明你的个人职责；可到「简历优化」逐段改写后导出。</p>
+          </div>
+        </div>
+
+        <!-- 参考表达与专项练习（原 SampleAnswerPanel + RetrainActions） -->
+        <div class="card card-raised">
+          <div class="head-row">
+            <div>
+              <h2 class="section-title"><span id="ico-plan-4"></span>参考表达与专项练习</h2>
+              <p class="section-sub">参考思路，非唯一答案；按维度得分由低到高排列。证据不足不生成参考表达。</p>
+            </div>
+            <span class="chip chip-teal">今日剩余 4 次</span>
+          </div>
+
+          <div class="stack-12" style="margin-top:12px">
+            <!-- READY 展开 -->
+            <div class="ref-acc">
+              <button type="button" class="ref-acc-head" data-acc="ref-1" aria-expanded="true">
+                <span class="l">沟通表达 <span class="chip chip-emerald" style="font-weight:800">24 / 25</span></span>
+                <span class="link" style="font-size:12px">收起</span>
+              </button>
+              <div class="ref-acc-body" id="ref-1">
+                <p class="ref-point"><b>结论：</b>回答有明确结构和边界意识，先给结论再展开依据。</p>
+                <p class="ref-point"><b>依据：</b>第 1 轮先给结论，再说明个人职责与排查路径；遇到不确定问题时明确说明不清楚的部分。</p>
+                <p class="ref-point"><b>边界：</b>表达已接近满分，保持即可，不需要额外练习。</p>
+                <div class="quote-box">
+                  <p class="lbl">你的原话</p>
+                  <p>「先结论：我主要负责查询链路改造和慢 SQL 优化。」</p>
+                  <p>「具体数字记不太清了，但优化前后我用执行计划对比过。」</p>
+                </div>
+                <div class="answer-box">
+                  <p class="lbl">建议表达</p>
+                  <p>“我主要负责订单中心查询链路的改造。先给结论：列表页高峰期变慢，定位到两条慢 SQL 后，通过联合索引和统计逻辑缓存把接口耗时从约 180ms 降到 45ms（示例数据）。我的职责边界是查询链路，不包含订单写入链路。”</p>
+                </div>
+                <div class="retrain-row">
+                  <span class="hint" style="margin-right:auto">今日剩余 4 次</span>
+                  <button type="button" class="btn btn-primary btn-sm" data-toast="原型：创建专项续练（固定 3 轮），消耗 1 次面试额度">针对这个能力再练 3 轮</button>
+                  <button type="button" class="btn btn-soft btn-sm" style="border-color:var(--emerald-200);background:var(--emerald-50);color:var(--emerald-600)" data-toast="原型：跳转 /app/practice?keyword=沟通表达">去题库练相关题</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- READY 展开 2 -->
+            <div class="ref-acc">
+              <button type="button" class="ref-acc-head" data-acc="ref-2" aria-expanded="true">
+                <span class="l">项目经历 <span class="chip chip-amber" style="font-weight:800">26 / 35</span></span>
+                <span class="link" style="font-size:12px">收起</span>
+              </button>
+              <div class="ref-acc-body" id="ref-2">
+                <p class="ref-point"><b>结论：</b>能讲清项目，但收益量化与高并发场景展开不足。</p>
+                <p class="ref-point"><b>依据：</b>第 1 轮说明了职责边界；第 4 轮被追问量化结果时回答“大概快了一些”，缺少数字。</p>
+                <p class="ref-point"><b>边界：</b>没有真实数据时给出估算口径与测量方式，不要编造数字。</p>
+                <div class="quote-box">
+                  <p class="lbl">你的原话</p>
+                  <p>「我负责查询链路和慢 SQL 优化。」</p>
+                  <p>「大概快了一些，具体数字记不清了。」</p>
+                </div>
+                <div class="answer-box">
+                  <p class="lbl">建议表达</p>
+                  <p>“我负责查询链路改造。定位方式是用慢查询日志和执行计划，发现两条高频列表 SQL 没有走联合索引；调整索引顺序后，高频接口平均耗时从约 180ms 降到 45ms（示例数据）。如果流量再涨 10 倍，我会先估算热点数据的读写比例，再决定缓存和读写分离的优先级。”</p>
+                </div>
+                <div class="retrain-row">
+                  <span class="hint" style="margin-right:auto">今日剩余 4 次</span>
+                  <button type="button" class="btn btn-primary btn-sm" data-toast="原型：创建专项续练（固定 3 轮），消耗 1 次面试额度">针对这个能力再练 3 轮</button>
+                  <button type="button" class="btn btn-soft btn-sm" style="border-color:var(--emerald-200);background:var(--emerald-50);color:var(--emerald-600)" data-toast="原型：跳转 /app/practice?keyword=项目经历">去题库练相关题</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- READY 收起 -->
+            <div class="ref-acc closed">
+              <button type="button" class="ref-acc-head" data-acc="ref-3" aria-expanded="false">
+                <span class="l">专业知识 <span class="chip chip-emerald" style="font-weight:800">32 / 40</span></span>
+                <span class="link" style="font-size:12px">展开</span>
+              </button>
+              <div class="ref-acc-body" id="ref-3">
+                <p class="ref-point"><b>结论：</b>概念准确，缓存一致性取舍还可更完整。</p>
+                <div class="quote-box"><p class="lbl">你的原话</p><p>「更新数据库后直接删除缓存。」</p></div>
+                <div class="answer-box"><p class="lbl">建议表达</p><p>“更新数据库后删除缓存，并补充延迟双删或版本号方案的适用场景……”</p></div>
+                <div class="retrain-row">
+                  <span class="hint" style="margin-right:auto">今日剩余 4 次</span>
+                  <button type="button" class="btn btn-primary btn-sm" data-toast="原型：创建专项续练（固定 3 轮）">针对这个能力再练 3 轮</button>
+                  <button type="button" class="btn btn-soft btn-sm" style="border-color:var(--emerald-200);background:var(--emerald-50);color:var(--emerald-600)" data-toast="原型：跳转 /app/practice?keyword=专业知识">去题库练相关题</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 证据不足：不生成参考表达 -->
+            <div class="ref-acc">
+              <button type="button" class="ref-acc-head" data-acc="ref-4" aria-expanded="true">
+                <span class="l">系统设计 <span class="chip chip-gray" style="font-weight:800">证据不足</span></span>
+                <span class="link" style="font-size:12px">收起</span>
+              </button>
+              <div class="ref-acc-body" id="ref-4">
+                <p style="font-size:13px;color:var(--gray-500);font-weight:600">本场报告暂未提供该维度的参考表达（本场没有该维度的作答证据）。</p>
+                <div class="retrain-row">
+                  <span class="hint" style="margin-right:auto">今日剩余 4 次</span>
+                  <button type="button" class="btn btn-primary btn-sm" data-toast="原型：创建专项续练（固定 3 轮）">针对这个能力再练 3 轮</button>
+                  <button type="button" class="btn btn-soft btn-sm" disabled title="题库里暂时没有该能力相关的题目">去题库练相关题</button>
+                  <span class="hint">题库暂无相关题目</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下一步 -->
+        <div class="card card-raised" style="background:linear-gradient(135deg,#fff1f2 0%,#fff7ed 100%);border-color:var(--rose-100)">
+          <div class="row between row-wrap" style="gap:12px">
+            <div>
+              <h2 class="section-title">下一步</h2>
+              <p class="hint" style="margin-top:4px">把这次发现的弱项练一轮，或者直接再开一场模拟面试验证提升。</p>
+            </div>
+            <div class="row row-wrap" style="gap:8px">
+              <button type="button" class="btn btn-ghost" data-toast="原型：返回面试记录列表">返回面试记录</button>
+              <button type="button" class="btn btn-primary" data-toast="原型：跳转到 /app/interview/setup">再进行一场模拟面试</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:8px">后续版本的学习计划能力尚未上线，本报告不提供「加入学习计划」入口。</p>
+        </div>
+      </section>
+      </div>
+      </div>
+    </main>
+  </div>
+  <div id="shell-bottomnav"></div>
+</div>
+
+<script>
+(function () {
+  var I = Proto.icon, qs = Proto.qs, qsa = Proto.qsa;
+  // A 设计契约：/app/reports 属于 studio 专属工作区（保留侧栏 / 移动底栏，内容不设 1120 上限，本页页内限宽 900）
+  Proto.mountShell('reports', { bottomNav: true });
+
+  qs('#ico-ws-back').innerHTML = I('arrow-left');
+  qs('#ico-print').innerHTML = I('print', 'ico-sm');
+  qs('#ico-pdf').innerHTML = I('download', 'ico-sm');
+  qs('#ico-err-big').innerHTML = I('alert', 'ico-lg');
+  qs('#ico-uneval').innerHTML = I('clock', 'ico-lg');
+  qs('#ico-ov-deg').innerHTML = I('alert');
+  qs('#ico-ov-retrain').innerHTML = I('alert');
+  qs('#ico-sum').innerHTML = I('chat', 'ico-sm');
+  qs('#ico-good').innerHTML = I('check', 'ico-sm');
+  qs('#ico-improve').innerHTML = I('target', 'ico-sm');
+  qs('#ico-cover').innerHTML = I('target', 'ico-sm');
+  qs('#ico-reverse').innerHTML = I('chat', 'ico-sm');
+  qs('#ico-fact').innerHTML = I('clock', 'ico-sm');
+  qs('#ico-derived').innerHTML = I('refresh', 'ico-sm');
+  qs('#ico-rule').innerHTML = I('info', 'ico-sm');
+  qs('#ico-replay-empty').innerHTML = I('chat', 'ico-lg');
+  qs('#ico-plan-1').innerHTML = I('target', 'ico-sm');
+  qs('#ico-plan-2').innerHTML = I('book', 'ico-sm');
+  qs('#ico-plan-3').innerHTML = I('file', 'ico-sm');
+  qs('#ico-plan-4').innerHTML = I('chat', 'ico-sm');
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toast]');
+    if (t) { Proto.toast(t.getAttribute('data-toast')); return; }
+    var acc = e.target.closest('[data-acc]');
+    if (acc) {
+      var body = qs('#' + acc.getAttribute('data-acc'));
+      var box = acc.parentElement;
+      var closed = box.classList.toggle('closed');
+      acc.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      var lbl = acc.querySelector('.link');
+      if (lbl) lbl.textContent = closed ? '展开' : '收起';
+      return;
+    }
+    var jump = e.target.closest('[data-jump]');
+    if (jump) { jumpToTurn(parseInt(jump.getAttribute('data-jump'), 10)); }
+  });
+
+  /* -------- 回放内容（脱敏模拟数据） -------- */
+  var REPLAY = [
+    { turn: 1, ask: '先做个简单的自我介绍，重点讲讲你和这个岗位最匹配的一段项目经历，以及你在其中具体负责的部分。', type: 'positive', review: '背景清楚，能直接落到具体项目并说明职责边界。可以再补一个可核实的量化结果。', answer: '我是计算机专业的应届生，主要做 Java 后端。最近一段项目是订单中心重构，我负责查询链路和慢 SQL 优化。先结论：我主要负责查询链路改造，不包含写入链路。' },
+    { turn: 2, ask: '你提到给高频查询补了联合索引。如果一个查询同时涉及 status、created_at 和 user_id，你会怎么设计联合索引的顺序？', type: 'improve', review: '顺序判断正确，也提到了避免索引失效。建议补充“区分度”和“覆盖索引”两个判断依据，会更完整。', answer: '等值列在前、范围列在后，所以我会把 user_id 和 status 按区分度排前面，created_at 放最后；同时尽量让查询走覆盖索引，避免回表。' },
+    { turn: 3, ask: '如果某个热 key 在活动期间突然过期，大量请求打到数据库，你会怎么处理？', type: 'positive', review: '方向正确，能给出缓存穿透与互斥重建的处理；可以补充过期时间打散的具体做法。', answer: '先用布隆过滤器挡住不存在的 key，热点 key 的过期时间加随机值打散，重建时用互斥锁只放一个请求回源。' },
+    { turn: 4, ask: '如果这条链路 QPS 提升 10 倍，你现在的方案还成立吗？', type: 'neutral', review: '回答了会加机器和加缓存，但缺少容量估算与降级顺序，下次可以按“估算—瓶颈—取舍”来展开。', answer: '大概快了一些，具体数字记不清了。如果 QPS 涨 10 倍，我会先加机器和 Redis 缓存，再看数据库能不能扛住。' }
+  ];
+
+  function typeLabel(t) {
+    if (t === 'positive') return { label: '答得不错', cls: 'positive', border: 'rate-positive' };
+    if (t === 'improve') return { label: '可以改进', cls: 'improve', border: 'rate-improve' };
+    if (t === 'neutral') return { label: '回答一般', cls: 'neutral', border: 'rate-neutral' };
+    return { label: '本轮未评定', cls: 'none', border: 'rate-none' };
+  }
+
+  function renderReplay() {
+    var html = REPLAY.map(function (m) {
+      var t = typeLabel(m.type);
+      return '<div class="msg" data-turn="' + m.turn + '">' +
+        '<div class="msg-avatar ai">' + I('chat') + '</div>' +
+        '<div class="bubble ai ' + t.border + '">' +
+          '<span class="turn-tag">第 ' + m.turn + ' 轮 · 面试官</span>' +
+          '<div class="q-text">' + m.ask + '</div>' +
+          '<div class="review-badge ' + t.cls + '" style="margin-top:10px">' + t.label + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="msg user" data-turn="' + m.turn + '">' +
+        '<div class="msg-avatar me">文</div>' +
+        '<div class="bubble user">' + m.answer + '</div>' +
+      '</div>';
+    }).join('');
+    qs('#replay-list').innerHTML = html;
+  }
+  renderReplay();
+
+  /* -------- Tab 切换 -------- */
+  function switchTab(name) {
+    qsa('.view-tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ['overview', 'ability', 'replay', 'plan'].forEach(function (n) {
+      qs('#tab-' + n).classList.toggle('hidden', n !== name);
+    });
+  }
+  qsa('.view-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+  });
+
+  function jumpToTurn(turn) {
+    switchTab('replay');
+    qsa('.msg-highlight').forEach(function (el) { el.classList.remove('msg-highlight'); });
+    qsa('#replay-list .msg[data-turn="' + turn + '"]').forEach(function (el) { el.classList.add('msg-highlight'); });
+    var first = qs('#replay-list .msg[data-turn="' + turn + '"]');
+    if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center' });
+    Proto.toast('已定位到第 ' + turn + ' 轮');
+  }
+
+  /* -------- 状态切换 -------- */
+  var STATES = [
+    { id: 'overview', label: '综合评估' },
+    { id: 'ability', label: '能力分析' },
+    { id: 'replay', label: '面试回放' },
+    { id: 'evidence-jump', label: '证据定位回放' },
+    { id: 'replay-empty', label: '回放为空' },
+    { id: 'plan', label: '改进计划' },
+    { id: 'degraded', label: '预检降级' },
+    { id: 'retrain', label: '专项续练' },
+    { id: 'loading', label: '加载中' },
+    { id: 'error', label: '加载失败' },
+    { id: 'unevaluated', label: '整场未评估' }
+  ];
+
+  function show(sel, on) { qsa(sel).forEach(function (el) { el.classList.toggle('hidden', !on); }); }
+
+  function apply(id) {
+    var loading = id === 'loading';
+    var error = id === 'error';
+    var uneval = id === 'unevaluated';
+    show('#sk-loading', loading);
+    show('#sec-error', error);
+    show('#sec-unevaluated', uneval);
+    show('#sec-body', !loading && !error && !uneval);
+
+    // 默认：综合评估
+    var tab = 'overview';
+    if (id === 'ability') tab = 'ability';
+    if (id === 'replay' || id === 'evidence-jump' || id === 'replay-empty') tab = 'replay';
+    if (id === 'plan') tab = 'plan';
+    switchTab(tab);
+
+    // 回放空态
+    var replayEmpty = id === 'replay-empty';
+    qs('#replay-shell').classList.toggle('hidden', replayEmpty);
+    qs('#replay-empty').classList.toggle('hidden', !replayEmpty);
+
+    // 降级 / 专项
+    var degraded = id === 'degraded';
+    var retrain = id === 'retrain';
+    show('#ov-degraded', degraded);
+    show('#ov-retrain', retrain);
+    show('#ov-coverage', !degraded && !retrain);
+    qs('#hero-degraded-badge').classList.toggle('hidden', !degraded);
+    qs('#hero-retrain-badge').classList.toggle('hidden', !retrain);
+    qs('#fact-completion').classList.toggle('hidden', retrain);
+    qs('#fact-coverage').classList.toggle('hidden', degraded || retrain);
+
+    // 证据定位
+    qsa('.msg-highlight').forEach(function (el) { el.classList.remove('msg-highlight'); });
+    if (id === 'evidence-jump') {
+      qsa('#replay-list .msg[data-turn="2"]').forEach(function (el) { el.classList.add('msg-highlight'); });
+    }
+  }
+
+  Proto.initDemo(STATES, apply);
+})();
+</script>
+</body>
+</html>

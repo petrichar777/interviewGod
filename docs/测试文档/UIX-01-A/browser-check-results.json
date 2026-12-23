@@ -1,0 +1,215 @@
+[
+  {
+    "name": "dashboard-1440",
+    "overflow": false,
+    "sidebar": "flex/224px",
+    "bottomNav": "none",
+    "reportActionCount": 1,
+    "heroCtaBottom": 429,
+    "tasksTop": 507,
+    "hasKeyTexts": [
+      "继续学习",
+      "今日任务",
+      "最近活动",
+      "需要加强",
+      "本周学习目标"
+    ],
+    "f01ReportsEntry": true,
+    "f01NoMisleadingAllRecords": true
+  },
+  {
+    "name": "dashboard-1024",
+    "overflow": false,
+    "sidebar": "flex",
+    "bottomNav": "none"
+  },
+  {
+    "name": "dashboard-768",
+    "overflow": false,
+    "sidebar": "none",
+    "bottomNav": "block"
+  },
+  {
+    "name": "dashboard-390",
+    "overflow": false,
+    "sidebar": "none",
+    "bottomNav": "block",
+    "heroCtaBottom": 518,
+    "tasksTop": 584,
+    "firstScreenHasHeroCta": true,
+    "firstScreenHasTasksHeading": true,
+    "f01ReportsEntry": true
+  },
+  {
+    "name": "dashboard-320",
+    "overflow": false,
+    "firstScreenHeroCta": true
+  },
+  {
+    "name": "overview-1440",
+    "overflow": false,
+    "texts": [
+      "学习概览",
+      "打卡日历",
+      "模块进度",
+      "薄弱知识点",
+      "本周学习"
+    ]
+  },
+  {
+    "name": "overview-390",
+    "overflow": false
+  },
+  {
+    "name": "practice-modules-1440",
+    "overflow": false,
+    "hasTablist": 3,
+    "hasPromoCard": false
+  },
+  {
+    "name": "practice-search-1440",
+    "overflow": false,
+    "comboboxes": 3,
+    "hasResultStem": true
+  },
+  {
+    "name": "practice-favorites-390",
+    "overflow": false,
+    "hasFavoritesTitle": true,
+    "hasUnavailableHint": true
+  },
+  {
+    "name": "practice-f02-route-sync",
+    "f02Initial": {
+      "path": "/app/practice?keyword=HashMap&difficulty=2",
+      "searchVisible": true,
+      "tab": "搜索题目"
+    },
+    "f02AfterSidebar": {
+      "path": "/app/practice",
+      "searchVisible": false,
+      "tab": "全部题库",
+      "modulesVisible": true
+    },
+    "f02AfterBack": {
+      "path": "/app/practice?keyword=HashMap&difficulty=2",
+      "searchVisible": true,
+      "tab": "搜索题目"
+    },
+    "f02AfterForward": {
+      "path": "/app/practice",
+      "searchVisible": false,
+      "tab": "全部题库",
+      "modulesVisible": true
+    }
+  },
+  {
+    "name": "practice-n01-cross-view",
+    "url": "/app/practice?view=favorites&favoritePage=1",
+    "activeTab": "我的收藏（3）",
+    "searchVisible": false
+  },
+  {
+    "name": "practice-focus-1440",
+    "overflow": false,
+    "sidebar": "missing",
+    "bottomNav": "missing",
+    "hasBack": true,
+    "moreHidden": true
+  },
+  {
+    "name": "practice-focus-1440-result",
+    "overflow": false,
+    "resultTexts": [
+      "解析与知识点",
+      "正确答案",
+      "回答错误",
+      "填写学习档案"
+    ]
+  },
+  {
+    "name": "practice-focus-more-menu",
+    "menuVisible": true,
+    "items": [
+      "收藏题目",
+      "加入错题本",
+      "学习档案",
+      "作答历史"
+    ]
+  },
+  {
+    "name": "practice-focus-menu-esc",
+    "menuClosedByEsc": true,
+    "stillOnQuestion": true
+  },
+  {
+    "name": "practice-focus-390-menu",
+    "overflow": false,
+    "sidebar": "missing",
+    "bottomNav": "missing"
+  },
+  {
+    "name": "practice-focus-390-result",
+    "overflow": false,
+    "hasResult": true
+  },
+  {
+    "name": "mistakes-1440",
+    "overflow": false,
+    "texts": [
+      "复习这道题",
+      "全部掌握状态",
+      "仅重点",
+      "本周重练完成率"
+    ],
+    "visibleActionButtonsPerCard": 12
+  },
+  {
+    "name": "mistakes-1440-menu",
+    "menuItems": [
+      "查看解析",
+      "学习档案",
+      "从错题本移除"
+    ]
+  },
+  {
+    "name": "mistakes-remove-confirm",
+    "dialogText": true
+  },
+  {
+    "name": "mistakes-390",
+    "overflow": false
+  },
+  {
+    "name": "mistakes-error-1440",
+    "overflow": false,
+    "hasErrorTip": true
+  },
+  {
+    "name": "dashboard-error-1440",
+    "overflow": false,
+    "hasSummaryError": true,
+    "hidesFakeZero": true,
+    "f01ReportsEntryInError": true
+  },
+  {
+    "name": "dashboard-error-390",
+    "overflow": false,
+    "f01ReportsEntryInError": true
+  },
+  {
+    "name": "login-1440",
+    "overflow": false,
+    "hasLoginForm": true
+  },
+  {
+    "name": "login-390",
+    "overflow": false
+  },
+  {
+    "name": "admin-users-1440",
+    "overflow": false,
+    "path": "/admin/users",
+    "hasAdminTitle": true
+  }
+]

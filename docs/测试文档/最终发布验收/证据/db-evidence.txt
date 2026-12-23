@@ -1,0 +1,73 @@
+# 隔离库回归后数据核对（库 interviewmaster_acceptance @ 127.0.0.1:3307）
+
+## 各业务表写入量（用户 249 = final_user）
+k	v
+practice_record	1
+user_mistake	1
+interview_session	1
+interview_message(user)	3
+interview_message(assistant)	4
+resume_optimization	1
+ai_channel	1
+ai_model	1
+ai_model_audit	3
+残留回归测试题	0
+
+## 会话与评估落库
+id	user_id	status	interview_phase	evaluated	evaluation_head
+1	249	1	EVALUATING	1	{"totalScore":71,"summary":"你的项目主线表达清楚，能结合实际场景说明技术取舍。若补充可验证的量化数据与边界分析，整体说服力会更强。"
+
+## 会话 1 消息（重试幂等：3 条用户消息 / 4 条助手消息）
+turn_no	role	kind	len	c
+1	assistant	QUESTION	95	你好，我是本场模拟面试官，今天按综合能力引导式流程和你交流，共约 5
+1	user	ANSWER	50	我负责订单中心查询链路改造，将平均响应时间从 800ms 降到 18
+2	assistant	ASSISTANT	162	### 回答点评 【点评结论】回答主线清晰，能结合项目场景说明技术取
+2	user	ANSWER	59	我通过慢查询日志和 EXPLAIN 分析执行计划，发现联合索引顺序不
+3	assistant	ASSISTANT	159	### 回答点评 【点评结论】回答主线清晰，能结合项目场景说明技术取
+3	user	ANSWER	34	失败重试用例：可重复提交的同一回答，验证 requestId 幂等。
+4	assistant	ASSISTANT	125	### 回答点评 【点评结论】回答主线清晰，能结合项目场景说明技术取
+3	system	SYSTEM	40	主体问答已结束，现在轮到你了：可以问面试官 1 个问题，也可以直接跳
+4	system	SYSTEM	10	本场模拟面试已结束。
+
+## 错题本收录
+id	user_id	question_id	stem	a
+1	249	1	【Java 基础】第 1 题：以下关于该知识点的描述，哪一项是正确的？	参考答案为 A。该题用于模拟面试题库压测，题干与选项均为合成数据。
+
+## 练习记录
+*************************** 1. row ***************************
+                  id: 1
+             user_id: 249
+           module_id: 1
+         question_id: 1
+          attempt_id: att-mxzjr172-lu9c5mth
+             answers: B
+          is_correct: 0
+        time_cost_ms: 1739
+         answered_at: 2026-12-23 11:01:57
+     correct_answers: A
+  auto_added_mistake: 1
+auto_removed_mistake: 0
+   analysis_snapshot: 参考答案为 A。该题用于模拟面试题库压测，题干与选项均为合成数据。
+       tags_snapshot: 压测,合成,Java 基础
+       mode_snapshot: normal
+
+## AI 渠道（Key 仅存密文与末位提示）
+ERROR 1054 (42S22) at line 1: Unknown column 'key_cipher' in 'field list'
+
+## AI 操作记录
+id	actor_id	action	target	result	after_json
+1	250	CHANNEL_CREATE	channel:1	SUCCESS	{"channelId":1,"name":"回归测试渠道-1797994955101","providerCode":"custom","baseUrl":"https://api.deepseek.com","rev
+2	250	MODEL_ADD	model:1	SUCCESS	{"modelId":"deepseek-chat","source":"MANUAL"}
+3	250	CATALOG_REFRESH	channel:1	SUCCESS	{"refreshStatus":"NOT_SUPPORTED"}
+*************************** 1. row ***************************
+           id: 1
+         name: 回归测试渠道-1797994955101
+provider_code: custom
+ channel_type: CUSTOM
+ billing_type: PAYG
+ usage_policy: UNKNOWN
+     base_url: https://api.deepseek.com
+      enabled: 1
+     key_hint: ****-key
+   cipher_len: 60
+  key_version: 1

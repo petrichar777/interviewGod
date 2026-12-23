@@ -1,0 +1,25 @@
+# 接口级核对（当前源码 JAR，端口 8084）
+
+## 健康检查
+{"code":0,"data":null,"message":"OK"} [HTTP 200]
+
+## 普通用户访问管理端（期望 403）
+/api/admin/questions             => {"code":403,"data":null,"message":"无权限"} [HTTP 403]
+/api/admin/ai/providers          => {"code":403,"data":null,"message":"无权限"} [HTTP 403]
+/api/admin/ai/channels           => {"code":403,"data":null,"message":"无权限"} [HTTP 403]
+/api/admin/analytics/summary     => {"code":403,"data":null,"message":"无权限"} [HTTP 403]
+POST /api/admin/auth/register    => {"code":403,"data":null,"message":"无权限"} [HTTP 403]
+
+## 出站白名单（SSRF 防护，期望 400 且不落库）
+http://127.0.0.1:19090       => {"code":400,"data":null,"message":"渠道 Base URL 必须使用 HTTPS"} [HTTP 400]
+https://evil.example.com     => {"code":400,"data":null,"message":"渠道域名不在出站白名单：evil.example.com。自定义渠道需由运维加入 ai.config.custom-domain-allowlist"} [HTTP 400]
+
+## 渠道目录刷新（自定义渠道不支持账号级目录，期望 NOT_SUPPORTED 且不报错）
+{"code":0,"data":{"items":[{"id":1,"channelId":1,"modelId":"deepseek-chat","displayName":"DeepSeek Chat","source":"MANUAL","catalogStatus":"UNKNOWN","contextTokens":null,"maxOutputTokens":null,"streaming":null,"jsonMode":null,"enabled":true,"lastSeenAt":null}],"total":1,"page":1,"size":20,"fetchedAt":null,"lastAttemptAt":"2026-12-23T03:06:20Z","source":null,"stale":true,"refreshStatus":"NOT_SUPPORTED","errorCode":"NOT_SUPPORTED"},"message":"OK"} [HTTP 200]
+
+## 未探测模型禁止业务绑定 / 文本测试（期望拒绝）
+PUT /bindings/INTERVIEW      => {"code":403,"data":null,"message":"该渠道用途授权为 UNKNOWN，禁止业务激活"} [HTTP 403]
+POST /models/1/probe         => {"code":403,"data":null,"message":"该渠道用途授权为 UNKNOWN，禁止文本测试与业务激活"} [HTTP 403]
+
+## 业务绑定现状（5 个用途均为环境默认，未被后台覆盖）
+{"code":0,"data":[{"purpose":"INTERVIEW","purposeLabel":"模拟面试对话","source":"LEGACY","modelRecordId":null,"channelId":null,"channelName":"DeepSeek（环境配置）","modelId":"deepseek-v4-flash","revision":0,"updatedAt":null},{"purpose":"INTERVIEW_REPORT","purposeLabel":"面试报告与点评","source":"LEGACY","modelRecordId":null,"channelId":null,"channelName":"DeepSeek（环境配置）","modelId":"deepseek-v4-flash","revision":0,"updatedAt":null},{"purpose":"RESUME","purposeLabel":"简历优化","source":"LEGACY","modelRecordId":null,"channelId":null,"channelName":"DeepSeek（环境配置）","modelId":"deepseek-v4-flash","revision":0,"updatedAt":null},{"purpose":"QUESTION_GENERATE","purposeLabel":"题库生成","source":"LEGACY","modelRecordId":null,"channelId":null,"channelName":"DeepSeek（环境配置）","modelId":"deepseek-v4-flash","revision":0,"updatedAt":null},{"purpose":"QUESTION_REVIEW","purposeLabel":"题目 AI 审核","source":"LEGACY","modelRecordId":null,"channelId":null,"channelName":"智谱（环境配置）","modelId":"glm-4.7-flashx","revision":0,"updatedAt":null}],"message":"OK"}

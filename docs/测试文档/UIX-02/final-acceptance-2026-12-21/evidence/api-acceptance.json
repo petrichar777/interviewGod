@@ -1,0 +1,480 @@
+{
+  "attempt": {
+    "attemptId": "uixacc-mxwnyk9r-q5kxf387",
+    "questionId": 2,
+    "first": {
+      "status": 200,
+      "code": 0,
+      "correct": true
+    },
+    "modeReuse": {
+      "status": 400,
+      "code": 400,
+      "message": "参数错误：mode 仅支持 normal/mistake"
+    },
+    "historyTotalAfter": 3
+  },
+  "mistake": {
+    "attemptId": "uixacc-mxwnykao-a7acsput",
+    "questionId": 4,
+    "submit": {
+      "status": 200,
+      "code": 0,
+      "correct": false
+    }
+  },
+  "core11": {
+    "me": {
+      "id": 243,
+      "username": "uixacc_user",
+      "continuousCheckinDays": 1,
+      "doneQuestionCount": 4
+    },
+    "summary": {
+      "doneQuestionCount": 4,
+      "totalPracticeCount": 7,
+      "remainingDailyInterviews": 4,
+      "maxDailyInterviews": 6,
+      "continuousCheckinDays": 1
+    },
+    "quota": {
+      "remainingResumeOptimizations": 5,
+      "maxResumeOptimizations": 5,
+      "baseRemaining": 5,
+      "extraRemaining": 0,
+      "totalRemaining": 5
+    }
+  },
+  "checkin": {
+    "status": 200,
+    "code": 0,
+    "message": "OK"
+  },
+  "sse": {
+    "createStatus": 200,
+    "createCode": 0,
+    "sessionId": 500116,
+    "dataKeys": [
+      "sessionId",
+      "sessionCode",
+      "title",
+      "mode",
+      "status",
+      "quotaExhausted",
+      "welcomeText",
+      "algoFlow",
+      "stageFlow",
+      "firstMessage",
+      "interviewPhase",
+      "simulationMode",
+      "featureFlags",
+      "targetLevel",
+      "interviewRound",
+      "targetCompany",
+      "hintRemaining",
+      "rephraseRemaining",
+      "precheck",
+      "retrainAbility",
+      "retrainSourceSessionId"
+    ],
+    "turn1": {
+      "r1": {
+        "status": 400,
+        "ct": "application/json;charset=UTF-8",
+        "code": 400,
+        "msg": "该轮次正在处理中，请稍候重试",
+        "len": 51
+      },
+      "r2": {
+        "status": 200,
+        "ct": "text/event-stream;charset=UTF-8",
+        "len": 315
+      }
+    },
+    "afterTurn1": {
+      "count": 3,
+      "roles": [
+        "assistant:1",
+        "user:1",
+        "assistant:2"
+      ]
+    },
+    "abort": {
+      "aborted": {
+        "status": 200,
+        "text": "event:done\ndata:{\"reviewContent\":\"第 2 轮点评：本轮 AI 点评暂不可用，你的回答已完整保留，可稍后重试或直接继续作答。\",\"turnNo\":3,\"messageId\":500443,\"reviewType\":null,\"isFinished\":false,\"degraded\":true,\"content\":\"> 提示：AI 服务暂不可用，已使用模板点评代替。\\n\\n### 回答点评\\n第 2 轮点评：本轮 AI 点评暂不可用，你的回答已完整保留，可稍后重试或直接继续作答。\\n\\n### 下一问\\n第 3 轮问题：请补充一个你主导的项目案例，重点说明决策过程、技术取舍和最终结果。\"}\n\n"
+      },
+      "msgCount": 5,
+      "lastRoles": [
+        "user:1:ANSWER",
+        "assistant:2:ASSISTANT",
+        "user:2:ANSWER",
+        "assistant:3:ASSISTANT"
+      ],
+      "status": "IN_PROGRESS",
+      "phase": "QA"
+    },
+    "continue": {
+      "nextTurn": 3,
+      "status": 200,
+      "ct": "text/event-stream;charset=UTF-8",
+      "len": 315
+    },
+    "finish": {
+      "status": 200,
+      "code": 0,
+      "msg": "OK"
+    },
+    "evaluateNoKey": {
+      "status": 500,
+      "code": 500,
+      "msg": "DeepSeek API Key 未配置"
+    }
+  },
+  "resume": {
+    "q0": 5,
+    "q1": 5,
+    "taskId1": "ro_243_eeb5ced17f164fbcb07b4558a7bae09b",
+    "taskId2": "ro_243_97772ae255bb401a9c006b8755a5a5d9",
+    "status1": "FAILED",
+    "status2": "FAILED",
+    "err1": "DeepSeek API Key 未配置",
+    "err2": "DeepSeek API Key 未配置"
+  },
+  "generatedAt": "2026-12-21T02:36:32.730Z",
+  "accounts": {
+    "user": 243,
+    "other": 244,
+    "admin": 245,
+    "syntheticOwner": 241
+  },
+  "results": [
+    {
+      "name": "前置：专用普通用户/第二用户/管理员均可登录隔离后端",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/users/me 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/practice/modules 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/interviews/reports/500111 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/interviews/reports/500111/pdf 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/interviews/resume/quota 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/admin/questions?page=1&size=5 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：未登录 GET /api/dashboard/summary 被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "SEC-01：无效/过期 token 访问受保护接口被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401 msg=未登录"
+    },
+    {
+      "name": "CORE-01：退出登录后原 token 失效（受保护接口被拒）",
+      "ok": true,
+      "detail": "logout=200/0 after=401/401"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 GET /api/admin/questions?page=1&size=5 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 GET /api/admin/users?page=1&size=5 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 POST /api/admin/questions 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 PATCH /api/admin/questions/999999/status 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 DELETE /api/admin/questions/999999 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 GET /api/admin/categories 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限"
+    },
+    {
+      "name": "SEC-01：普通用户调用管理接口 GET /api/admin/analytics/summary 被拒绝(403)",
+      "ok": false,
+      "detail": "status=200 code=0 msg=OK"
+    },
+    {
+      "name": "CORE-12：管理员访问管理题目接口成功",
+      "ok": true,
+      "detail": "status=200 code=0"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/sessions/500114 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限访问该会话"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/sessions/500114/messages 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限访问该会话"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/reports/500114 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权查看该面试记录"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/reports/500114/pdf 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权查看该面试记录"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/sessions/500111 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限访问该会话"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/reports/500111 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权查看该面试记录"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 GET /api/interviews/reports/500112/pdf 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权查看该面试记录"
+    },
+    {
+      "name": "SEC-01：第二用户访问他人资源 POST /api/interviews/sessions/retrain 被拒绝(403)",
+      "ok": true,
+      "detail": "status=403 code=403 msg=无权限访问该会话"
+    },
+    {
+      "name": "PDF-04：未登录导出 PDF 401，普通用户导出他人 PDF 403",
+      "ok": true,
+      "detail": "unauth=401/401 other=403/403"
+    },
+    {
+      "name": "CORE-03：新 attemptId 提交正确答案成功并返回判定与解析",
+      "ok": true,
+      "detail": "{\"code\":0,\"data\":{\"correct\":true,\"correctAnswers\":[\"A\"],\"explanations\":[\"参考答案为 A\",\"该题用于模拟面试题库压测，题干与选项均为合成数据\"],\"tags\":[\"压测\",\"合成\",\"Java 基础\"],\"autoAddedToMistakes\":false,\"autoRemovedFromMistakes\":false,\"hasNext\":true,\"finished\":false,\"attemptId\":\"uixacc-mxwnyk9r-q5kxf387\",\"snapshotAvailable\":true},\"mes"
+    },
+    {
+      "name": "CORE-03/DB-05：同一 attemptId 同题同答重放返回一致结果",
+      "ok": true,
+      "detail": "first={\"correct\":true,\"correctAnswers\":[\"A\"],\"explanations\":[\"参考答案为 A\",\"该题用于模拟面试题库压测，题干与选项均为合成数据\"]} replay={\"correct\":true,\"correctAnswers\":[\"A\"],\"explanations\":[\"参考答案为 A\",\"该题用于模拟面试题库压测，题干与选项均为合成数据\"]}"
+    },
+    {
+      "name": "CORE-03/DB-05：同 attemptId 重放不重复写入答题记录",
+      "ok": true,
+      "detail": "before=2 after=3"
+    },
+    {
+      "name": "CORE-03：同一 attemptId 携带不同答案按契约冲突拒绝",
+      "ok": true,
+      "detail": "status=409 code=409 msg=同一提交标识已用于其他作答内容，请刷新后重新作答"
+    },
+    {
+      "name": "CORE-03：冲突请求不新增记录、不改写原结果",
+      "ok": true,
+      "detail": "total=3"
+    },
+    {
+      "name": "CORE-03：跨模式复用 attemptId 按契约明确接受或冲突（有确定业务结果、非 500）",
+      "ok": true,
+      "detail": "status=400 code=400 msg=参数错误：mode 仅支持 normal/mistake"
+    },
+    {
+      "name": "CORE-04：错答符合规则自动收录（返回结果或错题本可见）",
+      "ok": true,
+      "detail": "{\"code\":0,\"data\":{\"correct\":false,\"correctAnswers\":[\"A\"],\"explanations\":[\"参考答案为 A\",\"该题用于模拟面试题库压测，题干与选项均为合成数据\"],\"tags\":[\"压测\",\"合成\",\"Java 基础\"],\"autoAddedToMistakes\":true,\"autoRemovedFromMistakes\":false,\"hasNext\":true,\"finished\":false,\"attemptId\":\"uixacc-mxwnykao-"
+    },
+    {
+      "name": "CORE-04：重复提交同 attemptId 不重复收录/不重复计数",
+      "ok": true,
+      "detail": "before=2 after=3 q3=1"
+    },
+    {
+      "name": "CORE-04：重复请求不额外改变错题统计",
+      "ok": true,
+      "detail": "before={\"todayResolved\":0,\"consecutiveReviewDays\":0,\"weeklyResolved\":0,\"totalMistakes\":2} after={\"todayResolved\":0,\"consecutiveReviewDays\":0,\"weeklyResolved\":0,\"totalMistakes\":3}"
+    },
+    {
+      "name": "CORE-05：错题列表按模块筛选与排序接口正常",
+      "ok": true,
+      "detail": "total=3"
+    },
+    {
+      "name": "CORE-05：标记掌握/重点与笔记持久化一致",
+      "ok": true,
+      "detail": "{\"questionId\":4,\"reasonCode\":\"KNOWLEDGE_GAP\",\"reasonText\":\"知识盲区\",\"note\":\"验收学习笔记-脱敏\",\"starred\":true,\"mastery\":2,\"masteryText\":\"已掌握\",\"updatedAt\":\"2026-12-21T10:36:28\",\"reasonOptions\":[{\"code\":\"KNOWLEDGE_GAP\",\"name\":\"知识盲区\"},{\"code\":\"UNDERSTAND"
+    },
+    {
+      "name": "CORE-05：按重点/掌握状态筛选命中已标记错题",
+      "ok": true,
+      "detail": "[4,3]"
+    },
+    {
+      "name": "CORE-05：错题随机复习接口返回真实题目",
+      "ok": true,
+      "detail": "{\"code\":0,\"data\":{\"questionIds\":[4,3]},\"message\":\"OK\"}"
+    },
+    {
+      "name": "CORE-05：移除错题后列表不再包含该题",
+      "ok": true,
+      "detail": "totalBefore=3 totalAfter=2"
+    },
+    {
+      "name": "CORE-05：重练/手动重收录后错题回到列表",
+      "ok": true,
+      "detail": "code=0 total=3"
+    },
+    {
+      "name": "CORE-11：/users/me 与 dashboard/summary 的完成题数/连续天数一致",
+      "ok": true,
+      "detail": "{\"me\":{\"id\":243,\"username\":\"uixacc_user\",\"continuousCheckinDays\":1,\"doneQuestionCount\":4},\"summary\":{\"doneQuestionCount\":4,\"totalPracticeCount\":7,\"remainingDailyInterviews\":4,\"maxDailyInterviews\":6,\"continuousCheckinDays\":1},\"quota\":{\"remainingResumeOptimizations\":5,\"maxResumeOptimizations\":5,\"baseR"
+    },
+    {
+      "name": "CORE-11：统计字段带明确周范围与额度口径（max/remaining 数值真实）",
+      "ok": true,
+      "detail": "{\"doneQuestionCount\":4,\"totalPracticeCount\":7,\"correctRate\":0.42857142857142855,\"interviewCount\":2,\"totalPracticeTimeMinutes\":0,\"continuousCheckinDays\":1,\"remainingDailyInterviews\":4,\"interviewQuotaAvailable\":true,\"maxDailyInterviews\":6,\"week\":{\"startDate\":\"2026-12-21\",\"endDate\":\"2026-12-28\",\"practi"
+    },
+    {
+      "name": "CORE-11：学习概览/今日任务数据来自真实接口且与错题统计自洽",
+      "ok": true,
+      "detail": "{\"week\":{\"startDate\":\"2026-12-21\",\"endDate\":\"2026-12-28\",\"practiceCount\":7,\"doneQuestionCount\":4,\"correctRate\":0.42857142857142855,\"practiceTimeMinutes\":0,\"activeDays\":1},\"goal\":{\"weeklyQuestionGoal\":20,\"doneQuestionCount\":4,\"progressPercent\":20,\"achieved\":fal"
+    },
+    {
+      "name": "CORE-11：简历额度字段完整（total/base/extra/max）",
+      "ok": true,
+      "detail": "{\"remainingResumeOptimizations\":5,\"maxResumeOptimizations\":5,\"baseRemaining\":5,\"extraRemaining\":0,\"totalRemaining\":5}"
+    },
+    {
+      "name": "CORE-11：签到接口幂等可用（已签到再次调用有确定业务结果、非 500）",
+      "ok": true,
+      "detail": "status=200 code=0 msg=OK"
+    },
+    {
+      "name": "CORE-06：非法模式/缺算法方向创建会话被拒绝且不扣额度",
+      "ok": true,
+      "detail": "inv1=400/参数错误：mode 仅支持 COMPREHENSIVE/ALGORITHM inv2=400/参数错误：algorithmDirection 不能为空 quota 4->4"
+    },
+    {
+      "name": "CORE-06/AI-04：API 创建会话成功（真实后端）并扣减 1 次额度",
+      "ok": true,
+      "detail": "sid=500116 data={\"sessionId\":500116,\"sessionCode\":\"IM-20261221-116\",\"title\":\"UIX02验收临时会话（脱敏） - 模拟面试\",\"mode\":\"COMPREHENSIVE\",\"status\":\"IN_PROGRESS\",\"quotaExhausted\":false,\"welcomeText\":\"中级 · 一面 · 综合能力模拟面试（引导风格）· 约 6 轮"
+    },
+    {
+      "name": "CORE-06：创建成功后剩余面试额度准确减少 1",
+      "ok": true,
+      "detail": "before=4 after=3"
+    },
+    {
+      "name": "CORE-06：跳过预检提交成功并进入可作答状态",
+      "ok": true,
+      "detail": "status=200 code=0 msg=OK"
+    },
+    {
+      "name": "CORE-07(降级)：开场问题由真实后端生成并落库",
+      "ok": true,
+      "detail": "msgs=1 kinds=QUESTION"
+    },
+    {
+      "name": "AI-04：同轮并发双提交仅一个进入 SSE，另一个被轮次锁拒绝",
+      "ok": true,
+      "detail": "{\"r1\":{\"status\":400,\"ct\":\"application/json;charset=UTF-8\",\"code\":400,\"msg\":\"该轮次正在处理中，请稍候重试\",\"len\":51},\"r2\":{\"status\":200,\"ct\":\"text/event-stream;charset=UTF-8\",\"len\":315}}"
+    },
+    {
+      "name": "AI-04：同一 requestId 在已完成后重放被明确拒绝（不重复耗轮/记账）",
+      "ok": true,
+      "detail": "status=400 code=400 msg=轮次不匹配，请刷新会话后重试"
+    },
+    {
+      "name": "AI-04：轮次不匹配的提交被拒绝",
+      "ok": true,
+      "detail": "status=400 code=400 msg=轮次不匹配，请刷新会话后重试"
+    },
+    {
+      "name": "AI-04：仅落库 1 轮作答与 1 条点评/追问（无重复消息）",
+      "ok": true,
+      "detail": "{\"count\":3,\"roles\":[\"assistant:1\",\"user:1\",\"assistant:2\"]}"
+    },
+    {
+      "name": "AI-04：SSE 中途断流后会话可重新读取且状态一致（消息不丢不乱）",
+      "ok": true,
+      "detail": "{\"aborted\":{\"status\":200,\"text\":\"event:done\\ndata:{\\\"reviewContent\\\":\\\"第 2 轮点评：本轮 AI 点评暂不可用，你的回答已完整保留，可稍后重试或直接继续作答。\\\",\\\"turnNo\\\":3,\\\"messageId\\\":500443,\\\"reviewType\\\":null,\\\"isFinished\\\":false,\\\"degraded\\\":true,\\\"content\\\":\\\"> 提示：AI 服务暂不可用，已使用模板点评代替。\\\\n\\\\n### 回答点评\\\\n第 2 轮点评：本轮 AI 点评暂不可用，你的回答已完整保留，可稍后重试或直接继续作答。\\\\n\\\\n### 下一问\\\\n第 3 轮问题：请补充一个你主导的项目案例，重"
+    },
+    {
+      "name": "AI-04：断流后按当前进度继续提交有确定性结果（成功推进或明确拒绝、非 500）",
+      "ok": true,
+      "detail": "{\"nextTurn\":3,\"status\":200,\"ct\":\"text/event-stream;charset=UTF-8\",\"len\":315}"
+    },
+    {
+      "name": "AI-04：结束面试后继续作答被明确拒绝",
+      "ok": true,
+      "detail": "finish=200/0 status=400 code=400 msg=会话已结束，不能继续作答"
+    },
+    {
+      "name": "AI-05/CORE-08：无模型 key 时评估明确失败（不伪造分数，返回真实失败原因）",
+      "ok": true,
+      "detail": "status=500 code=500 msg=DeepSeek API Key 未配置"
+    },
+    {
+      "name": "CORE-08：评估失败后再次请求可重试（明确失败、无脏数据/服务不崩溃）",
+      "ok": true,
+      "detail": "status=500 code=500 msg=DeepSeek API Key 未配置"
+    },
+    {
+      "name": "AI-06：无模型 key 两笔分析任务均明确进入 FAILED 且返回失败原因（不卡 PROCESSING）",
+      "ok": true,
+      "detail": "{\"q0\":5,\"q1\":5,\"taskId1\":\"ro_243_eeb5ced17f164fbcb07b4558a7bae09b\",\"taskId2\":\"ro_243_97772ae255bb401a9c006b8755a5a5d9\",\"status1\":\"FAILED\",\"status2\":\"FAILED\",\"err1\":\"DeepSeek API Key 未配置\",\"err2\":\"DeepSeek API Key 未配置\"}"
+    },
+    {
+      "name": "AI-06：失败后额度补偿足额（两笔失败后可用额度恢复原值，不多扣）",
+      "ok": true,
+      "detail": "{\"q0\":5,\"q1\":5,\"taskId1\":\"ro_243_eeb5ced17f164fbcb07b4558a7bae09b\",\"taskId2\":\"ro_243_97772ae255bb401a9c006b8755a5a5d9\",\"status1\":\"FAILED\",\"status2\":\"FAILED\",\"err1\":\"DeepSeek API Key 未配置\",\"err2\":\"DeepS"
+    },
+    {
+      "name": "AI-06/SEC-01：他人无法读取 A 的简历任务结果或最新版本",
+      "ok": true,
+      "detail": "otherResult=200/NOT_FOUND latestStatus=undefined"
+    },
+    {
+      "name": "SEC-01：未登录读取简历任务被拒绝(401)",
+      "ok": true,
+      "detail": "status=401 code=401"
+    }
+  ],
+  "passed": 64,
+  "total": 65
+}

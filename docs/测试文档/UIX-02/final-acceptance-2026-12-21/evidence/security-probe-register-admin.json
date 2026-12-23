@@ -1,0 +1,22 @@
+{
+  "findingId": "UIX02-SEC-01",
+  "severity": "P0",
+  "environment": "隔离后端 http://localhost:8084 + 隔离库 interviewmaster_dev（本地 phpstudy MySQL 5.7.26）",
+  "method": "POST",
+  "path": "/api/admin/auth/register",
+  "auth": "普通用户 uixacc_user (userId=243, role=USER) 的登录 token（Bearer）",
+  "requestBodySynthetic": {"username": "uixacc_probe_admin", "email": "uixacc_probe_admin@example.com", "password": "<临时随机密码，不在证据中保留>"},
+  "actualResponse": {"http": 200, "body": {"code": 0, "data": {"userId": 246}, "message": "OK"}},
+  "databaseVerification": {"id": 246, "username": "uixacc_probe_admin", "role": "ADMIN", "status": 0},
+  "impact": "任意已登录普通用户可自行创建 ADMIN 账号，随后以该账号登录即可通过全部管理接口（AdminService 大多以角色 ADMIN 判定），构成垂直越权/提权。",
+  "cleanup": "已在隔离库删除探测账号（DELETE FROM im_user WHERE id=246 AND username='uixacc_probe_admin'），复核剩余 0 行；未触碰生产或共享库。",
+  "rootCauseHint": "AdminController 类级 @SaCheckRole(\"ADMIN\") 在本服务运行时未对显式标注 @SaCheckLogin 的方法生效；多数管理方法通过 AdminService.assertAdmin(requesterId) 兜底返回 403，但 registerAdmin 与 analyticsService.summary 缺少管理员校验（静态扫描确认仅这两处缺失）。",
+  "reproductionSteps": [
+    "使用任意普通用户登录获取 token",
+    "POST /api/admin/auth/register，携带合法 RegisterRequest（username/email/password）与 Authorization: Bearer <token>",
+    "观察返回 code=0 与新 userId；查询 im_user 该用户 role='ADMIN'",
+    "（非必需）用该账号调用 POST /api/auth/login 后访问 /api/admin/questions 返回 200"
+  ],
+  "fixSuggestion": "在 registerAdmin 与 analyticsSummary 入口显式校验 ADMIN 角色（或移除方法级 @SaCheckLogin 使类级 @SaCheckRole 生效，同时保留服务层 assertAdmin 双保险），并对 /api/admin/** 增加统一拦截器级角色校验与回归测试（普通用户调用所有管理端点均应 403）。",
+  "acceptanceCriteria": "普通用户调用 POST /api/admin/auth/register、GET /api/admin/analytics/summary 及其他所有 /api/admin/** 接口均返回 403 且不产生任何数据变更；管理员账号仍可正常使用；补充自动化测试覆盖这两个端点。"
+}

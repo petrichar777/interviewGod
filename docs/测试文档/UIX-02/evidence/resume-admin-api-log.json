@@ -1,0 +1,704 @@
+[
+  {
+    "method": "OPTIONS",
+    "path": "/api/auth/login",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/parse",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/resume/parse",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/optimize-async",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/resume/optimize-async",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-result/ro_241_be79585ef63c402892b9473e5ba0b758",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-latest",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/optimize-history",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/auth/logout",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "status": 401,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "status": 401,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 401,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 401,
+    "contentType": "application/json"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/users",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions/2402/status",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/questions/2402/status",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/questions/2402/status",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/modules",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/questions/2402",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/questions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/directions",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/categories",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/directions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/categories",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/admin/analytics/summary",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/analytics/summary",
+    "status": 200,
+    "contentType": "application/json"
+  }
+]

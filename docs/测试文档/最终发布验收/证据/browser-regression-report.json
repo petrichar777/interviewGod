@@ -1,0 +1,222 @@
+{
+  "base": "http://localhost:5199",
+  "ranAt": "2026-12-23T03:02:51.264Z",
+  "summary": {
+    "sessionId": 1,
+    "newQuestionId": {
+      "questionId": 63
+    },
+    "seenReqIds": [
+      "1797994928592-vqsqh131l",
+      "1797994928592-vqsqh131l",
+      "1797994928592-vqsqh131l"
+    ]
+  },
+  "passed": 34,
+  "total": 34,
+  "results": [
+    {
+      "name": "CORE-01 普通用户通过登录页登录并进入工作台",
+      "ok": true,
+      "detail": "/app/dashboard"
+    },
+    {
+      "name": "CORE-01b 工作台加载真实数据且无读取失败",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.c"
+    },
+    {
+      "name": "CORE-01c 工作台无“读取失败”提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORE-02 题库列表加载真实模块",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORE-03a 进入答题页并加载题目与选项",
+      "ok": true,
+      "detail": "/app/practice/1"
+    },
+    {
+      "name": "CORE-03b 提交答案（选 B）返回错误判定并展示解析",
+      "ok": true,
+      "detail": "selected=true, submit=true, text=返回题库\nJava 基础\n单选题\n中等\n1\n/\n60\n已提交 · 可查看解析或继续\n更多\n回答错误，已自动加入错题本\n【Java 基础】第 1 题：以下关于该知识点的描述，哪一项是正确的？\n√\n正确选项 A\n✗\n干扰选项 B\nC\n干扰选项 C\nD\n干扰选项 D\n解析与知识点\n\n正确答案：A\n\n参考答案为 A\n\n该题用于模拟面试题库压测，题干与选项均为合成数据\n\n相关知识点标签\n# 压测\n# 合成\n"
+    },
+    {
+      "name": "CORE-04/05 错题本展示自动收录的错题",
+      "ok": true,
+      "detail": "buttons=20"
+    },
+    {
+      "name": "CORE-06a 简历 DOCX 上传并解析成功",
+      "ok": true,
+      "detail": "fileNode=247"
+    },
+    {
+      "name": "CORE-06b 创建会话进入资料预检页",
+      "ok": true,
+      "detail": "/app/interview/1/precheck"
+    },
+    {
+      "name": "CORE-06c 跳过预检进入面试对话页",
+      "ok": true,
+      "detail": "sessionId=1"
+    },
+    {
+      "name": "CORE-07a 面试开场白加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORE-07b 第 1 轮 SSE 流式回答返回点评与追问",
+      "ok": true,
+      "detail": "before=0"
+    },
+    {
+      "name": "CORE-07c 第 2 轮多轮对话成功",
+      "ok": true,
+      "detail": "afterRound1=0"
+    },
+    {
+      "name": "CORE-07d 流式接口返回 text/event-stream",
+      "ok": true,
+      "detail": "sse=2, all200=[{\"url\":\"http://localhost:8084/api/interviews/sessions/1/stream-answer\",\"status\":200,\"mime\":\"\"},{\"url\":\"http://localhost:8084/api/interviews/sessions/1/stream-answer\",\"status\":200,\"mime\":\"text/event-stream\"},{\"url\":\"http://localhost:8084/api/interviews/sessions/1/stream-answer\",\"status\":200,\"mime\":\"text/event-stream\"}]"
+    },
+    {
+      "name": "CORE-08a 发送失败保留用户气泡并显示重试入口",
+      "ok": true,
+      "detail": "failCount=1"
+    },
+    {
+      "name": "CORE-08b 点击重试成功恢复同一轮对话",
+      "ok": true,
+      "detail": "retryClicked=true, failCount=2, reqIds=3"
+    },
+    {
+      "name": "CORE-08c 重试复用原 requestId",
+      "ok": true,
+      "detail": "[\"1797994928592-vqsqh131l\",\"1797994928592-vqsqh131l\",\"1797994928592-vqsqh131l\"]"
+    },
+    {
+      "name": "CORE-09a 结束面试后生成评估结果",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORE-09b 从评估弹窗进入面试记录列表并展示本场记录",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.com\n收起侧边栏\n面试记录\n\n共 1 次面试记录 · 点开任意一场查看完整评估与"
+    },
+    {
+      "name": "CORE-09c 报告详情展示评分与维度证据",
+      "ok": true,
+      "detail": "/app/reports?sessionId=1"
+    },
+    {
+      "name": "CORE-10 历史报告列表可查看本场记录",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.com\n收起侧边栏\n面试记录\n\n共 1 次面试记录 · 点开任意一场查看完整评估与"
+    },
+    {
+      "name": "CORE-11a 简历优化异步任务返回结果",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.com\n收起侧边栏\n简历优化\n今日剩余 4 次\n历史版本（1）\n1\n准备简历\n2\n"
+    },
+    {
+      "name": "CORE-11b 逐段优化可采纳改写稿",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.com\n收起侧边栏\n简历优化\n今日剩余 4 次\n历史版本（1）\n1\n准备简历\n2\nAI 分析\n3\n结果总览\n4\n逐段优化\n逐段优化 原文 / 改写稿对照，由你决定"
+    },
+    {
+      "name": "CORE-12 个人中心账户菜单展示身份/学习数据",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nF\nfinal_user\n普通用户 · final_user@example.com\n收起侧边栏\n上午好，final_user\n\n今天也一起进步吧 · 12 月 23 日 周三\n\n刚完成的面试可以复盘一下 71 分\n\nJava 后端开发工程"
+    },
+    {
+      "name": "CORE-12b 账户菜单 ESC 可关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ADMIN-01 普通用户可退出登录",
+      "ok": true,
+      "detail": "/login"
+    },
+    {
+      "name": "ADMIN-02 管理员登录成功",
+      "ok": true,
+      "detail": "/admin/users"
+    },
+    {
+      "name": "ADMIN-03 管理员题库页真实加载题目",
+      "ok": true,
+      "detail": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\nAI 模型管理\n返回用户端\n题库管理\n联系开发者\nfinal_admin\n系统管理员\nF\n全部模块\n全部题型\n全部难度\n全部状态\n导入题目\n草稿审核\nAI 生成\n添加题目\nID\t模块\t题型\t难度\t题干\t状态\t更新时间\t操作\n#60\tJava 基础\t单选题"
+    },
+    {
+      "name": "ADMIN-04 API 新建测试题成功",
+      "ok": true,
+      "detail": "{\"status\":200,\"body\":{\"code\":0,\"data\":{\"questionId\":63},\"message\":\"OK\"}}"
+    },
+    {
+      "name": "ADMIN-05 管理员 UI 搜索并二次确认删除测试题",
+      "ok": true,
+      "detail": "found=true,confirm=true,gone=true"
+    },
+    {
+      "name": "AI-01 AI 模型管理页真实读取 5 个用途绑定",
+      "ok": true,
+      "detail": "loaded=true, hasReadFail=false, hasLoadFail=false, text=Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\nAI 模型管理\nAI 模型管理\n联系开发者\nfinal_admin\n系统管理员\nF\nAI 模型管理\n\n一处管理五个实际生效用途的渠道与模型；保存的候选需测试通过并确认切换才生效，失败时旧配置继续工作。\n\n业务配置\n服务渠道\n模型目录\n操作记录\n\n五个实际生效用途的渠道与模型，切换只影响单个用途。\n\n共 5 个用途，其中 0 项使用后台配置， 5 项沿用环境默认。\n\n刷新当前状态\n模拟面试\n环境默认\nv0\n\n预检、开场、追问、流式对话、提示、换问、反问、专项续练\n能力要求：文本 + 流式输出 + 结构化 JSON 解析\n\n当前实际生效\n\n环境默认配置（未在后台绑定）\n\n最近变更：未知\n\n更换\n恢复\n面试报告\n环境默认\nv0\n\n结束评估、参考答法、点评分类\n能力要求：文本 + 结构化 JSON\n\n当前实际生效\n\n环境默认配置（未"
+    },
+    {
+      "name": "AI-02 前端通过真实后端创建渠道成功",
+      "ok": true,
+      "detail": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\nAI 模型管理\nAI 模型管理\n联系开发者\nfinal_admin\n系统管理员\nF\nAI 模型管理\n\n一处管理五个实际生效用途的渠道与模型；保存的候选需测试通过并确认切换才生效，失败时旧配置继续工作。\n\n业务配置\n服务渠道\n模型目录\n操作记录\n\n厂商 / 中转 / 套餐渠道与凭据入口；换 Key 通过新候选渠道完成。\n\n刷新\n新增渠道\n渠道\t类型 / 计费\tBase UR"
+    },
+    {
+      "name": "AI-03 操作记录展示真实审计日志",
+      "ok": true,
+      "detail": "Admin Panel\n核心指标\n用户管理\n分类与模块\n题库管理\nAI 模型管理\nAI 模型管理\n联系开发者\nfinal_admin\n系统管理员\nF\nAI 模型管理\n\n一处管理五个实际生效用途的渠道与模型；保存的候选需测试通过并确认切换才生效，失败时旧配置继续工作。\n\n业务配置\n服务渠道\n模型目录\n操作记录\n\n切换、启停与恢复留痕，只读且不含 Key 与请求正文。\n\n按用途筛选\n全部用途\n刷新记录"
+    },
+    {
+      "name": "AI-04 AI 管理页接口无 4xx/5xx",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "apiErrors": [
+    {
+      "url": "http://localhost:8084/api/interviews/sessions/1/stream-answer",
+      "status": 500,
+      "mime": "application/json"
+    },
+    {
+      "url": "http://localhost:8084/api/interviews/sessions/1/stream-answer",
+      "status": 500,
+      "mime": "application/json"
+    },
+    {
+      "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+      "status": 401,
+      "mime": "application/json"
+    },
+    {
+      "url": "http://localhost:8084/api/dashboard/today",
+      "status": 401,
+      "mime": "application/json"
+    },
+    {
+      "url": "http://localhost:8084/api/dashboard/summary",
+      "status": 401,
+      "mime": "application/json"
+    },
+    {
+      "url": "http://localhost:8084/api/interviews/resume/quota",
+      "status": 401,
+      "mime": "application/json"
+    }
+  ],
+  "pageExceptions": []
+}

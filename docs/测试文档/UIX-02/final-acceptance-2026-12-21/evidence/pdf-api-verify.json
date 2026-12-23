@@ -1,0 +1,62 @@
+{
+  "500111": {
+    "bytes": 10140465,
+    "pages": 2,
+    "sha256_16": "2a4daca6961bcf10",
+    "pdf_header": "%PDF-",
+    "has_title": true,
+    "has_null_word": false,
+    "total_64": true,
+    "dims": {
+      "岗位匹配度": true,
+      "项目经验": true,
+      "技术深度": true,
+      "沟通表达": true,
+      "综合印象": true
+    },
+    "sections": true
+  },
+  "500112": {
+    "bytes": 10140407,
+    "pages": 2,
+    "sha256_16": "5cfada8da92317e7",
+    "pdf_header": "%PDF-",
+    "has_title": true,
+    "has_null_word": false,
+    "total_35": true,
+    "empty_dim_text": true,
+    "no_fake_zero": true,
+    "others": {
+      "岗位匹配度": true,
+      "项目经验": true,
+      "沟通表达": true,
+      "综合印象": true
+    }
+  },
+  "500113": {
+    "bytes": 10141915,
+    "pages": 2,
+    "sha256_16": "faa6d0fc6ba6e328",
+    "pdf_header": "%PDF-",
+    "has_title": true,
+    "has_null_word": false,
+    "total_57": true,
+    "dims": {
+      "岗位匹配度": true,
+      "项目经验": true,
+      "技术深度": true,
+      "沟通表达": true,
+      "综合印象": true
+    }
+  },
+  "500110": {
+    "bytes": 10137494,
+    "pages": 1,
+    "sha256_16": "c16f211c47694e2a",
+    "pdf_header": "%PDF-",
+    "has_title": true,
+    "has_null_word": false,
+    "unevaluated_page_has_no_scores": true,
+    "dialogue_only": true
+  }
+}

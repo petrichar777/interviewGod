@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-18T07:57:41.346Z",
+  "mode": "真实后端 + Chrome 网络延迟模拟（无接口拦截）",
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "name": "F01：面试配置页始终有面试记录入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F02：深链 view=search&keyword 恢复搜索视图与关键词",
+      "ok": true,
+      "detail": "{\"search\":\"?view=search&keyword=Java\",\"value\":\"Java\",\"hasResult\":true,\"activeSearch\":true}"
+    },
+    {
+      "name": "F02：从答题返回保留搜索关键词与视图",
+      "ok": true,
+      "detail": "【Java 基础】第 3 题：以下关于该知识点的描述，哪一项 {\"search\":\"?view=search&keyword=Java\",\"value\":\"Java\",\"path\":\"/app/practice\"}"
+    },
+    {
+      "name": "F02：收藏视图刷新后保持 URL 与视图",
+      "ok": true,
+      "detail": "{\"favState1\":{\"search\":\"?view=favorites\",\"text\":true},\"favState2\":{\"search\":\"?view=favorites\",\"text\":true}}"
+    },
+    {
+      "name": "N01：慢速收藏响应返回后仍停留在搜索视图",
+      "ok": true,
+      "detail": "?view=search"
+    }
+  ]
+}

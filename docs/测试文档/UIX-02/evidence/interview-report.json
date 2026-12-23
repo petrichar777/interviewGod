@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-18T07:48:38.503Z",
+  "mode": "Vite dev + 真实后端 8084 + 真实 Chrome CDP（无接口拦截，无外部模型 key，使用后端模板降级）",
+  "sessionId": 500113,
+  "tokenPresent": true,
+  "total": 28,
+  "passed": 28,
+  "results": [
+    {
+      "name": "前置：真实账号登录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "配置：页头次级入口「查看面试记录」始终可见（F01）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "配置：进入步骤 2 准备资料",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "配置：合成脱敏简历上传并解析成功",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n配置您的模拟面试\n\n三步完成配置：选择模式 → 准备资料 → 确认设置，让 AI 面试官更有针对性地提问。\n\n面试记录\n今日剩余面试次数 3/6 次\n选择模式\n综合 / 算法\n2\n准备资料\n3\n确认设置\n风格 · 方式 · 开始\n岗位信息 *\n\nAI 面试官会围绕岗位要求，结合你的简历追问项目细节。\n\n* 意向岗位\n* 岗位要求 （粘贴 J"
+    },
+    {
+      "name": "配置：进入步骤 3 确认设置且保留输入",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "面试：真实创建会话并进入预检",
+      "ok": true,
+      "detail": "path=/app/interview/500113/precheck calls=[\"OPTIONS /api/interviews/sessions 200\",\"POST /api/interviews/sessions 200\"]"
+    },
+    {
+      "name": "预检：跳过预检提交成功并进入对话",
+      "ok": true,
+      "detail": "path=/app/interview/500113 calls=[\"OPTIONS /api/interviews/sessions/500113/precheck 200\",\"OPTIONS /api/analytics/events 200\",\"POST /api/analytics/events 200\",\"GET /api/interviews/sessions/500113/precheck 200\",\"POST /api/interviews/sessions/500113/precheck 200\",\"OPTIONS /api/interviews/sessions/500113 200\",\"OPTIONS /api/interviews/sessions/500113/coverage 200\",\"OPTIONS /api/interviews/sessions/500113/messages 200\"]"
+    },
+    {
+      "name": "对话：首问由真实后端生成并展示",
+      "ok": true,
+      "detail": "Java 后端工程师 - 模拟面试\n引导模式\n第 1 / 6 轮\n面试进行中\n面试信息\n结束面试\n中级 · 一面 · 综合能力模拟面试（引导风格）· 约 6 轮\n资料预检未完成或功能位未放开，本场按固定轮次进行，评分不参考岗位能力覆盖清单\n\n我是本场面试官，今天按中级 · 一面的场景模拟Java 后端工程师 - 模拟面试的面试。本场分开场与自我介绍、项目与技术追问、反问收尾三个阶段，约 6 轮，预计 15-25 分钟。现在开始，第一问：先做一个简短自我介绍，并谈谈与你岗位最匹配的经历。\n\n建议 2 分钟内作答 · 已用 00:01\n（用时不参与评分）\nEnter\n发送\nShift\n+\nEnte"
+    },
+    {
+      "name": "对话：focus 模式无侧栏/底栏且输入区可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对话第 1 轮：真实 SSE 回答完成并出现下一问",
+      "ok": true,
+      "detail": "round=第 2 / 6 轮 calls=[\"OPTIONS /api/interviews/sessions/500113/stream-answer 200\",\"POST /api/analytics/events 200\",\"POST /api/interviews/sessions/500113/stream-answer 200\"]"
+    },
+    {
+      "name": "对话第 2 轮：真实 SSE 回答完成并出现下一问",
+      "ok": true,
+      "detail": "round=第 3 / 6 轮 calls=[\"POST /api/analytics/events 200\"]"
+    },
+    {
+      "name": "对话：/stream-answer 为真实 SSE 响应（text/event-stream）",
+      "ok": true,
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/interviews/sessions/500113/stream-answer\",\"status\":200,\"contentType\":\"text/event-stream\"}"
+    },
+    {
+      "name": "对话：轮次进度已推进",
+      "ok": true,
+      "detail": "第 3 / 6 轮"
+    },
+    {
+      "name": "面试：结束面试成功并触发评估",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/interviews/sessions/500113/finish 200\",\"POST /api/interviews/sessions/500113/finish 200\",\"OPTIONS /api/interviews/sessions/500113/messages 200\",\"GET /api/interviews/sessions/500113/messages 200\",\"POST /api/interviews/sessions/500113/stream-answer 0\",\"OPTIONS /api/interviews/sessions/500113/evaluate 200\",\"POST /api/interviews/sessions/500113/evaluate 202\",\"POST /api/analytics/events 200\",\"POST /api/interviews/sessions/500113/evaluate 202\",\"POST /api/interviews/sessions/500113/evalu"
+    },
+    {
+      "name": "面试：评估结果可在页面查看（或明确待生成）",
+      "ok": true,
+      "detail": "Java 后端工程师 - 模拟面试\n引导模式\n本场作答 2 轮\n面试已结束\n面试信息\n查看评估\n中级 · 一面 · 综合能力模拟面试（引导风格）· 约 6 轮\n资料预检未完成或功能位未放开，本场按固定轮次进行，评分不参考岗位能力覆盖清单\n\n我是本场面试官，今天按中级 · 一面的场景模拟Java 后端工程师 - 模拟面试的面试。本场分开场与自我介绍、项目与技术追问、反问收尾三个阶段，约 6 轮，预计 15-25 分钟。现在开始，第一问：先做一个简短自我介绍，并谈谈与你岗位最匹配的经历。\n\nU\n我叫小周，有 3 年 Java 后端开发经验，主要在订单中心负责查询链路重构，熟悉 Spring Boo"
+    },
+    {
+      "name": "持久化：会话已结束且消息已落库",
+      "ok": true,
+      "detail": "status=FINISHED msgs=5"
+    },
+    {
+      "name": "报告：真实详情加载出四标签",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\nJava 后端工程师 - 模拟面试\n综合面试\n引导式\n2026-12-18 15:48\n导出 PDF\n本场按固定轮次进行。 本场资料预检未完成或功能位未放开，已按固定轮次进行；评分不参考岗位能力覆盖清单，覆盖率不参与本次结论。\n57\n/ 100\n需努力\n作答 2 轮\n固定轮次 · 覆盖率不参与结论\n完成度 33%\n\n评分依据本场真实作答；维度证据与覆盖详情见「能力分析」，参考表达与后续练习见「改进计划」。\n\n综合评估\n能力分析\n面试回放\n改进计划\n总体评价\n\n小周，你的回答方向是对的，订单查询链路、MySQL 索引、Redis 缓存的组"
+    },
+    {
+      "name": "报告：综合评估展示真实评分/结论而非加载失败",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\nJava 后端工程师 - 模拟面试\n综合面试\n引导式\n2026-12-18 15:48\n导出 PDF\n本场按固定轮次进行。 本场资料预检未完成或功能位未放开，已按固定轮次进行；评分不参考岗位能力覆盖清单，覆盖率不参与本次结论。\n57\n/ 100\n需努力\n作答 2 轮\n固定轮次 · 覆盖率不参与结论\n完成度 33%\n\n评分依据本场真实作答；维度证据与覆盖详情见「能力分析」，参考表达与后续练习见「改进计划」。\n\n综合评估\n能力分析\n面试回放\n改进计划\n总体评价\n\n小周，你的回答方向是对的，订单查询链路、MySQL 索引、Redis 缓存的组合与 Java 后端岗位匹配，800ms 降到 P95 220ms 这个结果也很有说服力。但你几乎每轮都用一句话概括结论，没有展开，尤其是第 2 轮我问的“为什么不用本地缓存、一致性怎么保证、如何取舍"
+    },
+    {
+      "name": "报告：能力分析 标签内容可切换显示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "报告：面试回放 标签内容可切换显示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "报告：改进计划 标签内容可切换显示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "报告：点击导出 PDF 触发真实 PDF 接口 200",
+      "ok": true,
+      "detail": "[\"OPTIONS /api/interviews/reports/500113/pdf 200\",\"GET /api/interviews/reports/500113/pdf 200\"]"
+    },
+    {
+      "name": "报告：本场 PDF 导出接口返回正确 PDF",
+      "ok": true,
+      "detail": "status=200 type=application/pdf;charset=UTF-8 bytes=10141788"
+    },
+    {
+      "name": "报告：完整评分场次 PDF 可导出（500111 回归）",
+      "ok": true,
+      "detail": "status=200 bytes=10140465"
+    },
+    {
+      "name": "报告：历史记录列表来自真实接口且包含刚完成场次",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n面试记录\n\n共 3 次面试记录 · 点开任意一场查看完整评估与改进建议\n\n全部\n综合面试\n算法面试\n\n累计面试 · 全部面试\n\n3 次\n\n其中已评估 3 次\n\n平均得分 · 已评估场次\n\n52 分\n\n基于 3 场已评估面试\n\n最高得分 · 已评估场次\n\n64 分\n\n全部面试范围内最高\n\n分数趋势\n\n最近 3 次已评估面试\n\n趋势\n60分及格线\n0\n20\n40\n60\n80\n100\n12/18\n12/18\n12/18\n分\nJava 后端工程师 - 模拟面试\n综合面试\n引导式\n2026-12-18\n2 轮\n57\n需努力\nJava 后端工程师 "
+    },
+    {
+      "name": "报告：跨场次切换不串数据（N02）",
+      "ok": true,
+      "detail": "面试达人\n\n工作台\n\n首页\n\n学习提升\n\n题库练习\n错题本\n\n面试训练\n\nAI 模拟面试\n面试记录\n\n求职准备\n\n简历优化\n\n个人成长\n\n学习概览\n帮助与反馈\nU\nuix02_user\n普通用户 · uix02_user@example.com\n收起侧边栏\n模拟面试报告\n导出 PDF\n报告加载失败\n\n该面试尚未生成评估报告\n\n重试\n返回面试记录\n请求失败\n服务器异常，请稍后重试"
+    },
+    {
+      "name": "报告 390px：无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对话 390px：无横向溢出且输入区不溢出",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "apiCalls": 100
+}

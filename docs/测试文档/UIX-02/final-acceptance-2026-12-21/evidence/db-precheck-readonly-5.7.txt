@@ -1,0 +1,27 @@
+current_db	mysql_version
+interviewmaster_dev	5.7.26
+table_name
+im_knowledge_point
+im_practice_record
+im_question
+im_question_point
+column_name	column_type	is_nullable	character_maximum_length
+analysis_snapshot	longtext	YES	4294967295
+tags_snapshot	longtext	YES	4294967295
+mode_snapshot	varchar(16)	YES	16
+total_rows	analysis_null_rows	tags_null_rows	mode_null_rows
+9	0	0	0
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment
+im_practice_record	0	uk_user_attempt	1	user_id	A	3	NULL	NULL		BTREE		
+im_practice_record	0	uk_user_attempt	2	attempt_id	A	8	NULL	NULL	YES	BTREE		
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL	no matching row in const table
+id	user_id	question_id	attempt_id	mode_snapshot	analysis_len	tags_len	is_correct	auto_added_mistake	correct_answers
+19882	243	4	uixacc-mxwnykao-a7acsput	normal	33	13	0	1	A
+19881	243	2	uixacc-mxwnyk9r-q5kxf387	normal	33	13	1	0	A
+19880	243	3	uixacc-mxwnyacf-f1qq6vce	normal	33	13	0	0	A
+19879	243	2	uixacc-mxwnyabb-ik4nrdhp	normal	33	13	1	0	A
+19878	243	3	uixacc-mxwnv21m-y06n5osu	normal	33	13	0	1	A
+19877	243	2	uixacc-mxwnv20i-6yuxgirk	normal	33	13	1	0	A
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	im_practice_record	NULL	const	uk_user_attempt,idx_user_correct_question_time,idx_user_module_question	uk_user_attempt	267	const,const	1	100.00	NULL

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>B03 · 面试记录列表 · UIX-01-B 原型</title>
+<link rel="stylesheet" href="../shared.css" />
+<script src="../proto.js"></script>
+</head>
+<body class="has-bottom-nav" data-state="list">
+<div class="bg-blobs"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <div id="shell-sidebar"></div>
+  <div class="main">
+    <div id="shell-topbar"></div>
+
+    <main class="page page-wide">
+      <div class="page-head" style="align-items:flex-end">
+        <div>
+          <span class="head-icon" style="background:linear-gradient(135deg,var(--violet-400),#818cf8);box-shadow:0 8px 20px rgba(139,92,246,.25)" id="head-ico"></span>
+          <h1>面试记录</h1>
+          <p class="sub" id="sub-line">共 <b style="color:var(--violet-600);background:var(--violet-50);padding:1px 8px;border-radius:8px">12</b> 次面试记录 · 点开任意一场查看完整报告与改进建议</p>
+        </div>
+        <div class="filter-tabs" role="tablist" aria-label="按面试模式筛选">
+          <button type="button" class="on" role="tab" aria-selected="true" data-filter="all">全部</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="comp">综合面试</button>
+          <button type="button" role="tab" aria-selected="false" data-filter="algo">算法面试</button>
+        </div>
+      </div>
+
+      <!-- 数据概览（列表视图；不替代单场报告） -->
+      <section id="overview-sec" class="stack-16" style="margin-bottom:18px">
+        <div class="grid-3" id="stats-grid">
+          <div class="stat">
+            <p class="label">累计面试 · <span id="scope-1">全部面试</span></p>
+            <p class="value" id="stat-count">12 <small>次</small></p>
+            <p class="foot" id="stat-count-foot">其中已评估 10 次</p>
+          </div>
+          <div class="stat">
+            <p class="label">平均得分 · 全部已评估</p>
+            <p class="value" style="color:var(--emerald-500)" id="stat-avg">76 <small>分</small></p>
+            <p class="foot" id="stat-avg-foot">基于 10 场已评估面试</p>
+          </div>
+          <div class="stat">
+            <p class="label">最高得分 · 全部已评估</p>
+            <p class="value" style="color:var(--orange-500)" id="stat-max">88 <small>分</small></p>
+            <p class="foot" id="stat-max-foot">全部面试范围内最高</p>
+          </div>
+        </div>
+
+        <div class="alert alert-amber" id="gap-notice">
+          <span id="ico-gap"></span>
+          <span>最近两场相差 3 轮（这场多 3 轮），被追问的深度不同，分数差异请结合轮次一起看。</span>
+        </div>
+
+        <section class="card card-raised" id="trend-card">
+          <div class="head-row" style="margin-bottom:8px">
+            <div>
+              <h3 class="section-title">分数趋势</h3>
+              <p class="section-sub">最近 6 次已评估面试 · 仅已评估场次进入趋势</p>
+            </div>
+            <div class="row" style="gap:12px;font-size:11px;font-weight:800">
+              <span class="row" style="gap:5px;color:var(--emerald-500)"><span style="width:8px;height:8px;border-radius:50%;background:var(--emerald-400)"></span>趋势</span>
+              <span class="row" style="gap:5px;color:var(--gray-400)"><span style="width:14px;height:1px;background:var(--gray-300)"></span>60分及格线</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 600 200" style="width:100%;height:auto;display:block" role="img" aria-label="最近 6 次已评估面试分数趋势：64、70、68、74、76、82 分">
+              <defs>
+                <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient>
+                <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".16"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity=".02"/></linearGradient>
+              </defs>
+              <!-- grid -->
+              <g stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="3 4">
+                <line x1="40" y1="18" x2="576" y2="18"/><line x1="40" y1="46.8" x2="576" y2="46.8"/><line x1="40" y1="75.6" x2="576" y2="75.6"/><line x1="40" y1="104.4" x2="576" y2="104.4"/><line x1="40" y1="133.2" x2="576" y2="133.2"/>
+              </g>
+              <line x1="40" y1="75.6" x2="576" y2="75.6" stroke="#f59e0b" stroke-opacity=".35" stroke-dasharray="6 3" stroke-width="1.2"/>
+              <g fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end">
+                <text x="34" y="21.5">100</text><text x="34" y="50.3">80</text><text x="34" y="79.1">60</text><text x="34" y="107.9">40</text><text x="34" y="136.7">20</text>
+              </g>
+              <text x="34" y="12" text-anchor="end" fill="#cbd5e1" font-size="10" font-weight="700">分</text>
+              <path d="M40 69.8 C93.6 69.8 93.6 61.2 147.2 61.2 C200.8 61.2 200.8 64.1 254.4 64.1 C308 64.1 308 55.4 361.6 55.4 C415.2 55.4 415.2 52.6 468.8 52.6 C522.4 52.6 522.4 43.9 576 43.9 L576 162 L40 162 Z" fill="url(#ag)"/>
+              <path d="M40 69.8 C93.6 69.8 93.6 61.2 147.2 61.2 C200.8 61.2 200.8 64.1 254.4 64.1 C308 64.1 308 55.4 361.6 55.4 C415.2 55.4 415.2 52.6 468.8 52.6 C522.4 52.6 522.4 43.9 576 43.9" fill="none" stroke="url(#tg)" stroke-width="2.5" stroke-linecap="round"/>
+              <g fill="#fff" stroke="#8b5cf6" stroke-width="2.5">
+                <circle cx="40" cy="69.8" r="4"/><circle cx="147.2" cy="61.2" r="4"/><circle cx="254.4" cy="64.1" r="4"/><circle cx="361.6" cy="55.4" r="4"/><circle cx="468.8" cy="52.6" r="4"/><circle cx="576" cy="43.9" r="4"/>
+              </g>
+              <g fill="#8b5cf6">
+                <circle cx="40" cy="69.8" r="1.8"/><circle cx="147.2" cy="61.2" r="1.8"/><circle cx="254.4" cy="64.1" r="1.8"/><circle cx="361.6" cy="55.4" r="1.8"/><circle cx="468.8" cy="52.6" r="1.8"/><circle cx="576" cy="43.9" r="1.8"/>
+              </g>
+              <g fill="#94a3b8" font-size="10" font-weight="600" text-anchor="middle">
+                <text x="40" y="186">11/28</text><text x="147.2" y="186">12/02</text><text x="254.4" y="186">12/05</text><text x="361.6" y="186">12/09</text><text x="468.8" y="186">12/12</text><text x="576" y="186">12/16</text>
+              </g>
+            </svg>
+            <div class="chart-tip" style="left:88%;top:22%">12/16 · 82 分 · 6 轮 · 覆盖 75%</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- 错误 -->
+      <div class="alert alert-rose hidden" id="list-error" style="margin-bottom:14px;align-items:center;justify-content:space-between">
+        <span class="row" style="gap:8px"><span id="ico-list-err"></span><span>获取面试报告列表失败：网络异常，请稍后重试</span></span>
+        <button type="button" class="btn btn-ghost btn-sm" data-toast="原型：重新请求报告列表">重试</button>
+      </div>
+
+      <!-- 加载骨架 -->
+      <div id="list-loading" class="stack-12 hidden">
+        <div class="card" style="padding:18px"><div class="row between"><div class="grow"><div class="sk" style="width:46%;height:16px;margin-bottom:10px"></div><div class="row" style="gap:6px"><div class="sk" style="width:64px;height:20px;border-radius:8px"></div><div class="sk" style="width:56px;height:20px;border-radius:8px"></div><div class="sk" style="width:80px;height:20px;border-radius:8px"></div></div></div><div class="sk" style="width:48px;height:40px"></div></div></div>
+        <div class="card" style="padding:18px"><div class="row between"><div class="grow"><div class="sk" style="width:56%;height:16px;margin-bottom:10px"></div><div class="row" style="gap:6px"><div class="sk" style="width:64px;height:20px;border-radius:8px"></div><div class="sk" style="width:56px;height:20px;border-radius:8px"></div><div class="sk" style="width:80px;height:20px;border-radius:8px"></div></div></div><div class="sk" style="width:48px;height:40px"></div></div></div>
+        <div class="card" style="padding:18px"><div class="row between"><div class="grow"><div class="sk" style="width:40%;height:16px;margin-bottom:10px"></div><div class="row" style="gap:6px"><div class="sk" style="width:64px;height:20px;border-radius:8px"></div><div class="sk" style="width:56px;height:20px;border-radius:8px"></div></div></div><div class="sk" style="width:48px;height:40px"></div></div></div>
+      </div>
+
+      <!-- 记录列表 -->
+      <div id="list-wrap" class="stack-12">
+        <div id="list-all" class="stack-12">
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>Java 后端开发工程师（实习） - 模拟面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-violet">综合面试</span>
+                <span class="chip chip-orange">引导式</span>
+                <span class="r-date">2026-12-16</span>
+                <span class="chip chip-teal">6 轮 · 覆盖 75%</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-good">82</b><span class="bg-good">良好</span></div>
+            <span class="r-arrow" id="ar-1"></span>
+          </article>
+
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>Java 后端开发工程师（实习） - 模拟面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-violet">综合面试</span>
+                <span class="chip chip-orange">引导式</span>
+                <span class="r-date">2026-12-14</span>
+                <span class="chip chip-teal">5 轮 · 覆盖 50%</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-good">74</b><span class="bg-good">良好</span></div>
+            <span class="r-arrow" id="ar-2"></span>
+          </article>
+
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>算法工程师实习生 - 算法面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-sky">算法面试</span>
+                <span class="chip chip-orange">压力式</span>
+                <span class="r-date">2026-12-12</span>
+                <span class="chip chip-gray">3 轮</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-fair">68</b><span class="bg-fair">一般</span></div>
+            <span class="r-arrow"></span>
+          </article>
+
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>Java 后端开发工程师（实习） - 模拟面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-violet">综合面试</span>
+                <span class="chip chip-orange">引导式</span>
+                <span class="r-date">2026-12-09</span>
+                <span class="chip chip-teal">5 轮 · 覆盖 75%</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-good">76</b><span class="bg-good">良好</span></div>
+            <span class="r-arrow"></span>
+          </article>
+
+          <article class="record" data-toast="原型：该场尚未生成评估（未评估），进入报告页会给出明确说明">
+            <div class="r-main">
+              <h3>Java 后端开发工程师（实习） - 模拟面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-violet">综合面试</span>
+                <span class="chip chip-orange">引导式</span>
+                <span class="r-date">2026-12-08</span>
+                <span class="chip chip-gray">4 轮</span>
+                <span class="chip chip-gray">未评估</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-none">--</b><span class="bg-none">未评估</span></div>
+            <span class="r-arrow"></span>
+          </article>
+        </div>
+
+        <!-- 算法筛选后的列表 -->
+        <div id="list-algo" class="stack-12 hidden">
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>算法工程师实习生 - 算法面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-sky">算法面试</span>
+                <span class="chip chip-orange">压力式</span>
+                <span class="r-date">2026-12-12</span>
+                <span class="chip chip-gray">3 轮</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-fair">68</b><span class="bg-fair">一般</span></div>
+            <span class="r-arrow"></span>
+          </article>
+          <article class="record" data-toast="原型：打开完整报告阅读视图">
+            <div class="r-main">
+              <h3>算法工程师实习生 - 算法面试</h3>
+              <div class="r-meta">
+                <span class="chip chip-sky">算法面试</span>
+                <span class="chip chip-orange">引导式</span>
+                <span class="r-date">2026-11-30</span>
+                <span class="chip chip-gray">3 轮</span>
+              </div>
+            </div>
+            <div class="r-score"><b class="score-fair">61</b><span class="bg-fair">一般</span></div>
+            <span class="r-arrow"></span>
+          </article>
+        </div>
+      </div>
+
+      <!-- 空态 -->
+      <div id="list-empty" class="card hidden" style="margin-top:6px">
+        <div class="state-block">
+          <span class="ico-wrap" style="background:var(--violet-50);color:var(--violet-400)" id="ico-empty"></span>
+          <h3>还没有面试记录</h3>
+          <p>完成一场 AI 模拟面试后，完整报告、能力分析和改进建议会出现在这里，随时可以回看。</p>
+          <button type="button" class="btn btn-primary" data-toast="原型：跳转到 /app/interview/setup">去开始一场模拟面试</button>
+        </div>
+      </div>
+
+      <!-- 分页 -->
+      <div id="pager-wrap" class="pager">
+        <button type="button" aria-label="上一页" disabled><span id="ico-prev"></span></button>
+        <button type="button" class="on">1</button>
+        <button type="button" data-toast="原型：翻到第 2 页">2</button>
+        <button type="button" aria-label="下一页" data-toast="原型：翻到第 2 页"><span id="ico-next"></span></button>
+      </div>
+    </main>
+  </div>
+  <div id="shell-bottomnav"></div>
+</div>
+
+<script>
+(function () {
+  var I = Proto.icon, qs = Proto.qs, qsa = Proto.qsa;
+  Proto.mountShell('reports', { bottomNav: true });
+
+  qs('#head-ico').innerHTML = I('clipboard', 'ico-lg');
+  qs('#ico-gap').innerHTML = I('alert');
+  qs('#ico-list-err').innerHTML = I('alert', 'ico-sm');
+  qs('#ico-empty').innerHTML = I('clipboard', 'ico-lg');
+  qs('#ico-prev').innerHTML = I('chevron-left', 'ico-sm');
+  qs('#ico-next').innerHTML = I('chevron-right', 'ico-sm');
+  qsa('.r-arrow').forEach(function (el) { el.innerHTML = I('chevron-right', 'ico-sm'); });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-toast]');
+    if (t) Proto.toast(t.getAttribute('data-toast'));
+  });
+
+  var STATES = [
+    { id: 'list', label: '列表' },
+    { id: 'filtered-algo', label: '筛选·算法' },
+    { id: 'loading', label: '加载中' },
+    { id: 'empty', label: '空状态' },
+    { id: 'error', label: '读取失败' }
+  ];
+
+  function show(sel, on) { qsa(sel).forEach(function (el) { el.classList.toggle('hidden', !on); }); }
+
+  function apply(id) {
+    var loading = id === 'loading';
+    var empty = id === 'empty';
+    var error = id === 'error';
+    var algo = id === 'filtered-algo';
+
+    show('#overview-sec', !loading && !empty && !error);
+    show('#list-wrap', !loading && !empty && !error);
+    show('#pager-wrap', !loading && !empty && !error);
+    show('#list-loading', loading);
+    show('#list-empty', empty);
+    show('#list-error', error);
+    show('#list-all', !algo);
+    show('#list-algo', algo);
+
+    // 筛选标签
+    qsa('.filter-tabs button').forEach(function (b) {
+      var f = b.getAttribute('data-filter');
+      var on = (algo && f === 'algo') || (!algo && f === 'all');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    // 统计口径随筛选变化
+    if (algo) {
+      qs('#scope-1').textContent = '算法面试';
+      qs('#stat-count').innerHTML = '3 <small>次</small>';
+      qs('#stat-count-foot').textContent = '其中已评估 3 次';
+      qs('#stat-avg').innerHTML = '65 <small>分</small>';
+      qs('#stat-avg-foot').textContent = '基于 3 场已评估面试';
+      qs('#stat-max').innerHTML = '68 <small>分</small>';
+      qs('#stat-max-foot').textContent = '算法面试范围内最高';
+      qs('#sub-line').innerHTML = '共 <b style="color:var(--violet-600);background:var(--violet-50);padding:1px 8px;border-radius:8px">3</b> 次面试记录 · 当前筛选：算法面试';
+    } else {
+      qs('#scope-1').textContent = '全部面试';
+      qs('#stat-count').innerHTML = '12 <small>次</small>';
+      qs('#stat-count-foot').textContent = '其中已评估 10 次';
+      qs('#stat-avg').innerHTML = '76 <small>分</small>';
+      qs('#stat-avg-foot').textContent = '基于 10 场已评估面试';
+      qs('#stat-max').innerHTML = '88 <small>分</small>';
+      qs('#stat-max-foot').textContent = '全部面试范围内最高';
+      qs('#sub-line').innerHTML = '共 <b style="color:var(--violet-600);background:var(--violet-50);padding:1px 8px;border-radius:8px">12</b> 次面试记录 · 点开任意一场查看完整报告与改进建议';
+    }
+    if (loading) qs('#sub-line').innerHTML = '共 <b style="color:var(--violet-600);background:var(--violet-50);padding:1px 8px;border-radius:8px">…</b> 正在加载面试记录';
+  }
+
+  Proto.initDemo(STATES, apply);
+
+  // 点击筛选标签直接切换原型状态
+  qsa('.filter-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-filter');
+      qs('.demo-bar [data-demo-state="' + (f === 'algo' ? 'filtered-algo' : 'list') + '"]').click();
+    });
+  });
+})();
+</script>
+</body>
+</html>

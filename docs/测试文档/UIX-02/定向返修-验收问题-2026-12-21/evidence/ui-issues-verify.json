@@ -1,0 +1,1409 @@
+{
+  "generatedAt": "2026-12-21T05:55:03.686Z",
+  "base": "http://localhost:5173",
+  "issues": {
+    "ui01": {
+      "desktopDefault": {
+        "docHeight": 1496,
+        "cards": 6,
+        "cardTexts": [
+          "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+          "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/7",
+          "/app/practice/1",
+          "/app/practice/2",
+          "/app/practice/3",
+          "/app/practice/4",
+          "/app/practice/5"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "true",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "false",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "前端 · 前端框架",
+          "后端 · Java 生态"
+        ],
+        "toggleText": "查看全部模块（100）",
+        "calendarTop": 1063,
+        "weakTop": 1063,
+        "scrollWidth": 1425,
+        "innerWidth": 1440
+      },
+      "expanded": {
+        "docHeight": 5224,
+        "cards": 100,
+        "cardTexts": [
+          "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+          "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/7",
+          "/app/practice/1",
+          "/app/practice/2",
+          "/app/practice/3",
+          "/app/practice/4",
+          "/app/practice/5"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "true",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "false",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "前端 · 前端框架",
+          "后端 · Java 生态"
+        ],
+        "toggleText": "收起，仅看 6 个",
+        "calendarTop": 4791,
+        "weakTop": 4791,
+        "scrollWidth": 1425,
+        "innerWidth": 1440
+      },
+      "directionFiltered": {
+        "docHeight": 1496,
+        "cards": 6,
+        "cardTexts": [
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端基础 模块 50 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端框架 模块 51 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端基础 模块 52 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端框架 模块 53 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端基础 模块 54 0% 已完成 0/20 道 · 开始练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/4",
+          "/app/practice/50",
+          "/app/practice/51",
+          "/app/practice/52",
+          "/app/practice/53",
+          "/app/practice/54"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "false",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "true",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "前端 · 前端框架",
+          "前端 · 前端基础",
+          "前端 · 前端框架",
+          "前端 · 前端基础",
+          "前端 · 前端框架",
+          "前端 · 前端基础"
+        ],
+        "toggleText": "查看全部模块（32）",
+        "calendarTop": 1063,
+        "weakTop": 1063,
+        "scrollWidth": 1425,
+        "innerWidth": 1440
+      },
+      "mobile": {
+        "docHeight": 2822,
+        "cards": 6,
+        "cardTexts": [
+          "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+          "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/7",
+          "/app/practice/1",
+          "/app/practice/2",
+          "/app/practice/3",
+          "/app/practice/4",
+          "/app/practice/5"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "true",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "false",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "前端 · 前端框架",
+          "后端 · Java 生态"
+        ],
+        "toggleText": "查看全部模块（100）",
+        "calendarTop": 2021,
+        "weakTop": 2397,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    "ui02": {
+      "mobile": [
+        {
+          "step": "1",
+          "ariaLabel": "步骤 1：选择模式（当前）",
+          "visibleTexts": [
+            {
+              "text": "1",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "选模式",
+              "scrollWidth": 36,
+              "clientWidth": 36,
+              "truncated": false
+            }
+          ],
+          "buttonText": "1 选模式",
+          "rect": {
+            "width": 100,
+            "height": 48
+          }
+        },
+        {
+          "step": "2",
+          "ariaLabel": "步骤 2：准备资料（未解锁）",
+          "visibleTexts": [
+            {
+              "text": "2",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "填资料",
+              "scrollWidth": 36,
+              "clientWidth": 36,
+              "truncated": false
+            }
+          ],
+          "buttonText": "2 填资料",
+          "rect": {
+            "width": 100,
+            "height": 48
+          }
+        },
+        {
+          "step": "3",
+          "ariaLabel": "步骤 3：确认设置（未解锁）",
+          "visibleTexts": [
+            {
+              "text": "3",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "确认",
+              "scrollWidth": 24,
+              "clientWidth": 24,
+              "truncated": false
+            }
+          ],
+          "buttonText": "3 确认",
+          "rect": {
+            "width": 100,
+            "height": 48
+          }
+        }
+      ],
+      "desktop": [
+        {
+          "step": "1",
+          "ariaLabel": "步骤 1：选择模式（当前）",
+          "visibleTexts": [
+            {
+              "text": "1",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "选择模式",
+              "scrollWidth": 56,
+              "clientWidth": 56,
+              "truncated": false
+            },
+            {
+              "text": "综合 / 算法",
+              "scrollWidth": 56,
+              "clientWidth": 56,
+              "truncated": false
+            }
+          ],
+          "buttonText": "1 选择模式 综合 / 算法",
+          "rect": {
+            "width": 242,
+            "height": 48.5
+          }
+        },
+        {
+          "step": "2",
+          "ariaLabel": "步骤 2：准备资料（未解锁）",
+          "visibleTexts": [
+            {
+              "text": "2",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "准备资料",
+              "scrollWidth": 56,
+              "clientWidth": 56,
+              "truncated": false
+            },
+            {
+              "text": "岗位与简历",
+              "scrollWidth": 56,
+              "clientWidth": 56,
+              "truncated": false
+            }
+          ],
+          "buttonText": "2 准备资料 岗位与简历",
+          "rect": {
+            "width": 242,
+            "height": 48.5
+          }
+        },
+        {
+          "step": "3",
+          "ariaLabel": "步骤 3：确认设置（未解锁）",
+          "visibleTexts": [
+            {
+              "text": "3",
+              "scrollWidth": 28,
+              "clientWidth": 28,
+              "truncated": false
+            },
+            {
+              "text": "确认设置",
+              "scrollWidth": 84,
+              "clientWidth": 84,
+              "truncated": false
+            },
+            {
+              "text": "风格 · 方式 · 开始",
+              "scrollWidth": 84,
+              "clientWidth": 84,
+              "truncated": false
+            }
+          ],
+          "buttonText": "3 确认设置 风格 · 方式 · 开始",
+          "rect": {
+            "width": 242,
+            "height": 48.5
+          }
+        }
+      ]
+    },
+    "ui03": {
+      "quotaRow": "面试达人 工作台 首页 学习提升 题库练习 错题本 面试训练 AI 模拟面试 面试记录 求职准备 简历优化 个人成长 学习概览 帮助与反馈 演 演示同学 普通用户 · demo.user@example.com 收起侧边栏 下午好，演示同学 今天也一起进步吧 · 12 月 21 日 周一 继续学习 并发容器实战 12-21 10:20 · 已完成 8/20 道 最近学习模块完成 40% 继续下一题 今日任务 按真实作答记录推荐 · 入口可练数不叠加 去题库 重点错题 复习本周错题 3 道错题待回顾 · 可练 3 道 去复习 薄弱知识点 强化薄弱知识点 集合与并发容器 · 可练 6 道 专项练习 本周学习目标 12.21 – 12.26 · 周一起算，重做同题不重复计数 设置周目标 本周练习 12 道 正确率 81% 时长 46 分钟 周目标 · 12/30 道 完成度 40% 连续学习 4 天 今天已完成学习打卡，再坚持 3 天即可解锁额外面试次数奖励。 已打卡 今日已打卡 今日剩余 4 / 6 次 · 累计完成 30 场 去面试 查看学习概览与打卡日历 最近活动 最近面试与学习记录 面试记录 学习概览 Java 后端模拟面试 64 分 12-20 21:10 · 查看面试报告 查看报告 并发容器实战 12-21 10:20 · 已完成 8/20 道 继续练习 需要加强 · 近 30 天 查看薄弱知识点 1 集合与并发容器 近 30 天 8 道题错 3 道 · 正确率 63% 练 9 道 2 MySQL 联合索引 近 30 天 6 道题错 2 道 · 正确率 67% 练 7 道 蜀ICP备2026029887号-1",
+      "quotaCard": "今日面试剩余 4 / 6 次 累计完成 30 场"
+    },
+    "ui04": {
+      "longSection": {
+        "textareaHeight": 480,
+        "inlineHeight": "480px",
+        "scrollHeight": 2594,
+        "clientHeight": 478,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 402,
+          "height": 532
+        },
+        "rightCard": {
+          "top": 402,
+          "height": 532
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 2208
+      },
+      "shortSection": {
+        "textareaHeight": 144,
+        "inlineHeight": "144px",
+        "scrollHeight": 142,
+        "clientHeight": 142,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 308,
+          "height": 196
+        },
+        "rightCard": {
+          "top": 308,
+          "height": 196
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 56
+      },
+      "editedLong": {
+        "textareaHeight": 480,
+        "inlineHeight": "480px",
+        "scrollHeight": 1580,
+        "clientHeight": 478,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 422,
+          "height": 532
+        },
+        "rightCard": {
+          "top": 422,
+          "height": 532
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 1190
+      },
+      "editedShort": {
+        "textareaHeight": 144,
+        "inlineHeight": "144px",
+        "scrollHeight": 142,
+        "clientHeight": 142,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 308,
+          "height": 196
+        },
+        "rightCard": {
+          "top": 308,
+          "height": 196
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 4
+      }
+    },
+    "ui05": {
+      "backend": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "false"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "backend_core",
+            "text": "Java 生态",
+            "pressed": "true"
+          },
+          {
+            "code": "backend_concurrency",
+            "text": "并发编程",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "后端分类 Java 生态 并发编程",
+        "cardCount": 2,
+        "cards": [
+          "Java 基础 Java 生态 Java 基础模块核心考点 进度：12/20 题 60% 继续练习",
+          "JVM 基础 Java 生态 JVM 基础模块核心考点 进度：5/15 题 33% 继续练习"
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "frontend": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "false"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "true"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "frontend_core",
+            "text": "前端基础",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend_framework",
+            "text": "前端框架",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "前端分类 前端基础 前端框架",
+        "cardCount": 2,
+        "cards": [
+          "JavaScript 核心 前端基础 JavaScript 核心模块核心考点 进度：9/22 题 41% 继续练习",
+          "CSS 布局 前端基础 CSS 布局模块核心考点 进度：4/16 题 25% 继续练习"
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "mobile": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "false"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "backend_core",
+            "text": "Java 生态",
+            "pressed": "true"
+          },
+          {
+            "code": "backend_concurrency",
+            "text": "并发编程",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "后端分类 Java 生态 并发编程",
+        "cardCount": 2,
+        "cards": [
+          "Java 基础 Java 生态 Java 基础模块核心考点 进度：12/20 题 60% 继续练习",
+          "JVM 基础 Java 生态 JVM 基础模块核心考点 进度：5/15 题 33% 继续练习"
+        ],
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    "ui06": {
+      "mobileList": {
+        "firstTop": 509,
+        "svgExists": false,
+        "toggleText": "展开趋势图",
+        "toggleExpanded": "false",
+        "legacyCardText": "历史场次：Java 后端开发模拟面试 综合面试 引导式 2026-11-18 轮次暂无 · 覆盖 50% 64 一般",
+        "scrollHeight": 1665,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "statCards": [
+          115,
+          115,
+          115
+        ]
+      },
+      "expanded": {
+        "svgExists": true,
+        "svgHeight": 81,
+        "svgWidth": 324,
+        "toggleText": "收起趋势图",
+        "expanded": "true"
+      },
+      "desktopList": {
+        "svgExists": true,
+        "svgHeight": 241.5,
+        "toggleText": "收起趋势图",
+        "firstTop": 649.5
+      }
+    },
+    "ui07": {
+      "detail": {
+        "hasZeroTurn": false,
+        "hasZeroCompletion": false,
+        "hasTurnUnknown": true,
+        "hasCompletionUnknown": true,
+        "hasMissingNote": true,
+        "banner": "该历史报告缺少可统计的对话明细，作答轮次与完成度暂无法还原；分数与评估内容仍按原记录展示，未改写原始统计。",
+        "hasScore64": true,
+        "hasSummary": true,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "detailMobile": {
+        "hasZeroTurn": false,
+        "hasZeroCompletion": false,
+        "hasTurnUnknown": true,
+        "hasMissingNote": true,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "UI-01 默认仅展示 6 个模块（100 个模块数据）",
+      "pass": true,
+      "detail": {
+        "docHeight": 1496,
+        "cards": 6,
+        "cardTexts": [
+          "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+          "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/7",
+          "/app/practice/1",
+          "/app/practice/2",
+          "/app/practice/3",
+          "/app/practice/4",
+          "/app/practice/5"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "true",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "false",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "前端 · 前端框架",
+          "后端 · Java 生态"
+        ],
+        "toggleText": "查看全部模块（100）",
+        "calendarTop": 1063,
+        "weakTop": 1063,
+        "scrollWidth": 1425,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "UI-01 默认首卡为最近学习模块并展示所属分类",
+      "pass": true,
+      "detail": "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习"
+    },
+    {
+      "name": "UI-01 同名模块跨方向/分类可区分",
+      "pass": true,
+      "detail": [
+        "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+        "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+        "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+        "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+        "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+        "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+      ]
+    },
+    {
+      "name": "UI-01 提供展开入口且打卡/薄弱区未被 100 模块推到页底",
+      "pass": true,
+      "detail": {
+        "toggle": "查看全部模块（100）",
+        "calendarTop": 1063,
+        "docHeight": 1496
+      }
+    },
+    {
+      "name": "UI-01 点击查看全部模块展开全部 100 个且可收起",
+      "pass": true,
+      "detail": {
+        "cards": 100,
+        "toggle": "收起，仅看 6 个",
+        "docHeight": 5224
+      }
+    },
+    {
+      "name": "UI-01 按方向筛选且默认回到 6 个（前端）",
+      "pass": true,
+      "detail": {
+        "docHeight": 1496,
+        "cards": 6,
+        "cardTexts": [
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端基础 模块 50 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端框架 模块 51 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端基础 模块 52 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端框架 模块 53 0% 已完成 0/20 道 · 开始练习",
+          "前端 · 前端基础 模块 54 0% 已完成 0/20 道 · 开始练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/4",
+          "/app/practice/50",
+          "/app/practice/51",
+          "/app/practice/52",
+          "/app/practice/53",
+          "/app/practice/54"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "false",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "true",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "前端 · 前端框架",
+          "前端 · 前端基础",
+          "前端 · 前端框架",
+          "前端 · 前端基础",
+          "前端 · 前端框架",
+          "前端 · 前端基础"
+        ],
+        "toggleText": "查看全部模块（32）",
+        "calendarTop": 1063,
+        "weakTop": 1063,
+        "scrollWidth": 1425,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "UI-01 移动端默认 6 个模块、无横向溢出",
+      "pass": true,
+      "detail": {
+        "docHeight": 2822,
+        "cards": 6,
+        "cardTexts": [
+          "后端 · 并发编程 并发容器实战 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 1 40% 已完成 8/20 道 · 继续练习",
+          "后端 · 并发编程 模块 2 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "前端 · 前端框架 Spring 专项 40% 已完成 8/20 道 · 继续练习",
+          "后端 · Java 生态 模块 5 40% 已完成 8/20 道 · 继续练习"
+        ],
+        "cardSlugs": [
+          "/app/practice/7",
+          "/app/practice/1",
+          "/app/practice/2",
+          "/app/practice/3",
+          "/app/practice/4",
+          "/app/practice/5"
+        ],
+        "directionButtons": [
+          {
+            "text": "全部",
+            "pressed": "true",
+            "code": null
+          },
+          {
+            "text": "后端",
+            "pressed": "false",
+            "code": "backend"
+          },
+          {
+            "text": "前端",
+            "pressed": "false",
+            "code": "frontend"
+          },
+          {
+            "text": "算法",
+            "pressed": "false",
+            "code": "algorithm"
+          }
+        ],
+        "categoryLabels": [
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "后端 · 并发编程",
+          "后端 · Java 生态",
+          "前端 · 前端框架",
+          "后端 · Java 生态"
+        ],
+        "toggleText": "查看全部模块（100）",
+        "calendarTop": 2021,
+        "weakTop": 2397,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "UI-02 移动端步骤标题完整显示为 选模式/填资料/确认",
+      "pass": true,
+      "detail": [
+        [
+          {
+            "text": "1",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "选模式",
+            "scrollWidth": 36,
+            "clientWidth": 36,
+            "truncated": false
+          }
+        ],
+        [
+          {
+            "text": "2",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "填资料",
+            "scrollWidth": 36,
+            "clientWidth": 36,
+            "truncated": false
+          }
+        ],
+        [
+          {
+            "text": "3",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "确认",
+            "scrollWidth": 24,
+            "clientWidth": 24,
+            "truncated": false
+          }
+        ]
+      ]
+    },
+    {
+      "name": "UI-02 移动端步骤标题未被省略号截断",
+      "pass": true,
+      "detail": [
+        [
+          {
+            "text": "1",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "选模式",
+            "scrollWidth": 36,
+            "clientWidth": 36,
+            "truncated": false
+          }
+        ],
+        [
+          {
+            "text": "2",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "填资料",
+            "scrollWidth": 36,
+            "clientWidth": 36,
+            "truncated": false
+          }
+        ],
+        [
+          {
+            "text": "3",
+            "scrollWidth": 28,
+            "clientWidth": 28,
+            "truncated": false
+          },
+          {
+            "text": "确认",
+            "scrollWidth": 24,
+            "clientWidth": 24,
+            "truncated": false
+          }
+        ]
+      ]
+    },
+    {
+      "name": "UI-02 桌面端保留完整步骤标题",
+      "pass": true,
+      "detail": {
+        "desktopTitles": [
+          "选择模式",
+          "准备资料",
+          "确认设置"
+        ],
+        "aria": [
+          "步骤 1：选择模式（当前）",
+          "步骤 2：准备资料（未解锁）",
+          "步骤 3：确认设置（未解锁）"
+        ]
+      }
+    },
+    {
+      "name": "UI-03 首页区分今日剩余与累计完成",
+      "pass": true,
+      "detail": {
+        "quotaRow": "面试达人 工作台 首页 学习提升 题库练习 错题本 面试训练 AI 模拟面试 面试记录 求职准备 简历优化 个人成长 学习概览 帮助与反馈 演 演示同学 普通用户 · demo.user@example.com 收起侧边栏 下午好，演示同学 今天也一起进步吧 · 12 月 21 日 周一 继续学习 并发容器实战 12-21 10:20 · 已完成 8/20 道 最近学习模块完成 40% 继续下一题 今日任务 按真实作答记录推荐 · 入口可练数不叠加 去题库 重点错题 复习本周错题 3 道错题待回顾 · 可练 3 道 去复习 薄弱知识点 强化薄弱知识点 集合与并发容器 · 可练 6 道 专项练习 本周学习目标 12.21 – 12.26 · 周一起算，重做同题不重复计数 设置周目标 本周练习 12 道 正确率 81% 时长 46 分钟 周目标 · 12/30 道 完成度 40% 连续学习 4 天 今天已完成学习打卡，再坚持 3 天即可解锁额外面试次数奖励。 已打卡 今日已打卡 今日剩余 4 / 6 次 · 累计完成 30 场 去面试 查看学习概览与打卡日历 最近活动 最近面试与学习记录 面试记录 学习概览 Java 后端模拟面试 64 分 12-20 21:10 · 查看面试报告 查看报告 并发容器实战 12-21 10:20 · 已完成 8/20 道 继续练习 需要加强 · 近 30 天 查看薄弱知识点 1 集合与并发容器 近 30 天 8 道题错 3 道 · 正确率 63% 练 9 道 2 MySQL 联合索引 近 30 天 6 道题错 2 道 · 正确率 67% 练 7 道 蜀ICP备2026029887号-1"
+      }
+    },
+    {
+      "name": "UI-03 学习概览区分今日面试剩余与累计完成",
+      "pass": true,
+      "detail": {
+        "quotaCard": "今日面试剩余 4 / 6 次 累计完成 30 场"
+      }
+    },
+    {
+      "name": "UI-04 进入逐段优化",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UI-04 改写框自适应封顶 480px 且长内容内部滚动",
+      "pass": true,
+      "detail": {
+        "textareaHeight": 480,
+        "inlineHeight": "480px",
+        "scrollHeight": 2594,
+        "clientHeight": 478,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 402,
+          "height": 532
+        },
+        "rightCard": {
+          "top": 402,
+          "height": 532
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 2208
+      }
+    },
+    {
+      "name": "UI-04 左右卡片等高且保留采纳/忽略/撤回",
+      "pass": true,
+      "detail": {
+        "textareaHeight": 480,
+        "inlineHeight": "480px",
+        "scrollHeight": 2594,
+        "clientHeight": 478,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 402,
+          "height": 532
+        },
+        "rightCard": {
+          "top": 402,
+          "height": 532
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 2208
+      }
+    },
+    {
+      "name": "UI-04 切换短段落时改写框随内容收缩且左右保持对应高度",
+      "pass": true,
+      "detail": {
+        "textareaHeight": 144,
+        "inlineHeight": "144px",
+        "scrollHeight": 142,
+        "clientHeight": 142,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 308,
+          "height": 196
+        },
+        "rightCard": {
+          "top": 308,
+          "height": 196
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 56
+      }
+    },
+    {
+      "name": "UI-04 手动编辑长文本后自动长高并封顶 480px",
+      "pass": true,
+      "detail": {
+        "textareaHeight": 480,
+        "inlineHeight": "480px",
+        "scrollHeight": 1580,
+        "clientHeight": 478,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 422,
+          "height": 532
+        },
+        "rightCard": {
+          "top": 422,
+          "height": 532
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 1190
+      }
+    },
+    {
+      "name": "UI-04 手动改短后高度回落（不低于 144px）",
+      "pass": true,
+      "detail": {
+        "textareaHeight": 144,
+        "inlineHeight": "144px",
+        "scrollHeight": 142,
+        "clientHeight": 142,
+        "maxHeight": "480px",
+        "overflowY": "auto",
+        "leftCard": {
+          "top": 308,
+          "height": 196
+        },
+        "rightCard": {
+          "top": 308,
+          "height": 196
+        },
+        "heightDelta": 0,
+        "buttons": [
+          "采纳",
+          "忽略",
+          "撤回"
+        ],
+        "valueLength": 4
+      }
+    },
+    {
+      "name": "UI-05 默认后端方向只显示后端分类（Java 生态/并发编程）",
+      "pass": true,
+      "detail": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "false"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "backend_core",
+            "text": "Java 生态",
+            "pressed": "true"
+          },
+          {
+            "code": "backend_concurrency",
+            "text": "并发编程",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "后端分类 Java 生态 并发编程",
+        "cardCount": 2,
+        "cards": [
+          "Java 基础 Java 生态 Java 基础模块核心考点 进度：12/20 题 60% 继续练习",
+          "JVM 基础 Java 生态 JVM 基础模块核心考点 进度：5/15 题 33% 继续练习"
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "UI-05 切换前端方向后只显示前端分类",
+      "pass": true,
+      "detail": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "false"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "true"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "frontend_core",
+            "text": "前端基础",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend_framework",
+            "text": "前端框架",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "前端分类 前端基础 前端框架",
+        "cardCount": 2,
+        "cards": [
+          "JavaScript 核心 前端基础 JavaScript 核心模块核心考点 进度：9/22 题 41% 继续练习",
+          "CSS 布局 前端基础 CSS 布局模块核心考点 进度：4/16 题 25% 继续练习"
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "UI-05 移动端分类仅当前方向且无横向溢出",
+      "pass": true,
+      "detail": {
+        "dirButtons": [
+          {
+            "code": "backend",
+            "text": "后端",
+            "pressed": "true"
+          },
+          {
+            "code": "frontend",
+            "text": "前端",
+            "pressed": "false"
+          },
+          {
+            "code": "algorithm",
+            "text": "算法",
+            "pressed": "false"
+          }
+        ],
+        "catButtons": [
+          {
+            "code": "backend_core",
+            "text": "Java 生态",
+            "pressed": "true"
+          },
+          {
+            "code": "backend_concurrency",
+            "text": "并发编程",
+            "pressed": "false"
+          }
+        ],
+        "groupLabel": "后端分类 Java 生态 并发编程",
+        "cardCount": 2,
+        "cards": [
+          "Java 基础 Java 生态 Java 基础模块核心考点 进度：12/20 题 60% 继续练习",
+          "JVM 基础 Java 生态 JVM 基础模块核心考点 进度：5/15 题 33% 继续练习"
+        ],
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "UI-06 移动端趋势图默认收起且首条历史记录位于首屏",
+      "pass": true,
+      "detail": {
+        "firstTop": 509,
+        "svgExists": false,
+        "toggleText": "展开趋势图",
+        "toggleExpanded": "false",
+        "legacyCardText": "历史场次：Java 后端开发模拟面试 综合面试 引导式 2026-11-18 轮次暂无 · 覆盖 50% 64 一般",
+        "scrollHeight": 1665,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "statCards": [
+          115,
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "name": "UI-07 历史列表 0 轮记录显示轮次暂无，不显示 0 轮",
+      "pass": true,
+      "detail": "历史场次：Java 后端开发模拟面试 综合面试 引导式 2026-11-18 轮次暂无 · 覆盖 50% 64 一般"
+    },
+    {
+      "name": "UI-06 移动端可手动展开趋势图且高度已压缩",
+      "pass": true,
+      "detail": {
+        "svgExists": true,
+        "svgHeight": 81,
+        "svgWidth": 324,
+        "toggleText": "收起趋势图",
+        "expanded": "true"
+      }
+    },
+    {
+      "name": "UI-06 桌面端默认展开趋势图，高度由 200 压到 150 比例",
+      "pass": true,
+      "detail": {
+        "svgExists": true,
+        "svgHeight": 241.5,
+        "toggleText": "收起趋势图",
+        "firstTop": 649.5
+      }
+    },
+    {
+      "name": "UI-07 旧报告不再显示作答 0 轮/完成度 0%，改为未知并说明缺明细，保留 64 分评估",
+      "pass": true,
+      "detail": {
+        "hasZeroTurn": false,
+        "hasZeroCompletion": false,
+        "hasTurnUnknown": true,
+        "hasCompletionUnknown": true,
+        "hasMissingNote": true,
+        "banner": "该历史报告缺少可统计的对话明细，作答轮次与完成度暂无法还原；分数与评估内容仍按原记录展示，未改写原始统计。",
+        "hasScore64": true,
+        "hasSummary": true,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "UI-07 移动端旧报告口径说明完整且无横向溢出",
+      "pass": true,
+      "detail": {
+        "hasZeroTurn": false,
+        "hasZeroCompletion": false,
+        "hasTurnUnknown": true,
+        "hasMissingNote": true,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "unmatched": [],
+  "network": [
+    "GET /api/dashboard/summary mocked",
+    "GET /api/dashboard/today mocked",
+    "GET /api/checkin/heatmap mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/users/me mocked",
+    "GET /api/dashboard/summary mocked",
+    "GET /api/dashboard/today mocked",
+    "GET /api/checkin/heatmap mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/feature-flags mocked",
+    "GET /api/dashboard/summary mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/feature-flags mocked",
+    "GET /api/dashboard/summary mocked",
+    "GET /api/users/me mocked",
+    "GET /api/dashboard/summary mocked",
+    "GET /api/dashboard/today mocked",
+    "GET /api/checkin/heatmap mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/users/me mocked",
+    "GET /api/dashboard/summary mocked",
+    "GET /api/dashboard/today mocked",
+    "GET /api/checkin/heatmap mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/interviews/resume/optimize-latest mocked",
+    "GET /api/interviews/resume/optimize-history mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/resume/optimize-history mocked",
+    "GET /api/interviews/resume/quota mocked",
+    "GET /api/interviews/resume/optimize-latest mocked",
+    "GET /api/interviews/resume/optimize-history mocked",
+    "GET /api/interviews/resume/optimize-history mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/users/me mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/users/me mocked",
+    "GET /api/practice/modules mocked",
+    "GET /api/interviews/reports mocked",
+    "GET /api/interviews/reports/trend mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/reports mocked",
+    "GET /api/interviews/reports/trend mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/reports/500999 mocked",
+    "GET /api/interviews/sessions/500999/messages mocked",
+    "GET /api/interviews/sessions/500999 mocked",
+    "GET /api/interviews/reports mocked",
+    "GET /api/interviews/reports/trend mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/sessions/500999/derived-sessions mocked",
+    "GET /api/interviews/reports/500999 mocked",
+    "GET /api/interviews/sessions/500999/messages mocked",
+    "GET /api/interviews/sessions/500999 mocked",
+    "GET /api/interviews/reports mocked",
+    "GET /api/interviews/reports/trend mocked",
+    "GET /api/users/me mocked",
+    "GET /api/interviews/sessions/500999/derived-sessions mocked"
+  ]
+}

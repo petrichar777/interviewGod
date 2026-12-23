@@ -1,0 +1,24 @@
+== dev candidate
+{"version":"mxwna8ps"}
+58
+da118a3e6fa9e8a59c9155cefe3072f64854dd175e69bc03b0d1432f2f54b410 *releases/2026-12-21-uix02-acceptance/dev/index.html
+== prod candidate
+{"version":"mxwnajq5"}
+58
+5ea5da1c0a9d4c31edc7bd50d86dc56ab65077eb16aaedb793c189645f4f0ecf *releases/2026-12-21-uix02-acceptance/prod/index.html
+== API base check
+0
+0
+https://api.augensternchat.cn
+== secret scan candidates
+releases/2026-12-21-uix02-acceptance/dev/assets/client-DiV8xq8k.js
+releases/2026-12-21-uix02-acceptance/dev/assets/ForgotPasswordPage-XfBVca2S.js
+releases/2026-12-21-uix02-acceptance/dev/assets/index-EkEd-Sxw.js
+releases/2026-12-21-uix02-acceptance/dev/assets/LoginPage-D6uPyzuy.js
+releases/2026-12-21-uix02-acceptance/dev/assets/RegisterPage-DHZvCYHT.js
+scan_done
+== old artifacts unchanged
+5ea5da1c0a9d4c31edc7bd50d86dc56ab65077eb16aaedb793c189645f4f0ecf *Front/dist/index.html
+c6945566f87de09098fcfe0e74b2ab13a810f896a1b51d896fc80259438fcf3f *Backend/target/interview-master-backend-0.0.1-SNAPSHOT.jar
+== index asset refs exist (prod)
+refs ['/favicon.svg', '/assets/index-BWe2r0wM.js', '/assets/client-DG7aL-1D.js', '/assets/runtime-dom.esm-bundler-D6xwZZ9A.js', '/assets/pinia-fVjbAezf.js', '/assets/auth-rJR0vuAg.js', '/assets/mistakes-CrUfydg3.js', '/assets/practice-B3LUYyBO.js', '/assets/index-Dw4qjH9n.css'] missing []

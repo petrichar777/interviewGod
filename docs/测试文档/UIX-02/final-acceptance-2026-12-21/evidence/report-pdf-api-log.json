@@ -1,0 +1,645 @@
+[
+  {
+    "method": "OPTIONS",
+    "path": "/api/auth/login",
+    "url": "http://localhost:8084/api/auth/login",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "url": "http://localhost:8084/api/auth/login",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500111",
+    "url": "http://localhost:8084/api/interviews/reports/500111",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111",
+    "url": "http://localhost:8084/api/interviews/sessions/500111",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500111",
+    "url": "http://localhost:8084/api/interviews/reports/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111",
+    "url": "http://localhost:8084/api/interviews/sessions/500111",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/reverse-qa",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/reverse-qa",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/reverse-qa",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/reverse-qa",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/sample-answers",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/sample-answers",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/related-questions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/related-questions?ability=%E6%8A%80%E6%9C%AF%E6%B7%B1%E5%BA%A6",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500111/related-questions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/related-questions?ability=%E7%BB%BC%E5%90%88%E5%8D%B0%E8%B1%A1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/related-questions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/related-questions?ability=%E6%8A%80%E6%9C%AF%E6%B7%B1%E5%BA%A6",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/sample-answers",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/sample-answers",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/related-questions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/related-questions?ability=%E7%BB%BC%E5%90%88%E5%8D%B0%E8%B1%A1",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500112",
+    "url": "http://localhost:8084/api/interviews/reports/500112",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500112/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500112/messages",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500112",
+    "url": "http://localhost:8084/api/interviews/sessions/500112",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500112",
+    "url": "http://localhost:8084/api/interviews/reports/500112",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500112",
+    "url": "http://localhost:8084/api/interviews/sessions/500112",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500112/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500112/messages",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500112/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500112/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500112/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500112/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500112/pdf",
+    "url": "http://localhost:8084/api/interviews/reports/500112/pdf",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500112/pdf",
+    "url": "http://localhost:8084/api/interviews/reports/500112/pdf",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500111",
+    "url": "http://localhost:8084/api/interviews/reports/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111",
+    "url": "http://localhost:8084/api/interviews/sessions/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500111/pdf",
+    "url": "http://localhost:8084/api/interviews/reports/500111/pdf",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500111/pdf",
+    "url": "http://localhost:8084/api/interviews/reports/500111/pdf",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500113",
+    "url": "http://localhost:8084/api/interviews/reports/500113",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500113/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500113/messages",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500113",
+    "url": "http://localhost:8084/api/interviews/sessions/500113",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500113",
+    "url": "http://localhost:8084/api/interviews/reports/500113",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500113",
+    "url": "http://localhost:8084/api/interviews/sessions/500113",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500113/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500113/messages",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500113/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500113/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500113/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500113/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500110",
+    "url": "http://localhost:8084/api/interviews/reports/500110",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500110",
+    "url": "http://localhost:8084/api/interviews/sessions/500110",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500110/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500110/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500110",
+    "url": "http://localhost:8084/api/interviews/reports/500110",
+    "status": 500
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110",
+    "url": "http://localhost:8084/api/interviews/sessions/500110",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500110/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500110/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500110",
+    "url": "http://localhost:8084/api/interviews/reports/500110",
+    "status": 500
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110",
+    "url": "http://localhost:8084/api/interviews/sessions/500110",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111",
+    "url": "http://localhost:8084/api/interviews/sessions/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500110",
+    "url": "http://localhost:8084/api/interviews/reports/500110",
+    "status": 500
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110",
+    "url": "http://localhost:8084/api/interviews/sessions/500110",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500110/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500110",
+    "url": "http://localhost:8084/api/interviews/reports/500110",
+    "status": 500
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500110/messages",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110",
+    "url": "http://localhost:8084/api/interviews/sessions/500110",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 0,
+    "error": "net::ERR_FAILED"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500111",
+    "url": "http://localhost:8084/api/interviews/reports/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111",
+    "url": "http://localhost:8084/api/interviews/sessions/500111",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "url": "http://localhost:8084/api/interviews/reports/trend?limit=15",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "url": "http://localhost:8084/api/interviews/reports?page=1&size=8",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/derived-sessions",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/derived-sessions",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500111/messages",
+    "url": "http://localhost:8084/api/interviews/sessions/500111/messages",
+    "status": 200
+  }
+]

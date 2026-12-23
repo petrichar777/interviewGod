@@ -1,0 +1,470 @@
+[
+  {
+    "method": "OPTIONS",
+    "path": "/api/auth/login",
+    "url": "http://localhost:8084/api/auth/login",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "url": "http://localhost:8084/api/auth/login",
+    "status": 401
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "url": "http://localhost:8084/api/auth/login",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "url": "http://localhost:8084/api/dashboard/summary",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "url": "http://localhost:8084/api/interviews/resume/quota",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "url": "http://localhost:8084/api/checkin/heatmap?month=2026-12",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "url": "http://localhost:8084/api/dashboard/today",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=java",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=java",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/knowledge-points",
+    "url": "http://localhost:8084/api/practice/knowledge-points",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/knowledge-points",
+    "url": "http://localhost:8084/api/practice/knowledge-points",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/questions",
+    "url": "http://localhost:8084/api/practice/questions?keyword=Java&page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/questions",
+    "url": "http://localhost:8084/api/practice/questions?keyword=Java&page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/knowledge-points",
+    "url": "http://localhost:8084/api/practice/knowledge-points",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/questions",
+    "url": "http://localhost:8084/api/practice/questions?keyword=Java&page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=java",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/favorites",
+    "url": "http://localhost:8084/api/practice/favorites?page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/favorites",
+    "url": "http://localhost:8084/api/practice/favorites?page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=java",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/modules/1/questions/1",
+    "url": "http://localhost:8084/api/practice/modules/1/questions/1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules/1/questions/1",
+    "url": "http://localhost:8084/api/practice/modules/1/questions/1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules/1/questions/1",
+    "url": "http://localhost:8084/api/practice/modules/1/questions/1",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/questions/1/submit",
+    "url": "http://localhost:8084/api/practice/questions/1/submit",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/practice/questions/1/submit",
+    "url": "http://localhost:8084/api/practice/questions/1/submit",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/practice/favorites/1",
+    "url": "http://localhost:8084/api/practice/favorites/1",
+    "status": 200
+  },
+  {
+    "method": "PUT",
+    "path": "/api/practice/favorites/1",
+    "url": "http://localhost:8084/api/practice/favorites/1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules/1/questions/1",
+    "url": "http://localhost:8084/api/practice/modules/1/questions/1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules/1/questions/1",
+    "url": "http://localhost:8084/api/practice/modules/1/questions/1",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/mistakes",
+    "url": "http://localhost:8084/api/mistakes?page=1&size=6",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/mistakes/stats",
+    "url": "http://localhost:8084/api/mistakes/stats",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/mistakes/stats",
+    "url": "http://localhost:8084/api/mistakes/stats",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/mistakes",
+    "url": "http://localhost:8084/api/mistakes?page=1&size=6",
+    "status": 200
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/mistakes/questions/1/study",
+    "url": "http://localhost:8084/api/mistakes/questions/1/study",
+    "status": 200
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/mistakes/questions/1/study",
+    "url": "http://localhost:8084/api/mistakes/questions/1/study",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/mistakes/stats",
+    "url": "http://localhost:8084/api/mistakes/stats",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/mistakes",
+    "url": "http://localhost:8084/api/mistakes?page=1&size=6",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "url": "http://localhost:8084/api/users/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/favorites",
+    "url": "http://localhost:8084/api/practice/favorites?page=1&size=10",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=all",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/practice/modules",
+    "url": "http://localhost:8084/api/practice/modules?category=java",
+    "status": 200
+  }
+]

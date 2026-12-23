@@ -1,0 +1,428 @@
+[
+  {
+    "method": "OPTIONS",
+    "path": "/api/auth/login",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/resume/quota",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/today",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checkin/heatmap",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/feature-flags",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/summary",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/feature-flags",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/resume/parse",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/resume/parse",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/precheck",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions/500114/precheck",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/coverage",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/coverage",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/stream-answer",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions/500114/stream-answer",
+    "status": 200,
+    "contentType": "text/event-stream"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions/500114/stream-answer",
+    "status": 200,
+    "contentType": "text/event-stream"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/finish",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions/500114/finish",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500114/evaluate",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/interviews/sessions/500114/evaluate",
+    "status": 500,
+    "contentType": "application/json"
+  },
+  {
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500114",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/trend",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500114",
+    "status": 500,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/reports/500110",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500110/messages",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/api/interviews/sessions/500110",
+    "status": 200,
+    "contentType": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500110",
+    "status": 403,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110/messages",
+    "status": 403,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500110",
+    "status": 403,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/trend",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports/500114",
+    "status": 500,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/reports",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/interviews/sessions/500114/messages",
+    "status": 200,
+    "contentType": "application/json"
+  }
+]

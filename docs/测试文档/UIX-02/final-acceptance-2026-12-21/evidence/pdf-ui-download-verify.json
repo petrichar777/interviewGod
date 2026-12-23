@@ -1,0 +1,39 @@
+{
+  "500111": {
+    "exists": true,
+    "bytes": 10140465,
+    "pages": 2,
+    "sha256_16": "e4b8a9f1b4ad944a",
+    "header": "%PDF-",
+    "has_title": true,
+    "has_total": true,
+    "dims": {
+      "岗位匹配度": true,
+      "项目经验": true,
+      "技术深度": true,
+      "沟通表达": true,
+      "综合印象": true
+    },
+    "has_null": false,
+    "has_evidence_insufficient": false,
+    "has_review_sections": true
+  },
+  "500112": {
+    "exists": true,
+    "bytes": 10140407,
+    "pages": 2,
+    "sha256_16": "5c27e525b27ceb5a",
+    "header": "%PDF-",
+    "has_title": true,
+    "has_total": true,
+    "empty_dim": true,
+    "no_fake_zero": true,
+    "has_null": false,
+    "other_dims": {
+      "岗位匹配度": true,
+      "项目经验": true,
+      "沟通表达": true,
+      "综合印象": true
+    }
+  }
+}

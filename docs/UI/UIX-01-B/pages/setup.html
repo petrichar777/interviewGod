@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>B01 · 面试配置（分步骤）· UIX-01-B 原型</title>
+<link rel="stylesheet" href="../shared.css" />
+<script src="../proto.js"></script>
+</head>
+<body class="has-bottom-nav" data-state="step1">
+<div class="bg-blobs"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <div id="shell-sidebar"></div>
+  <div class="main">
+    <div id="shell-topbar"></div>
+
+    <main class="page page-narrow">
+      <div class="page-head" style="align-items:flex-start">
+        <div>
+          <span class="head-icon warm" id="head-ico"></span>
+          <h1>AI 模拟面试</h1>
+          <p class="sub">按步骤完成配置，开始前先确认资料，面试官会更有针对性地提问。</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="quota-pill quota-ok q q-ok"><span id="q-ok-ico"></span><span>今日剩余面试次数 4/6 次</span></div>
+          <div class="quota-pill quota-none q q-empty"><span id="q-empty-ico"></span><span>今日面试次数已用完</span></div>
+          <div class="quota-pill quota-unknown q q-unknown"><span id="q-unknown-ico"></span><span>面试额度暂不可用，请刷新页面重试</span></div>
+          <div class="sk quota-skeleton q q-loading"></div>
+          <span class="reward-chip q q-reward"><span id="q-reward-ico"></span>签到奖励 +1 次</span>
+        </div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="stepper" role="list" aria-label="面试配置步骤">
+        <button type="button" class="step" data-step="1" data-set="step1" role="listitem">
+          <span class="num">1</span>
+          <span class="txt"><b>选择类型</b><span>模式 · 风格 · 方式</span></span>
+        </button>
+        <span class="step-conn" aria-hidden="true"></span>
+        <button type="button" class="step" data-step="2" data-set="step2-comp" role="listitem">
+          <span class="num">2</span>
+          <span class="txt"><b>填写资料</b><span>岗位 · 简历</span></span>
+        </button>
+        <span class="step-conn" aria-hidden="true"></span>
+        <button type="button" class="step" data-step="3" data-set="step3" role="listitem">
+          <span class="num">3</span>
+          <span class="txt"><b>确认开始</b><span>核对并进入预检</span></span>
+        </button>
+      </div>
+
+      <!-- ============ Step 1: 类型 ============ -->
+      <section id="panel-type" class="stack-16">
+        <div class="card card-raised">
+          <div class="head-row">
+            <div>
+              <h2 class="section-title">面试模式 <span class="chip chip-rose">必填</span></h2>
+              <p class="section-sub">不同模式的必填资料和提问方式不同，之后可随时返回修改。</p>
+            </div>
+          </div>
+          <div class="choice-grid">
+            <button type="button" class="choice selected" aria-pressed="true" data-choice="mode">
+              <span class="choice-check" id="chk-mode-1"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-mode-1"></span>
+                <span class="choice-title">综合面试模式</span>
+              </span>
+              <span class="choice-desc">覆盖基础知识、项目经历、系统设计等综合问题；需要岗位信息与简历。</span>
+            </button>
+            <button type="button" class="choice violet" aria-pressed="false" data-choice="mode">
+              <span class="choice-check" id="chk-mode-2"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-mode-2"></span>
+                <span class="choice-title">算法面试模式</span>
+              </span>
+              <span class="choice-desc">聚焦算法高频题表达、复杂度分析、边界条件与追问变式；仅算法方向必填。</span>
+            </button>
+          </div>
+          <p class="hint" style="margin-top:10px">当前选择：<b style="color:var(--gray-700)" id="mode-hint">综合面试模式需要填写意向岗位、岗位要求并上传简历。</b></p>
+        </div>
+
+        <div class="card card-raised">
+          <div class="head-row">
+            <div>
+              <h2 class="section-title">面试官风格 <span class="chip chip-rose">必填</span></h2>
+              <p class="section-sub">决定追问节奏与点评方式。</p>
+            </div>
+          </div>
+          <div class="choice-grid">
+            <button type="button" class="choice orange selected" aria-pressed="true" data-choice="style">
+              <span class="choice-check" id="chk-style-1"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-style-1"></span>
+                <span class="choice-title">循序渐进</span>
+              </span>
+              <span class="choice-desc">导师式提问，给提示方向，先肯定再建议。适合建立信心、系统提升。</span>
+            </button>
+            <button type="button" class="choice indigo" aria-pressed="false" data-choice="style">
+              <span class="choice-check" id="chk-style-2"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-style-2"></span>
+                <span class="choice-title">压力面试</span>
+              </span>
+              <span class="choice-desc">终面级追问，要量化证据、不给提示。适合模拟大厂高压实战。</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 训练双模：功能位未放开时整块隐藏（step1-no-training 状态验证） -->
+        <div class="card card-raised q q-training">
+          <div class="head-row">
+            <div>
+              <h2 class="section-title">面试方式 <span class="opt" style="font-size:12px;font-weight:600;color:var(--gray-400)">选填 · 默认全真</span></h2>
+              <p class="section-sub">训练模式提供辅助动作，但使用过辅助的轮次评级不高于「待改进」。</p>
+            </div>
+          </div>
+          <div class="choice-grid">
+            <button type="button" class="choice sky selected" aria-pressed="true" data-choice="sim">
+              <span class="choice-check" id="chk-sim-1"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-sim-1"></span>
+                <span class="choice-title">全真模式</span>
+              </span>
+              <span class="choice-desc">流程与真实面试一致，不提供任何提示。考前模拟推荐。</span>
+            </button>
+            <button type="button" class="choice emerald" aria-pressed="false" data-choice="sim">
+              <span class="choice-check" id="chk-sim-2"></span>
+              <span class="choice-top">
+                <span class="choice-ico" id="ico-sim-2"></span>
+                <span class="choice-title">训练模式</span>
+              </span>
+              <span class="choice-desc">每题可用「给点提示」「换个角度问」，各 2 次；用过提示的本轮评级不高于「待改进」。</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="alert alert-sky">
+          <span id="ico-info-1"></span>
+          <span>开始前会先进入「资料预检」：确认 AI 整理出的画像与考察能力，约 30 秒，可跳过。预检结果只影响追问方向，不计入评分。</span>
+        </div>
+
+        <div class="step-foot" style="border-top:0;padding-top:0">
+          <p class="hint grow">下一步填写「<b>岗位与简历</b>」，算法模式只需算法方向。</p>
+          <button type="button" class="btn btn-primary btn-lg" data-set="step2-comp">下一步：填写资料 <span id="ico-next-1"></span></button>
+        </div>
+      </section>
+
+      <!-- ============ Step 2: 资料 ============ -->
+      <section id="panel-data" class="hidden stack-16">
+        <!-- 综合模式 -->
+        <div id="data-comp" class="stack-16">
+          <div class="alert alert-rose hidden" id="data-errors-top">
+            <span id="ico-err-top"></span>
+            <span>还有必填项未完成，已在下方标出。补全后即可继续。</span>
+          </div>
+          <div class="card card-raised">
+            <div class="head-row">
+              <div>
+                <h2 class="section-title">岗位信息 <span class="chip chip-rose">必填</span></h2>
+                <p class="section-sub">AI 面试官会围绕岗位要求，结合你的简历追问项目细节。</p>
+              </div>
+            </div>
+
+            <div class="field" id="f-title">
+              <label class="field-label" for="job-title"><span class="req">*</span> 意向岗位</label>
+              <input id="job-title" class="input" type="text" value="Java 后端开发工程师（实习）" placeholder="请输入你面试的目标岗位" />
+              <p class="field-msg hidden" id="err-title"><span id="ico-err-title"></span>请填写意向岗位</p>
+            </div>
+
+            <div class="field" id="f-jd">
+              <label class="field-label" for="job-desc"><span class="req">*</span> 岗位要求 <span class="opt">（粘贴 JD 的核心技能要求）</span></label>
+              <textarea id="job-desc" class="textarea" rows="4" placeholder="粘贴岗位描述中的核心技能要求，以便 AI 针对性提问。">负责后端服务设计与开发，熟悉 Java、Spring Boot、MySQL、Redis；具备良好的数据结构与算法基础，有分布式系统或高并发项目经历者优先。</textarea>
+              <p class="field-msg hidden" id="err-jd"><span id="ico-err-jd"></span>请填写岗位要求</p>
+            </div>
+          </div>
+
+          <div class="card card-raised">
+            <div class="head-row">
+              <div>
+                <h2 class="section-title">简历 <span class="chip chip-rose">综合面试必填</span></h2>
+                <p class="section-sub">支持 PDF、Word（DOC、DOCX），最大 5MB。上传后将作为面试上下文发送给 AI。</p>
+              </div>
+            </div>
+
+            <div class="field" id="f-resume">
+              <!-- default: success -->
+              <button type="button" class="dropzone ok" id="dz-ok" data-open-file>
+                <span class="dz-icon" id="ico-dz-ok"></span>
+                <span class="grow">
+                  <span class="dz-title">示例简历_Java后端.pdf</span>
+                  <span class="dz-sub">类型：application/pdf · 大小：286.4 KB · 点击可重新上传</span>
+                </span>
+                <span class="chip chip-emerald">已上传</span>
+              </button>
+              <p class="hint" style="margin-top:8px;color:var(--emerald-600);font-weight:700">✓ 简历上传成功，开始面试后将自动发送给 AI 面试官。</p>
+
+              <!-- uploading -->
+              <button type="button" class="dropzone hidden" id="dz-uploading" disabled>
+                <span class="dz-icon"><span class="spinner rose"></span></span>
+                <span class="grow">
+                  <span class="dz-title">简历识别中...</span>
+                  <span class="dz-sub">示例简历_Java后端.pdf · 正在提取文本，请稍候</span>
+                </span>
+              </button>
+              <p class="hint hidden" id="uploading-hint" style="margin-top:8px;color:var(--orange-500);font-weight:700">简历上传识别中，请稍候...</p>
+
+              <!-- failed -->
+              <button type="button" class="dropzone fail hidden" id="dz-fail" data-open-file>
+                <span class="dz-icon" id="ico-dz-fail"></span>
+                <span class="grow">
+                  <span class="dz-title">示例简历_扫描件.pdf</span>
+                  <span class="dz-sub">类型：application/pdf · 大小：1.2 MB · 点击重新上传</span>
+                </span>
+                <span class="chip chip-red">未通过</span>
+              </button>
+              <p class="field-msg hidden" id="err-upload"><span id="ico-err-upload"></span>简历识别失败，请更换文件重试；扫描件可改为粘贴文字到「简历亮点」。</p>
+
+              <!-- missing -->
+              <button type="button" class="dropzone hidden" id="dz-missing" data-open-file style="border-color:var(--rose-400);background:var(--rose-50)">
+                <span class="dz-icon" id="ico-dz-missing"></span>
+                <span class="grow">
+                  <span class="dz-title">点击上传简历</span>
+                  <span class="dz-sub">仅支持 PDF / Word（DOC、DOCX）· 最大 5MB</span>
+                </span>
+                <span class="chip chip-rose">上传简历</span>
+              </button>
+              <p class="field-msg hidden" id="err-resume"><span id="ico-err-resume"></span>综合面试请先上传简历，AI 需要依据简历追问项目细节</p>
+            </div>
+
+            <div class="field" style="margin-top:18px">
+              <label class="field-label" for="resume-highlights">简历亮点 <span class="opt">选填</span></label>
+              <textarea id="resume-highlights" class="textarea" rows="3" placeholder="可补充项目成绩、亮点数字和技术栈，帮助 AI 更精准追问。">参与订单中心重构，接口平均响应从约 180ms 降至约 45ms（示例数据）；熟悉 Spring Boot、MySQL 索引优化与 Redis 缓存设计。</textarea>
+              <p class="hint" style="margin-top:6px">上传简历后会自动填入识别文本，可按需精简为 2–3 条最想被追问的亮点。</p>
+            </div>
+          </div>
+
+          <div class="collapse closed" id="scene-collapse">
+            <button type="button" class="collapse-head" data-collapse="scene-collapse" aria-expanded="false">
+              <span class="t">场景设置 <span class="opt" style="font-weight:600;color:var(--gray-400)">（选填，已有默认值）</span></span>
+              <span class="s"><span>中级 · 一面 · 未填公司</span><svg class="ico ico-sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </button>
+            <div class="collapse-body">
+              <div class="grid-3">
+                <div class="field">
+                  <label class="field-label" for="lv">目标职级</label>
+                  <select id="lv" class="select"><option>实习</option><option>初级</option><option selected>中级</option><option>高级</option><option>专家</option></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rd">面试轮次</label>
+                  <select id="rd" class="select"><option selected>一面</option><option>二面</option><option>三面</option><option>终面</option><option>HR 面</option></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="co">目标公司</label>
+                  <input id="co" class="input" type="text" maxlength="64" placeholder="例如：某互联网公司" />
+                </div>
+              </div>
+              <p class="hint" style="margin-top:8px">目标公司仅用于调整提问视角，不代表该公司真题。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 算法模式 -->
+        <div id="data-algo" class="hidden stack-16">
+          <div class="alert alert-violet">
+            <span id="ico-algo-1"></span>
+            <span>算法面试模式不需要意向岗位、岗位要求与简历，只需填写<b>算法方向</b>。仍可补充简历以获得更贴近经历的追问。</span>
+          </div>
+          <div class="card card-raised">
+            <div class="field">
+              <label class="field-label" for="algo-dir"><span class="req">*</span> 算法方向</label>
+              <input id="algo-dir" class="input" type="text" value="数组、双指针、动态规划" placeholder="例如：二叉树、动态规划、滑动窗口" />
+              <p class="hint" style="margin-top:6px">多个方向用顿号或逗号分隔，AI 会按方向逐层深入。</p>
+            </div>
+          </div>
+          <div class="collapse closed" id="algo-collapse">
+            <button type="button" class="collapse-head" data-collapse="algo-collapse" aria-expanded="false">
+              <span class="t">补充资料 <span class="opt" style="font-weight:600;color:var(--gray-400)">（选填）</span></span>
+              <span class="s"><span>未上传简历 · 未填写亮点</span><svg class="ico ico-sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </button>
+            <div class="collapse-body">
+              <div class="field">
+                <label class="field-label">上传简历 <span class="opt">选填</span></label>
+                <button type="button" class="dropzone" data-open-file>
+                  <span class="dz-icon" id="ico-dz-algo"></span>
+                  <span class="grow">
+                    <span class="dz-title">点击上传简历</span>
+                    <span class="dz-sub">仅支持 PDF / Word（DOC、DOCX）</span>
+                  </span>
+                </button>
+                <p class="hint" style="margin-top:6px">算法模式可不传简历。</p>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label class="field-label" for="algo-highlights">简历亮点 <span class="opt">选填</span></label>
+                <textarea id="algo-highlights" class="textarea" rows="3" placeholder="可补充项目成绩、亮点数字和技术栈，帮助 AI 更精准追问。"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-foot" style="border-top:0;padding-top:0">
+          <button type="button" class="btn btn-ghost btn-lg" data-set="step1"><span id="ico-prev-1"></span>上一步</button>
+          <span class="grow"></span>
+          <p class="hint hide-xs" style="max-width:220px">带 <span style="color:var(--rose-500)">*</span> 为必填项；切换步骤不会丢失已填内容。</p>
+          <button type="button" class="btn btn-primary btn-lg" data-set="step3">下一步：确认信息 <span id="ico-next-2"></span></button>
+        </div>
+      </section>
+
+      <!-- ============ Step 3: 确认 ============ -->
+      <section id="panel-confirm" class="hidden stack-16">
+        <div class="card card-raised">
+          <div class="head-row">
+            <div>
+              <h2 class="section-title">核对本次面试配置</h2>
+              <p class="section-sub">确认无误后点击「开始面试」，将创建会话并进入资料预检。</p>
+            </div>
+            <span class="chip chip-violet">已填 6 项</span>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <div class="k">面试模式</div>
+              <div class="v">综合面试模式 <span class="sub">基础知识 · 项目经历 · 系统设计</span></div>
+              <button type="button" class="edit" data-set="step1">修改</button>
+            </div>
+            <div class="summary-row">
+              <div class="k">面试官风格</div>
+              <div class="v">循序渐进 <span class="sub">导师式提问，先肯定再建议</span></div>
+              <button type="button" class="edit" data-set="step1">修改</button>
+            </div>
+            <div class="summary-row q q-training-row">
+              <div class="k">面试方式</div>
+              <div class="v">全真模式 <span class="sub">不提供提示，流程与真实面试一致</span></div>
+              <button type="button" class="edit" data-set="step1">修改</button>
+            </div>
+            <div class="summary-row">
+              <div class="k">场景信息</div>
+              <div class="v">中级 · 一面 · 未填目标公司</div>
+              <button type="button" class="edit" data-set="step2-comp">修改</button>
+            </div>
+            <div class="summary-row">
+              <div class="k">意向岗位</div>
+              <div class="v">Java 后端开发工程师（实习） <span class="sub">岗位要求：负责后端服务设计与开发，熟悉 Java、Spring Boot、MySQL、Redis…（共 74 字）</span></div>
+              <button type="button" class="edit" data-set="step2-comp">修改</button>
+            </div>
+            <div class="summary-row">
+              <div class="k">简历</div>
+              <div class="v">示例简历_Java后端.pdf <span class="sub">识别成功 · 约 1,240 字 · 亮点 2 条</span></div>
+              <button type="button" class="edit" data-set="step2-comp">修改</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-tight" style="border-radius:20px;background:rgba(240,249,255,.75);border-color:var(--sky-100)">
+          <div class="row row-wrap" style="font-size:12.5px;font-weight:800;color:var(--sky-700)">
+            <span class="row" style="gap:6px"><span id="ico-turn"></span>预计 5–8 轮</span>
+            <span style="color:var(--sky-200)">·</span>
+            <span class="row" style="gap:6px"><span id="ico-time"></span>15–30 分钟</span>
+            <span style="color:var(--sky-200)">·</span>
+            <span>基础能力 → 项目经历 → 技术深挖 → 反问与总结</span>
+          </div>
+        </div>
+
+        <!-- 额度提示条：随额度状态变化 -->
+        <div class="alert alert-emerald q q-ok" style="display:flex">
+          <span id="ico-q-ok"></span>
+          <span>今日剩余面试次数 4/6 次；本场结束后今晚 0 点重置。连续签到 7 天每天可额外获得 1 次。</span>
+        </div>
+        <div class="alert alert-rose hidden q q-empty">
+          <span id="ico-q-empty"></span>
+          <span><b>今日面试次数已用完</b>，明天 0 点重置。连续签到 7 天可每天额外获得 1 次面试机会。</span>
+        </div>
+        <div class="alert alert-amber hidden q q-unknown">
+          <span id="ico-q-unknown"></span>
+          <span>面试额度暂不可用，请刷新页面重试。创建前会再次校验，不会误扣次数。</span>
+        </div>
+
+        <div class="card card-raised q q-confirm-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="start-btn" data-action="start">
+            <span id="start-label">开始面试</span>
+            <span id="ico-start"></span>
+          </button>
+          <p class="hint" style="text-align:center;margin-top:10px">系统将按「问一题 → 答一题 → 点评 → 追问」的节奏逐问进行；创建后将先进入资料预检（约 30 秒，可跳过）。</p>
+        </div>
+
+        <div class="card card-raised hidden q q-empty-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block" disabled>今日面试次数已用完</button>
+          <p class="hint" style="text-align:center;margin-top:10px">今日面试次数已用完，明天 0 点重置。连续签到 7 天可每天额外获得 1 次面试机会。</p>
+        </div>
+
+        <div class="card card-raised hidden q q-unknown-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block" data-action="reload">刷新额度后重试</button>
+          <p class="hint" style="text-align:center;margin-top:10px">额度读取失败时不会按 0 次展示；刷新页面会重新查询。</p>
+        </div>
+
+        <div class="step-foot" style="border-top:0;padding-top:0">
+          <button type="button" class="btn btn-ghost" data-set="step2-comp"><span id="ico-prev-2"></span>上一步</button>
+          <span class="grow"></span>
+          <p class="hint">带 <span style="color:var(--rose-500)">*</span> 为必填项</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="shell-bottomnav"></div>
+</div>
+
+<script>
+(function () {
+  var I = Proto.icon, qs = Proto.qs, qsa = Proto.qsa;
+  Proto.mountShell('setup', { bottomNav: true });
+
+  // icons
+  qs('#head-ico').innerHTML = I('chat', 'ico-lg');
+  qs('#q-ok-ico').innerHTML = I('check', 'ico-sm');
+  qs('#q-empty-ico').innerHTML = I('alert', 'ico-sm');
+  qs('#q-unknown-ico').innerHTML = I('info', 'ico-sm');
+  qs('#q-reward-ico').innerHTML = I('sparkles', 'ico-sm');
+  qs('#ico-mode-1').innerHTML = I('chat', 'ico-sm');
+  qs('#ico-mode-2').innerHTML = I('code', 'ico-sm');
+  qs('#ico-style-1').innerHTML = I('chat', 'ico-sm');
+  qs('#ico-style-2').innerHTML = I('bolt', 'ico-sm');
+  qs('#ico-sim-1').innerHTML = I('target', 'ico-sm');
+  qs('#ico-sim-2').innerHTML = I('book', 'ico-sm');
+  qs('#ico-info-1').innerHTML = I('info', 'ico-sm');
+  qs('#ico-next-1').innerHTML = I('arrow-right', 'ico-sm');
+  qs('#ico-next-2').innerHTML = I('arrow-right', 'ico-sm');
+  qs('#ico-prev-1').innerHTML = I('arrow-left', 'ico-sm');
+  qs('#ico-prev-2').innerHTML = I('arrow-left', 'ico-sm');
+  qs('#ico-start').innerHTML = I('arrow-right', 'ico-sm');
+  qs('#ico-dz-ok').innerHTML = I('check');
+  qs('#ico-dz-fail').innerHTML = I('alert');
+  qs('#ico-dz-missing').innerHTML = I('upload');
+  qs('#ico-dz-algo').innerHTML = I('upload');
+  qs('#ico-err-top').innerHTML = I('alert', 'ico-sm');
+  qs('#ico-err-title').innerHTML = I('info', 'ico-sm');
+  qs('#ico-err-jd').innerHTML = I('info', 'ico-sm');
+  qs('#ico-err-upload').innerHTML = I('alert', 'ico-sm');
+  qs('#ico-err-resume').innerHTML = I('info', 'ico-sm');
+  qs('#ico-algo-1').innerHTML = I('info', 'ico-sm');
+  qs('#ico-turn').innerHTML = I('refresh', 'ico-sm');
+  qs('#ico-time').innerHTML = I('clock', 'ico-sm');
+  qs('#ico-q-ok').innerHTML = I('check', 'ico-sm');
+  qs('#ico-q-empty').innerHTML = I('alert', 'ico-sm');
+  qs('#ico-q-unknown').innerHTML = I('info', 'ico-sm');
+
+  qsa('.choice-check').forEach(function (el) { el.innerHTML = I('check', 'ico-sm'); });
+
+  // 选项卡片：单选切换（原型演示，不改变表单数据）
+  qsa('.choice[data-choice]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var group = card.getAttribute('data-choice');
+      qsa('.choice[data-choice="' + group + '"]').forEach(function (c) {
+        var on = c === card;
+        c.classList.toggle('selected', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (group === 'mode') {
+        var isAlgo = card.querySelector('.choice-title').textContent.indexOf('算法') >= 0;
+        qs('#mode-hint').textContent = isAlgo
+          ? '算法面试模式只需要填写算法方向。'
+          : '综合面试模式需要填写意向岗位、岗位要求并上传简历。';
+      }
+    });
+  });
+
+  // 折叠面板
+  qsa('[data-collapse]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = qs('#' + btn.getAttribute('data-collapse'));
+      var closed = box.classList.toggle('closed');
+      btn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    });
+  });
+
+  // 上传 / 开始按钮（原型提示）
+  qsa('[data-open-file]').forEach(function (b) {
+    b.addEventListener('click', function () { Proto.toast('原型：将打开系统文件选择（支持 PDF / DOC / DOCX，≤5MB）'); });
+  });
+  qs('#start-btn').addEventListener('click', function () { Proto.toast('原型：将创建会话并进入资料预检页'); });
+  document.addEventListener('click', function (e) {
+    var reloadBtn = e.target.closest('[data-action="reload"]');
+    if (reloadBtn) Proto.toast('原型：刷新页面并重新查询面试额度');
+  });
+
+  /* ---------------- 状态映射 ---------------- */
+  var STATES = [
+    { id: 'step1', label: '步骤1·类型' },
+    { id: 'step1-notraining', label: '步骤1·无训练开关' },
+    { id: 'step2-comp', label: '步骤2·综合' },
+    { id: 'step2-uploading', label: '步骤2·识别中' },
+    { id: 'step2-upload-fail', label: '步骤2·上传失败' },
+    { id: 'step2-errors', label: '步骤2·校验失败' },
+    { id: 'step2-algo', label: '步骤2·算法' },
+    { id: 'step3', label: '步骤3·确认' },
+    { id: 'step3-creating', label: '步骤3·创建中' },
+    { id: 'quota-empty', label: '额度用完' },
+    { id: 'quota-unknown', label: '额度不可用' },
+    { id: 'quota-loading', label: '额度加载中' },
+    { id: 'quota-reward', label: '额度+签到奖励' }
+  ];
+
+  function setPanel(step) {
+    qs('#panel-type').classList.toggle('hidden', step !== 1);
+    qs('#panel-data').classList.toggle('hidden', step !== 2);
+    qs('#panel-confirm').classList.toggle('hidden', step !== 3);
+    qsa('.step').forEach(function (el) {
+      var n = +el.getAttribute('data-step');
+      el.classList.toggle('active', n === step);
+      el.classList.toggle('done', n < step);
+      el.style.cursor = n <= step ? 'pointer' : 'default';
+    });
+    qsa('.step-conn').forEach(function (el, i) { el.classList.toggle('done', i + 1 < step); });
+  }
+
+  function show(sel, on) {
+    qsa(sel).forEach(function (el) { el.classList.toggle('hidden', !on); el.style.display = on ? '' : 'none'; });
+  }
+
+  function apply(id) {
+    // 默认值
+    var cfg = {
+      step: 1, algo: false, upload: 'ok', errors: false, training: true,
+      quota: 'ok', reward: false, creating: false
+    };
+    if (id === 'step1') { cfg.step = 1; }
+    else if (id === 'step1-notraining') { cfg.step = 1; cfg.training = false; }
+    else if (id === 'step2-comp') { cfg.step = 2; }
+    else if (id === 'step2-uploading') { cfg.step = 2; cfg.upload = 'uploading'; }
+    else if (id === 'step2-upload-fail') { cfg.step = 2; cfg.upload = 'fail'; }
+    else if (id === 'step2-errors') { cfg.step = 2; cfg.errors = true; cfg.upload = 'missing'; }
+    else if (id === 'step2-algo') { cfg.step = 2; cfg.algo = true; }
+    else if (id === 'step3') { cfg.step = 3; }
+    else if (id === 'step3-creating') { cfg.step = 3; cfg.creating = true; }
+    else if (id === 'quota-empty') { cfg.step = 3; cfg.quota = 'empty'; }
+    else if (id === 'quota-unknown') { cfg.step = 3; cfg.quota = 'unknown'; }
+    else if (id === 'quota-loading') { cfg.step = 1; cfg.quota = 'loading'; }
+    else if (id === 'quota-reward') { cfg.step = 1; cfg.reward = true; cfg.quota = 'ok'; }
+
+    setPanel(cfg.step);
+
+    // 额度（顶部胶囊 + 确认页提示条共用同一状态类）
+    qsa('.q-ok').forEach(function (el) { el.classList.toggle('hidden', cfg.quota !== 'ok'); });
+    qsa('.q-empty').forEach(function (el) { el.classList.toggle('hidden', cfg.quota !== 'empty'); });
+    qsa('.q-unknown').forEach(function (el) { el.classList.toggle('hidden', cfg.quota !== 'unknown'); });
+    qsa('.q-loading').forEach(function (el) { el.classList.toggle('hidden', cfg.quota !== 'loading'); });
+    qs('.q-reward').classList.toggle('hidden', !cfg.reward);
+
+    // 训练方式区块
+    qs('.q-training').classList.toggle('hidden', !cfg.training);
+    qs('.q-training-row').classList.toggle('hidden', !cfg.training);
+
+    // 步骤2：综合 / 算法
+    qs('#data-comp').classList.toggle('hidden', cfg.algo);
+    qs('#data-algo').classList.toggle('hidden', !cfg.algo);
+
+    // 上传状态
+    show('#dz-ok', cfg.upload === 'ok');
+    show('#dz-uploading', cfg.upload === 'uploading');
+    show('#uploading-hint', cfg.upload === 'uploading');
+    show('#dz-fail', cfg.upload === 'fail');
+    show('#err-upload', cfg.upload === 'fail');
+    show('#dz-missing', cfg.upload === 'missing');
+    show('#err-resume', cfg.upload === 'missing');
+    // 综合成功态提示
+    var okHint = qs('#f-resume .hint');
+    if (okHint) okHint.style.display = cfg.upload === 'ok' ? '' : 'none';
+    qs('#dz-missing').disabled = false;
+
+    // 校验错误
+    qs('#data-errors-top').classList.toggle('hidden', !cfg.errors);
+    qs('#err-title').classList.toggle('hidden', !cfg.errors);
+    qs('#err-jd').classList.toggle('hidden', !cfg.errors);
+    qs('#job-title').classList.toggle('error', cfg.errors);
+    qs('#job-desc').classList.toggle('error', cfg.errors);
+
+    // 创建中
+    var startBtn = qs('#start-btn');
+    var label = qs('#start-label');
+    var ico = qs('#ico-start');
+    if (cfg.creating) {
+      startBtn.disabled = true;
+      label.textContent = '正在创建面试...';
+      ico.outerHTML = '<span class="spinner" id="ico-start"></span>';
+    } else {
+      startBtn.disabled = false;
+      label.textContent = '开始面试';
+      var cur = qs('#ico-start');
+      if (cur) cur.outerHTML = '<span id="ico-start">' + I('arrow-right', 'ico-sm') + '</span>';
+    }
+
+    // 确认区按钮组
+    show('.q-confirm-actions', cfg.quota === 'ok');
+    show('.q-empty-actions', cfg.quota === 'empty');
+    show('.q-unknown-actions', cfg.quota === 'unknown');
+    if (cfg.quota === 'ok') qs('.q-confirm-actions').classList.remove('hidden');
+  }
+
+  var demo = Proto.initDemo(STATES, apply);
+
+  // stepper / data-set 跳转
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-set]');
+    if (!el) return;
+    var target = el.getAttribute('data-set');
+    demo.apply(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
