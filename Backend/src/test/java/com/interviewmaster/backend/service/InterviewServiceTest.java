@@ -220,6 +220,16 @@ class InterviewServiceTest {
     }
 
     @Test
+    void get_session_messages_preserves_forbidden_status() {
+        when(stringRedisTemplate.opsForHash()).thenReturn(hashOperations);
+        when(hashOperations.entries("interview:session:301"))
+                .thenReturn(java.util.Map.<Object, Object>of("id", "301", "userId", "10"));
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> interviewService.getSessionMessages(9L, 301L, null, 10));
+        assertEquals(403, ex.getCode());
+    }
+
+    @Test
     void get_session_messages_since_id_success() {
         Map<Object, Object> session = new HashMap<>();
         session.put("id", "301");

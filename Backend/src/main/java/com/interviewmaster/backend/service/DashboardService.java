@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewmaster.backend.exception.BusinessException;
 import com.interviewmaster.backend.mapper.CategoryMapper;
 import com.interviewmaster.backend.mapper.DashboardReminderMapper;
+import com.interviewmaster.backend.mapper.DirectionMapper;
 import com.interviewmaster.backend.mapper.InterviewSessionMapper;
 import com.interviewmaster.backend.mapper.PracticeMapper;
 import com.interviewmaster.backend.mapper.QuestionModuleMapper;
@@ -14,6 +15,7 @@ import com.interviewmaster.backend.model.dto.response.DashboardTodayResponse;
 import com.interviewmaster.backend.model.dto.response.DashboardWeekStatsResponse;
 import com.interviewmaster.backend.model.dto.response.LearningGoalResponse;
 import com.interviewmaster.backend.model.entity.Category;
+import com.interviewmaster.backend.model.entity.Direction;
 import com.interviewmaster.backend.model.entity.QuestionModule;
 import com.interviewmaster.backend.model.entity.User;
 import com.interviewmaster.backend.util.ServiceUtils;
@@ -54,6 +56,7 @@ public class DashboardService {
     private final UserMapper userMapper;
     private final QuestionModuleMapper questionModuleMapper;
     private final CategoryMapper categoryMapper;
+    private final DirectionMapper directionMapper;
     private final PracticeMapper practiceMapper;
     private final InterviewSessionMapper interviewSessionMapper;
     private final DashboardReminderMapper dashboardReminderMapper;
@@ -95,13 +98,19 @@ public class DashboardService {
         User user = userMapper.selectById(userId);
         int extraQuota = (user != null && user.getExtraInterviewQuota() != null) ? user.getExtraInterviewQuota() : 0;
         response.setContinuousCheckinDays(continuousDays);
-        response.setRemainingDailyInterviews(calcRemainingDailyInterviews(userId, baseMaxDaily) + extraQuota);
+        Integer remainingBase = calcRemainingDailyInterviews(userId, baseMaxDaily);
+        boolean quotaAvailable = remainingBase != null;
+        response.setInterviewQuotaAvailable(quotaAvailable);
+        response.setRemainingDailyInterviews(quotaAvailable ? remainingBase + extraQuota : null);
         response.setMaxDailyInterviews(baseMaxDaily);
 
-        try {
-            dashboardCacheService.writeSummary(userId, objectMapper.writeValueAsString(response));
-        } catch (Exception ex) {
-            log.warn("Failed to serialize dashboard summary. userId={}, reason={}", userId, ex.getMessage());
+        // R10：额度读取异常时不写摘要缓存，避免把未知状态固化成有效摘要
+        if (quotaAvailable) {
+            try {
+                dashboardCacheService.writeSummary(userId, objectMapper.writeValueAsString(response));
+            } catch (Exception ex) {
+                log.warn("Failed to serialize dashboard summary. userId={}, reason={}", userId, ex.getMessage());
+            }
         }
         return response;
     }
@@ -116,7 +125,27 @@ public class DashboardService {
         response.setGoal(learningGoalService.get(userId, week.getDoneQuestionCount()));
 
         List<ProgressSnapshot> snapshot = buildProgressSnapshot(userId);
-        response.setModuleProgress(snapshot.stream().map(this::toModuleProgress).collect(Collectors.toList()));
+        Map<Long, Category> categoryById = new HashMap<>();
+        List<Category> categories = categoryMapper.selectList(null);
+        if (categories != null) {
+            for (Category category : categories) {
+                if (category != null && category.getId() != null) {
+                    categoryById.put(category.getId(), category);
+                }
+            }
+        }
+        Map<Long, Direction> directionById = new HashMap<>();
+        List<Direction> directions = directionMapper.selectList(null);
+        if (directions != null) {
+            for (Direction direction : directions) {
+                if (direction != null && direction.getId() != null) {
+                    directionById.put(direction.getId(), direction);
+                }
+            }
+        }
+        response.setModuleProgress(snapshot.stream()
+                .map(item -> toModuleProgress(item, categoryById, directionById))
+                .collect(Collectors.toList()));
 
         List<DashboardTodayResponse.WeakPoint> weakPoints = buildWeakPoints(userId);
         response.setWeakPoints(weakPoints);
@@ -280,15 +309,29 @@ public class DashboardService {
                 continue;
             }
             long done = Math.min(available, doneMap.getOrDefault(module.getId(), 0L));
-            list.add(new ProgressSnapshot(module.getId(), module.getName(), (int) available, (int) done));
+            list.add(new ProgressSnapshot(module.getId(), module.getName(), module.getCategoryId(),
+                    module.getCategoryName(), (int) available, (int) done));
         }
         return list;
     }
 
-    private DashboardTodayResponse.ModuleProgress toModuleProgress(ProgressSnapshot snapshot) {
+    private DashboardTodayResponse.ModuleProgress toModuleProgress(ProgressSnapshot snapshot,
+            Map<Long, Category> categoryById, Map<Long, Direction> directionById) {
         DashboardTodayResponse.ModuleProgress item = new DashboardTodayResponse.ModuleProgress();
         item.setModuleId(snapshot.moduleId());
         item.setModuleName(snapshot.moduleName());
+        Category category = snapshot.categoryId() == null ? null : categoryById.get(snapshot.categoryId());
+        String categoryName = category != null && category.getName() != null && !category.getName().isBlank()
+                ? category.getName()
+                : snapshot.moduleCategoryName();
+        item.setCategoryName(categoryName);
+        if (category != null && category.getDirectionId() != null) {
+            Direction direction = directionById.get(category.getDirectionId());
+            if (direction != null) {
+                item.setDirectionCode(direction.getCode());
+                item.setDirectionName(direction.getName());
+            }
+        }
         item.setAvailableCount(snapshot.availableCount());
         item.setDoneCount(snapshot.doneCount());
         item.setProgressPercent(percentOf(snapshot.doneCount(), snapshot.availableCount()));
@@ -474,18 +517,24 @@ public class DashboardService {
         return limit;
     }
 
-    private int calcRemainingDailyInterviews(Long userId, int maxDaily) {
+    /**
+     * 计算每日基础剩余次数；Redis 不可用或值非法时返回 null 表示「未知」。
+     * 真实零消耗返回 maxDaily，与读取异常严格区分。
+     */
+    private Integer calcRemainingDailyInterviews(Long userId, int maxDaily) {
         // 每日额度键沿用面试服务现有约定（按服务器本地日期），避免与写入侧错位
         String dailyKey = "interview:daily:" + userId + ":" + LocalDate.now();
-        String usedStr = stringRedisTemplate.opsForValue().get(dailyKey);
         int used = 0;
-        if (usedStr != null) {
-            try {
+        try {
+            String usedStr = stringRedisTemplate.opsForValue().get(dailyKey);
+            if (usedStr != null) {
                 used = Integer.parseInt(usedStr);
-            } catch (NumberFormatException ignored) {
             }
+        } catch (Exception ex) {
+            log.warn("Failed to read interview daily quota. userId={}, reason={}", userId, ex.getMessage());
+            return null;
         }
-        return Math.max(0, maxDaily - used);
+        return Math.max(0, maxDaily - Math.max(0, used));
     }
 
     private Map<Long, String> buildCategoryCodeMap() {
@@ -576,7 +625,8 @@ public class DashboardService {
         return value == null ? null : String.valueOf(value);
     }
 
-    private record ProgressSnapshot(Long moduleId, String moduleName, int availableCount, int doneCount) {
+    private record ProgressSnapshot(Long moduleId, String moduleName, Long categoryId,
+            String moduleCategoryName, int availableCount, int doneCount) {
 
         int progressPercent() {
             return availableCount <= 0 ? 0 : (int) Math.round(doneCount * 100D / availableCount);

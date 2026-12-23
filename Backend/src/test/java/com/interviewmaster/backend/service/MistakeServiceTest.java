@@ -132,6 +132,20 @@ class MistakeServiceTest {
     }
 
     @Test
+    void list_mistakes_out_of_range_returns_empty_and_keeps_total() {
+        when(stringRedisTemplate.opsForSet()).thenReturn(setOperations);
+        when(setOperations.members("user:mistakes:9")).thenReturn(Set.of("101"));
+        when(mistakeMapper.selectQuestionIdsByUserId(9L)).thenReturn(List.of(101L));
+        when(practiceMapper.countMistakeQuestions(org.mockito.ArgumentMatchers.eq(9L), any(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull())).thenReturn(1);
+        MistakeListResponse response = mistakeService.listMistakes(9L, null, 2, 10, null, null, null, null);
+        assertEquals(1, response.getTotal());
+        assertTrue(response.getList().isEmpty());
+        verify(questionMapper, org.mockito.Mockito.never()).selectBatchIds(any());
+    }
+
+    @Test
     void random_mistakes_success() {
         Question question1 = new Question();
         question1.setId(101L);
@@ -185,6 +199,7 @@ class MistakeServiceTest {
         QuestionModule module = new QuestionModule();
         module.setId(1L);
         module.setName("异常处理");
+        module.setStatus(0);
         QuestionOption optionA = new QuestionOption();
         optionA.setQuestionId(101L);
         optionA.setOptionKey("A");
@@ -221,5 +236,40 @@ class MistakeServiceTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> mistakeService.getMistakeDetail(9L, 101L));
 
         assertEquals(40401, ex.getCode());
+    }
+
+    @Test
+    void get_mistake_detail_rejects_stopped_module() {
+        Question question = new Question();
+        question.setId(101L);
+        question.setModuleId(1L);
+        question.setType(1);
+        question.setStatus(0);
+        QuestionModule module = new QuestionModule();
+        module.setId(1L);
+        module.setStatus(1);
+        when(mistakeMapper.countByUserAndQuestion(9L, 101L)).thenReturn(1L);
+        when(questionMapper.selectById(101L)).thenReturn(question);
+        when(questionModuleMapper.selectById(1L)).thenReturn(module);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> mistakeService.getMistakeDetail(9L, 101L));
+
+        assertEquals(40401, ex.getCode());
+    }
+
+    @Test
+    void get_mistake_detail_rejects_unsupported_question_type() {
+        Question question = new Question();
+        question.setId(101L);
+        question.setModuleId(1L);
+        question.setType(9);
+        question.setStatus(0);
+        when(mistakeMapper.countByUserAndQuestion(9L, 101L)).thenReturn(1L);
+        when(questionMapper.selectById(101L)).thenReturn(question);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> mistakeService.getMistakeDetail(9L, 101L));
+
+        assertEquals(40401, ex.getCode());
+        verify(questionModuleMapper, org.mockito.Mockito.never()).selectById(any());
     }
 }

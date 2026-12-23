@@ -112,6 +112,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -230,6 +231,8 @@ public class InterviewService {
         if (quotaExhausted) {
             throw new BusinessException(429, "\u4eca\u65e5\u9762\u8bd5\u6b21\u6570\u5df2\u7528\u5b8c\uff0c\u660e\u65e5\u6062\u590d");
         }
+        // 13-A：创建面试改变今日额度/场次，首页摘要缓存写后失效
+        DashboardCacheSupport.invalidate(this.stringRedisTemplate, userId);
         List<String> algoFlowSteps = this.resolveAlgoFlowSteps(mode, style, algorithmDirection);
         Long sessionId = this.stringRedisTemplate.opsForValue().increment(SESSION_ID_KEY);
         Long messageId = this.stringRedisTemplate.opsForValue().increment(MESSAGE_ID_KEY);
@@ -459,7 +462,7 @@ public class InterviewService {
                 }
             }
             catch (Exception ex) {
-                log.warn("DeepSeek opening generation failed after precheck, fallback to template. sessionId={}, reason={}", sessionId, ex.getMessage());
+                log.warn("AI opening generation failed after precheck, fallback to template. sessionId={}, reason={}", sessionId, ex.getMessage());
             }
             LocalDateTime now = LocalDateTime.now();
             String createdAt = now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
@@ -567,6 +570,8 @@ public class InterviewService {
         if (quotaExhausted) {
             throw new BusinessException("\u4eca\u65e5\u9762\u8bd5\u6b21\u6570\u5df2\u7528\u5b8c\uff0c\u660e\u5929\u518d\u6765\u6216\u8054\u7cfb\u7ba1\u7406\u5458\u53d1\u653e\u989d\u5916\u6b21\u6570");
         }
+        // 13-A：创建专项续练同样消耗额度，失效首页摘要
+        DashboardCacheSupport.invalidate(this.stringRedisTemplate, userId);
         String mode = this.defaultString(this.asString(source.get("mode")), "COMPREHENSIVE");
         String style = this.defaultString(this.asString(source.get("style")), "GUIDED");
         String simulationMode = this.resolveStoredSimulationMode(source);
@@ -1897,6 +1902,9 @@ public class InterviewService {
         try {
             return this.doGetSessionMessages(userId, sessionId, sinceId, normalizedLimit);
         }
+        catch (BusinessException ex) {
+            throw ex;
+        }
         catch (Exception ex) {
             log.error("getSessionMessages \u5f02\u5e38 sessionId={}: {}", new Object[]{sessionId, ex.getMessage(), ex});
             throw new BusinessException(500, "\u6570\u636e\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
@@ -2034,7 +2042,7 @@ public class InterviewService {
                 String conversationHistory = this.buildConversationHistory(userId, sessionId);
                 DeepSeekService.ReviewFollowupResult aiResult = this.deepSeekService.generateReviewAndFollowup(jobTitle, mode, style, currentTurnNo, jdText, resumeContext, answerContent, updatedAlgoStep, algoFlowSteps, conversationHistory, this.buildNextTurnInstructions(sessionData, currentTurnNo));
                 if (aiResult == null) {
-                    throw new BusinessException(500, "DeepSeek \u8fd4\u56de\u7a7a\u7ed3\u679c");
+                    throw new BusinessException(500, "AI \u8fd4\u56de\u7a7a\u7ed3\u679c");
                 }
                 coverageOutcome = this.normalizeCoverage(aiResult.getCoverage(), aiResult.getReviewType());
                 requestedNextAbility = aiResult.getNextAbility();
@@ -2051,7 +2059,7 @@ public class InterviewService {
             }
             catch (Exception ex) {
                 degraded = true;
-                log.warn("DeepSeek review/followup generation failed, fallback to template. sessionId={}, turnNo={}, reason={}", new Object[]{sessionId, currentTurnNo, ex.getMessage()});
+                log.warn("AI review/followup generation failed, fallback to template. sessionId={}, turnNo={}, reason={}", new Object[]{sessionId, currentTurnNo, ex.getMessage()});
             }
             this.markCoverageProgress(sessionId, sessionData, currentTurnNo, this.resolveTurnPolicy(sessionData), reviewType, coverageOutcome);
             followupContent = this.bindNextAbility(sessionId, sessionData, currentTurnNo, requestedNextAbility, coverageOutcome, followupContent);
@@ -2149,14 +2157,14 @@ public class InterviewService {
             StringBuilder fullContent = new StringBuilder();
             AtomicInteger emittedCharacters = new AtomicInteger();
             AtomicBoolean completed = new AtomicBoolean(false);
-            log.info("Starting DeepSeek streaming call. sessionId={}, turnNo={}, model={}", new Object[]{sessionId, currentTurnNo, this.deepSeekService.getModelName()});
+            log.info("Starting AI streaming call. sessionId={}, turnNo={}, model={}", new Object[]{sessionId, currentTurnNo, this.deepSeekService.getModelName()});
             Disposable disposable = this.deepSeekService.streamRawCompletion(systemPrompt, userPrompt, 0.7).delayElements(Duration.ofMillis(30L)).subscribe(rawLine -> {
                 if (completed.get()) {
                     return;
                 }
                 if ("[DONE]".equals(rawLine)) {
                     if (completed.compareAndSet(false, true)) {
-                        log.info("DeepSeek streaming completed [DONE]. sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
+                        log.info("AI streaming completed [DONE]. sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
                         Integer nextTurnNo = currentTurnNo + 1;
                         boolean isAlgoMode = "ALGORITHM".equals(mode);
                         Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
@@ -2182,13 +2190,13 @@ public class InterviewService {
                     }
                 }
             }, error -> {
-                log.warn("DeepSeek streaming error. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
+                log.warn("AI streaming error. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
                 if (completed.compareAndSet(false, true)) {
                     this.handleStreamError(emitter, sessionId, sessionData, fullContent.toString(), currentTurnNo, updatedAlgoStep, mode, algoFlowSteps, nowText, answerContent, (Throwable)error, requestId);
                 }
             }, () -> {
                 if (completed.compareAndSet(false, true)) {
-                    log.info("DeepSeek streaming onComplete (no [DONE]). sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
+                    log.info("AI streaming onComplete (no [DONE]). sessionId={}, turnNo={}, contentLength={}", new Object[]{sessionId, currentTurnNo, fullContent.length()});
                     Integer nextTurnNo = currentTurnNo + 1;
                     boolean isAlgoMode = "ALGORITHM".equals(mode);
                     Integer nextAlgoStep = isAlgoMode ? Math.min(updatedAlgoStep + 1, totalAlgoSteps) : updatedAlgoStep;
@@ -2470,8 +2478,12 @@ public class InterviewService {
             throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
         String resumeText = this.requireResumeText(request);
-        String quotaHold = this.consumeResumeQuota(userId);
+        // Q04：同步接口同样先持久化额度占用事实，失败可重试补偿，不再只尝试一次内存补偿
+        this.recoverPendingResumeQuotaOperations(userId);
         List<String> interviewInsights = this.collectInterviewInsights(userId);
+        String opId = "rs_" + userId + "_" + UUID.randomUUID().toString().replace("-", "");
+        InterviewService proxy = (InterviewService)this.applicationContext.getBean(InterviewService.class);
+        String quotaHold = proxy.prepareSyncQuotaOperation(userId, opId);
         try {
             result = this.deepSeekService.optimizeResume(resumeText, request.getJobDescription(), interviewInsights);
             if (result == null) {
@@ -2479,13 +2491,153 @@ public class InterviewService {
             }
         }
         catch (RuntimeException ex) {
-            this.releaseResumeQuota(userId, quotaHold);
+            this.markAndRefundSyncQuota(userId, opId, quotaHold);
             throw ex;
         }
         if (result.getOverallScore() == null) {
             result.setOverallScore(0);
         }
+        // Q04：只有成功终态可靠落库（或确认已是成功终态）才返回结果；更新异常/0行不得无条件成功
+        if (!this.persistSyncQuotaConsumed(userId, opId)) {
+            this.markAndRefundSyncQuota(userId, opId, quotaHold);
+            throw new BusinessException(503, "\u989d\u5ea6\u5360\u7528\u72b6\u6001\u786e\u8ba4\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
+        }
         return result;
+    }
+
+    /**
+     * Q04：确认同步额度操作的「成功消费」终态已持久化。
+     * 更新异常时先回读实际终态并安全重试；若已被退款或状态无法确认则返回 false。
+     */
+    private boolean persistSyncQuotaConsumed(Long userId, String opId) {
+        for (int attempt = 1; attempt <= 2; attempt += 1) {
+            try {
+                int affected = this.resumeOptimizationMapper.markQuotaOperationConsumed(opId, userId);
+                if (affected > 0) {
+                    return true;
+                }
+                Integer state = this.readSyncQuotaOperationState(userId, opId);
+                if (state != null && state.intValue() == 2) {
+                    return true;
+                }
+                log.warn("Sync resume quota operation cannot be marked consumed. userId={}, opId={}, state={}",
+                        new Object[]{userId, opId, state});
+                return false;
+            }
+            catch (Exception ex) {
+                log.warn("Failed to mark sync resume quota operation consumed, attempt={}, userId={}, opId={}",
+                        new Object[]{attempt, userId, opId, ex});
+                Integer state = this.readSyncQuotaOperationState(userId, opId);
+                if (state != null && state.intValue() == 2) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private Integer readSyncQuotaOperationState(Long userId, String opId) {
+        try {
+            return this.resumeOptimizationMapper.selectQuotaOperationState(opId, userId);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to read sync resume quota operation state. userId={}, opId={}", userId, opId, ex);
+            return null;
+        }
+    }
+
+    /**
+     * 同步简历分析占用额度并写入持久操作事实（Q04）。
+     *
+     * <p>赠送扣减或每日账本占用与操作行写入在同一事务内完成；
+     * 进程中断或模型失败后可凭操作行重试退款，且任务粒度幂等。</p>
+     */
+    @Transactional
+    public String prepareSyncQuotaOperation(Long userId, String opId) {
+        LocalDate day = LocalDate.now();
+        boolean extra = this.userMapper.decrementExtraResumeQuota(userId) > 0;
+        String hold;
+        if (extra) {
+            hold = QUOTA_HOLD_EXTRA;
+        }
+        else {
+            this.consumeDailyResumeQuota(userId, day);
+            hold = QUOTA_HOLD_DAILY + "|" + String.valueOf(day);
+        }
+        if (this.resumeOptimizationMapper.insertQuotaOperation(opId, userId, hold) != 1) {
+            // 事务回滚负责归还占用；不再手工改写 Redis 计数，避免缓存反向干扰账本
+            throw new BusinessException(500, "\u7b80\u5386\u989d\u5ea6\u5360\u7528\u8bb0\u5f55\u521b\u5efa\u5931\u8d25");
+        }
+        return hold;
+    }
+
+    private void markAndRefundSyncQuota(Long userId, String opId, String quotaHold) {
+        try {
+            this.resumeOptimizationMapper.markQuotaOperationRefundPending(opId, userId);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to mark sync quota operation refund pending. opId={}", opId, ex);
+        }
+        if (!this.refundSyncQuotaOperation(userId, opId, quotaHold)) {
+            log.warn("Sync resume quota refund pending retry. userId={}, opId={}, hold={}", userId, opId, quotaHold);
+        }
+    }
+
+    private boolean refundSyncQuotaOperation(Long userId, String opId, String quotaHold) {
+        if (quotaHold == null || quotaHold.isBlank()) {
+            return false;
+        }
+        try {
+            if (quotaHold.startsWith(QUOTA_HOLD_EXTRA)) {
+                return this.resumeOptimizationMapper.refundExtraQuotaOperationOnce(opId, userId) > 0;
+            }
+            if (quotaHold.startsWith(QUOTA_HOLD_DAILY)) {
+                LocalDate holdDate = this.parseQuotaHoldDate(quotaHold);
+                if (holdDate == null) {
+                    return false;
+                }
+                int refunded = this.resumeOptimizationMapper.refundDailyQuotaOperationOnce(opId, userId, holdDate, quotaHold);
+                if (refunded <= 0) {
+                    return false;
+                }
+                this.syncDailyQuotaCache(userId, holdDate);
+                return true;
+            }
+        }
+        catch (Exception ex) {
+            log.warn("Failed to refund sync resume quota operation. userId={}, opId={}", userId, opId, ex);
+        }
+        return false;
+    }
+
+    /** 重试历史遗留的同步额度退款（待重试或超过任务超时的占用中操作）。 */
+    private void recoverPendingResumeQuotaOperations(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        List<Map<String, Object>> rows;
+        try {
+            rows = this.resumeOptimizationMapper.listRecoverableQuotaOperations(
+                    userId, LocalDateTime.now().minus(RESUME_TASK_TIMEOUT));
+        }
+        catch (Exception ex) {
+            log.warn("Failed to list pending sync resume quota operations. userId={}", userId, ex);
+            return;
+        }
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+        for (Map<String, Object> row : rows) {
+            String opId = this.asString(row.get("opId"));
+            String hold = this.asString(row.get("quotaHold"));
+            if (opId == null || hold == null) {
+                continue;
+            }
+            if (this.refundSyncQuotaOperation(userId, opId, hold)) {
+                log.info("Recovered pending sync resume quota operation. userId={}, opId={}, hold={}",
+                        new Object[]{userId, opId, hold});
+            }
+        }
     }
 
     public ResumeOptimizeAsyncResponse optimizeResumeAsync(Long userId, ResumeOptimizeRequest request) {
@@ -2493,6 +2645,7 @@ public class InterviewService {
             throw new BusinessException(401, "\u672a\u767b\u5f55");
         }
         String resumeText = this.requireResumeText(request);
+        this.recoverPendingResumeQuotaOperations(userId);
         List<String> interviewInsights = this.collectInterviewInsights(userId);
         String taskId = "ro_" + userId + "_" + UUID.randomUUID().toString().replace("-", "");
         InterviewService proxy = (InterviewService)this.applicationContext.getBean(InterviewService.class);
@@ -2537,8 +2690,15 @@ public class InterviewService {
             record.setResumeText(resumeText);
             record.setJobDescription(request.getJobDescription());
             record.setStatus("PROCESSING");
+            // BE-03：占用来源随任务行持久化，Redis 丢键后仍可凭数据库事实完成补偿
+            record.setQuotaHold(hold);
+            record.setQuotaRefunded(0);
             if (this.resumeOptimizationMapper.insert(record) != 1) {
                 throw new BusinessException(500, "\u7b80\u5386\u4efb\u52a1\u521b\u5efa\u5931\u8d25");
+            }
+            // R03：每日额度占用写入同一数据库事务（im_resume_daily_quota），回滚由事务保证
+            if (!extra) {
+                this.consumeDailyResumeQuota(userId, day);
             }
         }
         catch (RuntimeException ex) {
@@ -2546,19 +2706,6 @@ public class InterviewService {
                 this.releaseResumeQuota(userId, hold);
             }
             throw ex;
-        }
-        if (!extra) {
-            this.consumeDailyResumeQuota(userId, day);
-            if (TransactionSynchronizationManager.isSynchronizationActive()) {
-                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                    @Override
-                    public void afterCompletion(int status) {
-                        if (status == STATUS_ROLLED_BACK && !releaseResumeQuota(userId, hold)) {
-                            log.error("Daily quota rollback failed. taskId={}, day={}", taskId, day);
-                        }
-                    }
-                });
-            }
         }
     }
 
@@ -2621,27 +2768,90 @@ public class InterviewService {
     }
 
     private void consumeDailyResumeQuota(Long userId, LocalDate today) {
-        String dailyKey = this.buildResumeDailyKey(userId, today);
-        Long dailyCount = this.redisUtil.incrementWithExpiry(dailyKey, Duration.ofDays(1L));
-        if (dailyCount == null) {
+        // Q01：先读取持久化账本；账本存在后数据库是唯一扣减/退款事实，Redis 仅作旧版本兼容迁移来源与缓存
+        Integer existingUsed;
+        try {
+            existingUsed = this.resumeOptimizationMapper.selectDailyUsed(userId, today);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to read daily resume quota fact before reserve. userId={}, day={}", userId, today, ex);
             throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
         }
-        if (dailyCount > 5L) {
+        if (existingUsed == null) {
+            String dailyKey = this.buildResumeDailyKey(userId, today);
+            int legacyUsed = 0;
             try {
-                this.stringRedisTemplate.opsForValue().decrement(dailyKey);
+                String legacyRaw = (String)this.stringRedisTemplate.opsForValue().get(dailyKey);
+                if (legacyRaw != null && !legacyRaw.isBlank()) {
+                    legacyUsed = Integer.parseInt(legacyRaw.trim());
+                    if (legacyUsed < 0) {
+                        throw new NumberFormatException("negative legacy used count");
+                    }
+                }
             }
-            catch (Exception exception) {
-                // empty catch block
+            catch (Exception ex) {
+                // 账本缺失且无法确认旧 Redis 用量：禁止按 0 发放额度
+                log.warn("Legacy daily resume quota unavailable or invalid before ledger init. userId={}, day={}",
+                        userId, today, ex);
+                throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
             }
+            int initialUsed = Math.min(RESUME_BASE_MAX_DAILY, legacyUsed);
+            try {
+                // 独立事务原子初始化：只有首个并发请求生效；即使本次因额度用尽/后续步骤失败回滚，
+                // 旧用量基线也要可靠落库，避免 Redis 键过期后账本归零。
+                this.initializeDailyQuotaLedgerViaProxy(userId, today, initialUsed);
+            }
+            catch (Exception ex) {
+                log.error("Failed to migrate legacy daily resume quota into ledger. userId={}, day={}",
+                        new Object[]{userId, today, ex});
+                throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
+            }
+        }
+        int reserved;
+        try {
+            reserved = this.resumeOptimizationMapper.tryIncrementDailyQuota(userId, today, RESUME_BASE_MAX_DAILY);
+        }
+        catch (Exception ex) {
+            log.error("Failed to reserve daily resume quota. userId={}, day={}", new Object[]{userId, today, ex});
+            throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
+        }
+        if (reserved <= 0) {
             throw new BusinessException("\u4eca\u65e5\u7b80\u5386\u4f18\u5316\u6b21\u6570\u5df2\u7528\u5b8c\uff08\u6bcf\u5929\u6700\u591a5\u6b21\uff09\uff0c\u8bf7\u660e\u5929\u518d\u6765");
         }
+        this.syncDailyQuotaCache(userId, today);
     }
 
     private void rememberQuotaHold(String taskId, String quotaHold) {
         this.stringRedisTemplate.opsForValue().set((RESUME_QUOTA_HOLD_PREFIX + taskId), quotaHold, RESUME_QUOTA_MEMO_TTL);
     }
 
+    /** 释放本次实际占用的额度（同步调用失败/事务回滚补偿）：数据库事实 + Redis 缓存修复。 */
     private boolean releaseResumeQuota(Long userId, String quotaHold) {
+        if (quotaHold == null || quotaHold.isBlank()) {
+            return false;
+        }
+        try {
+            if (quotaHold.startsWith(QUOTA_HOLD_EXTRA)) {
+                return this.userMapper.incrementExtraResumeQuota(userId) > 0;
+            }
+            if (quotaHold.startsWith(QUOTA_HOLD_DAILY)) {
+                LocalDate holdDate = this.parseQuotaHoldDate(quotaHold);
+                if (holdDate == null) {
+                    return false;
+                }
+                this.resumeOptimizationMapper.decrementDailyQuota(userId, holdDate);
+                this.syncDailyQuotaCache(userId, holdDate);
+                return true;
+            }
+        }
+        catch (Exception ex) {
+            log.error("Failed to release resume quota. userId={}, hold={}", new Object[]{userId, quotaHold, ex});
+        }
+        return false;
+    }
+
+    /** 旧兼容路径的额度释放（仅用于数据库确认缺少占用来源的历史任务）。 */
+    private boolean releaseLegacyResumeQuota(Long userId, String quotaHold) {
         if (quotaHold == null || quotaHold.isBlank()) {
             return false;
         }
@@ -2663,22 +2873,119 @@ public class InterviewService {
             return this.stringRedisTemplate.opsForValue().decrement(this.buildResumeDailyKey(userId, holdDate)) != null;
         }
         catch (Exception ex) {
-            log.error("Failed to release resume quota. userId={}, hold={}", new Object[]{userId, quotaHold, ex});
+            log.error("Failed to release legacy resume quota. userId={}, hold={}", new Object[]{userId, quotaHold, ex});
             return false;
         }
     }
 
+    /**
+     * 按数据库当日占用事实同步 Redis 计数缓存；仅在事务提交后写入，缓存失败不影响数据库事实。
+     */
+    private void initializeDailyQuotaLedgerViaProxy(Long userId, LocalDate day, int legacyUsed) {
+        InterviewService proxy = null;
+        try {
+            proxy = (InterviewService)this.applicationContext.getBean(InterviewService.class);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to resolve proxy for daily quota ledger init, fallback local. userId={}", userId, ex);
+        }
+        if (proxy != null && proxy != this) {
+            proxy.initializeDailyQuotaLedgerInNewTransaction(userId, day, legacyUsed);
+            return;
+        }
+        this.initializeDailyQuotaLedgerInNewTransaction(userId, day, legacyUsed);
+    }
+
+    /**
+     * Q01：旧版本当日用量基线原子迁移到账本（独立事务提交）。
+     * 账本缺失且旧用量已满时，即使本次请求被拒绝，迁移结果也不能随调用方事务回滚。
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void initializeDailyQuotaLedgerInNewTransaction(Long userId, LocalDate day, int legacyUsed) {
+        this.resumeOptimizationMapper.insertDailyQuotaIfAbsent(userId, day, legacyUsed);
+    }
+
+    private void syncDailyQuotaCache(Long userId, LocalDate date) {
+        Integer used;
+        try {
+            used = this.resumeOptimizationMapper.selectDailyUsed(userId, date);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to read daily resume quota fact. userId={}, day={}", userId, date, ex);
+            return;
+        }
+        if (used == null) {
+            return;
+        }
+        int snapshot = Math.max(0, used);
+        Runnable sync = () -> {
+            try {
+                this.stringRedisTemplate.opsForValue().set(
+                        this.buildResumeDailyKey(userId, date),
+                        String.valueOf(snapshot),
+                        Duration.ofDays(1L));
+            }
+            catch (Exception ex) {
+                log.warn("Failed to sync daily resume quota cache. userId={}, day={}", userId, date, ex);
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    sync.run();
+                }
+            });
+        }
+        else {
+            sync.run();
+        }
+    }
+
     private boolean refundResumeQuota(Long userId, String taskId) {
-        String quotaHold;
         if (userId == null || taskId == null) {
             return false;
         }
         String holdKey = RESUME_QUOTA_HOLD_PREFIX + taskId;
+        ResumeOptimization task;
+        // R02：数据库查询失败时任务可能已按数据库事实完成退款，绝不回退旧 Redis 路径二次退款
+        try {
+            task = this.resumeOptimizationMapper.selectByTaskIdAndUserId(taskId, userId);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to read resume quota hold record, keep refund pending. taskId={}", new Object[]{taskId, ex});
+            return false;
+        }
+        if (task == null) {
+            log.warn("Resume task not found, skip quota refund. taskId={}, userId={}", taskId, userId);
+            return false;
+        }
+        String persistedHold = task.getQuotaHold();
+        if (persistedHold != null && !persistedHold.isBlank()) {
+            if (task.getQuotaRefunded() != null && task.getQuotaRefunded() >= 1) {
+                return false;
+            }
+            boolean refunded = this.refundPersistedResumeQuota(userId, taskId, persistedHold);
+            if (refunded) {
+                this.deleteResumeCacheKeyQuietly(holdKey);
+                log.info("Resume quota refunded. userId={}, taskId={}, hold={}",
+                        new Object[]{userId, taskId, persistedHold});
+            } else {
+                log.warn("Resume quota refund pending retry. taskId={}, hold={}", taskId, persistedHold);
+            }
+            return refunded;
+        }
+        // 仅已确认历史任务缺少持久化占用事实时，走旧 Redis 兼容路径
+        return this.refundLegacyResumeQuota(userId, taskId, holdKey);
+    }
+
+    private boolean refundLegacyResumeQuota(Long userId, String taskId, String holdKey) {
+        String quotaHold;
         try {
             quotaHold = (String)this.stringRedisTemplate.opsForValue().get(holdKey);
         }
         catch (Exception ex) {
-            log.warn("Failed to read resume quota hold. taskId={}", taskId, ex);
+            log.warn("Failed to read legacy resume quota hold. taskId={}", taskId, ex);
             return false;
         }
         if (quotaHold == null || quotaHold.isBlank()) {
@@ -2692,17 +2999,17 @@ public class InterviewService {
             }
         }
         catch (Exception ex) {
-            log.warn("Failed to acquire resume refund lock. taskId={}", taskId, ex);
+            log.warn("Failed to acquire legacy resume refund lock. taskId={}", taskId, ex);
             return false;
         }
-        if (!this.releaseResumeQuota(userId, quotaHold)) {
+        if (!this.releaseLegacyResumeQuota(userId, quotaHold)) {
             try {
                 this.stringRedisTemplate.delete(refundKey);
             }
             catch (Exception exception) {
                 // empty catch block
             }
-            log.warn("Resume quota refund failed, keep retryable. taskId={}, hold={}", taskId, quotaHold);
+            log.warn("Legacy resume quota refund failed, keep retryable. taskId={}, hold={}", taskId, quotaHold);
             return false;
         }
         try {
@@ -2711,8 +3018,62 @@ public class InterviewService {
         catch (Exception exception) {
             // empty catch block
         }
-        log.info("Resume quota refunded. userId={}, taskId={}, hold={}", new Object[]{userId, taskId, quotaHold});
+        log.info("Legacy resume quota refunded. userId={}, taskId={}, hold={}", new Object[]{userId, taskId, quotaHold});
         return true;
+    }
+
+    /**
+     * 按任务行上的持久化来源退款（BE-03）。
+     *
+     * <p>赠送额度用单条 UPDATE 同时完成「标记已退」与「归还额度」；
+     * 每日额度用 Lua 原子完成「按 taskId 幂等扣减当日计数 + 写已退标记」，
+     * 再按退款实际成功结果更新数据库事实，进程在任意步骤崩溃后重试都不会多退或少退。</p>
+     */
+    private boolean refundPersistedResumeQuota(Long userId, String taskId, String quotaHold) {
+        try {
+            if (quotaHold.startsWith(QUOTA_HOLD_EXTRA)) {
+                return this.resumeOptimizationMapper.refundExtraQuotaOnce(taskId, userId) > 0;
+            }
+            if (quotaHold.startsWith(QUOTA_HOLD_DAILY)) {
+                LocalDate holdDate = this.parseQuotaHoldDate(quotaHold);
+                if (holdDate == null) {
+                    return false;
+                }
+                int refunded = this.resumeOptimizationMapper.refundDailyQuotaOnce(taskId, userId, holdDate, quotaHold);
+                if (refunded <= 0) {
+                    return false;
+                }
+                this.syncDailyQuotaCache(userId, holdDate);
+                return true;
+            }
+        }
+        catch (Exception ex) {
+            log.warn("Failed to refund persisted resume quota. taskId={}, hold={}", taskId, quotaHold, ex);
+            return false;
+        }
+        return false;
+    }
+
+    private LocalDate parseQuotaHoldDate(String quotaHold) {
+        int separator = quotaHold.indexOf('|');
+        if (separator < 0 || separator + 1 >= quotaHold.length()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(quotaHold.substring(separator + 1).trim());
+        }
+        catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private void deleteResumeCacheKeyQuietly(String key) {
+        try {
+            this.stringRedisTemplate.delete(key);
+        }
+        catch (Exception exception) {
+            // empty catch block
+        }
     }
 
     private void writeResumeResultCache(String resultKey, String payload, String taskId) {
@@ -2987,15 +3348,40 @@ public class InterviewService {
 
     public QuotaInfoResponse getResumeQuota(Long userId) {
         User user;
-        String dailyKey = this.buildResumeDailyKey(userId);
-        String usedStr = (String)this.stringRedisTemplate.opsForValue().get(dailyKey);
+        LocalDate today = LocalDate.now();
+        this.recoverPendingResumeQuotaOperations(userId);
+        Integer dbUsed;
+        try {
+            dbUsed = this.resumeOptimizationMapper.selectDailyUsed(userId, today);
+        }
+        catch (Exception ex) {
+            log.warn("Failed to read daily resume quota from database. userId={}", userId, ex);
+            // Q05：数据库事实不可读时明确失败，不能悄悄按已用 0 展示满额
+            throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
+        }
         int used = 0;
-        if (usedStr != null) {
+        if (dbUsed != null) {
+            used = Math.max(0, dbUsed);
+        }
+        else {
+            // 仅当数据库确认没有当日账本记录时，才兼容读取旧 Redis 计数
+            String dailyKey = this.buildResumeDailyKey(userId, today);
+            String usedStr;
             try {
-                used = Integer.parseInt(usedStr);
+                usedStr = (String)this.stringRedisTemplate.opsForValue().get(dailyKey);
             }
-            catch (NumberFormatException numberFormatException) {
-                // empty catch block
+            catch (Exception ex) {
+                log.warn("Failed to read legacy daily resume quota from Redis. userId={}", userId, ex);
+                throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
+            }
+            if (usedStr != null) {
+                try {
+                    used = Math.max(0, Integer.parseInt(usedStr.trim()));
+                }
+                catch (NumberFormatException ex) {
+                    log.warn("Invalid legacy daily resume quota in Redis. userId={}, value={}", userId, usedStr);
+                    throw new BusinessException(503, "\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u989d\u5ea6\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5");
+                }
             }
         }
         int extraQuota = (user = (User)this.userMapper.selectById(userId)) != null && user.getExtraResumeQuota() != null ? user.getExtraResumeQuota() : 0;
@@ -3185,14 +3571,33 @@ public class InterviewService {
                         y -= 14.0f;
                         for (EvaluateInterviewResponse.DimensionScore d : ev.getDimensions()) {
                             String cmt;
+                            if (d == null) {
+                                continue;
+                            }
                             if (y < 60.0f) {
                                 cs = this.newPage(cs, doc, page, pageNum);
                                 y = PH - 52.0f;
                             }
                             Integer dmax = d.getMaxScore();
+                            Integer dscore = d.getScore();
                             String dName = d.getName() != null ? d.getName() : "";
-                            int pct = dmax != null && dmax > 0 ? d.getScore() * 100 / dmax : 0;
-                            this.drawTextAbs(cs, f, 10.0f, dName + "  " + d.getScore() + "/" + String.valueOf(dmax != null ? dmax : "\u2014"), 52.0f, y, this.barColor(pct));
+                            String maxText = dmax != null && dmax > 0 ? String.valueOf(dmax) : "\u2014";
+                            String scoreText;
+                            int scoreTone;
+                            if (dscore == null || Boolean.TRUE.equals(d.getEvidenceInsufficient())) {
+                                // 证据不足或分数缺失：不计算比例、不输出 null/0，按未知与中性色呈现
+                                scoreText = dName + "  \u2014/" + maxText + "  \u8bc1\u636e\u4e0d\u8db3";
+                                scoreTone = 6583435;
+                            } else if (dmax == null || dmax <= 0) {
+                                // 满分缺失或无效：保留分数，不计算比例，使用中性色
+                                scoreText = dName + "  " + dscore + "/\u2014";
+                                scoreTone = 6583435;
+                            } else {
+                                int pct = dscore * 100 / dmax;
+                                scoreText = dName + "  " + dscore + "/" + dmax;
+                                scoreTone = this.barColor(pct);
+                            }
+                            this.drawTextAbs(cs, f, 10.0f, scoreText, 52.0f, y, scoreTone);
                             y -= 12.0f;
                             String string = cmt = d.getComment() != null ? d.getComment() : "";
                             if (!cmt.isBlank()) {
@@ -3862,7 +4267,7 @@ public class InterviewService {
     private void handleStreamError(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData, String partialContent, Integer currentTurnNo, Integer algoStep, String mode, List<String> algoFlowSteps, String nowText, String answerContent, Throwable error, String requestId) {
         Object content;
         boolean degraded;
-        log.warn("DeepSeek streaming failed, falling back to template. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
+        log.warn("AI streaming failed, falling back to template. sessionId={}, turnNo={}, errorClass={}, message={}", new Object[]{sessionId, currentTurnNo, error.getClass().getName(), error.getMessage(), error});
         String reviewType = null;
         Integer nextTurnNo = currentTurnNo + 1;
         boolean bl = degraded = this.trimToNull(this.parseTurnOutcome(partialContent).content()) == null;
@@ -3908,7 +4313,7 @@ public class InterviewService {
     }
 
     private void handleStreamTimeout(SseEmitter emitter, Long sessionId, Map<Object, Object> sessionData, String partialContent, Integer currentTurnNo, Integer algoStep, String mode, List<String> algoFlowSteps, String nowText, String answerContent, String requestId) {
-        log.warn("DeepSeek streaming timeout. sessionId={}, turnNo={}", sessionId, currentTurnNo);
+        log.warn("AI streaming timeout. sessionId={}, turnNo={}", sessionId, currentTurnNo);
         String reviewType = null;
         Integer nextTurnNo = currentTurnNo + 1;
         boolean degraded = this.trimToNull(this.parseTurnOutcome(partialContent).content()) == null;
@@ -3945,6 +4350,10 @@ public class InterviewService {
         emitter.complete();
     }
 
+    /**
+     * 把模型调用异常翻译成用户可读提示（M07-AI-01：渠道可由后台切换，
+     * 因此不再写死 DeepSeek 或 deepseek.api-key 配置项名称）。
+     */
     private String extractDeepSeekErrorHint(Throwable error) {
         if (error == null) {
             return null;
@@ -3954,23 +4363,23 @@ public class InterviewService {
             return null;
         }
         String lower = message.toLowerCase(Locale.ROOT);
-        if (lower.contains("401") || lower.contains("unauthorized")) {
-            return "DeepSeek API Key \u65e0\u6548\u6216\u5df2\u8fc7\u671f\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u914d\u7f6e\u9879 deepseek.api-key\u3002";
+        if (lower.contains("401") || lower.contains("unauthorized") || message.contains("鉴权失败")) {
+            return "AI 渠道密钥无效或已过期，已使用模板点评代替。请在后台「AI 模型管理」或环境变量中检查密钥。";
         }
-        if (lower.contains("403") || lower.contains("forbidden")) {
-            return "DeepSeek API \u65e0\u8bbf\u95ee\u6743\u9650\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5 API Key \u6743\u9650\u3002";
+        if (lower.contains("403") || lower.contains("forbidden") || message.contains("无访问权限")) {
+            return "AI 渠道无访问权限，已使用模板点评代替。请检查账号权限或套餐用途授权。";
         }
-        if (lower.contains("429") || lower.contains("rate limit")) {
-            return "DeepSeek API \u8bf7\u6c42\u9891\u7387\u8d85\u9650\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002";
+        if (lower.contains("429") || lower.contains("rate limit") || message.contains("限频")) {
+            return "AI 渠道请求频率超限，已使用模板点评代替。请稍后重试。";
         }
-        if (lower.contains("timeout") || lower.contains("timed out")) {
-            return "DeepSeek API \u54cd\u5e94\u8d85\u65f6\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\u3002";
+        if (lower.contains("timeout") || lower.contains("timed out") || message.contains("超时")) {
+            return "AI 渠道响应超时，已使用模板点评代替。请检查网络连接。";
         }
         if (lower.contains("connect") || lower.contains("refused") || lower.contains("unreachable")) {
-            return "\u65e0\u6cd5\u8fde\u63a5 DeepSeek \u670d\u52a1\u5668\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\u3002";
+            return "无法连接 AI 服务，已使用模板点评代替。请检查网络连接。";
         }
-        log.warn("DeepSeek API error detail: {}", message);
-        return "AI \u670d\u52a1\u6682\u4e0d\u53ef\u7528\uff0c\u5df2\u4f7f\u7528\u6a21\u677f\u70b9\u8bc4\u4ee3\u66ff\u3002";
+        log.warn("AI 调用失败详情：{}", message);
+        return "AI 服务暂不可用，已使用模板点评代替。";
     }
 
     private String buildConversationHistory(Long userId, Long sessionId) {

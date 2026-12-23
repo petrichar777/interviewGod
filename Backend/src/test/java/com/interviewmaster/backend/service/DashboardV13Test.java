@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -19,12 +20,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewmaster.backend.exception.BusinessException;
 import com.interviewmaster.backend.mapper.CategoryMapper;
 import com.interviewmaster.backend.mapper.DashboardReminderMapper;
+import com.interviewmaster.backend.mapper.DirectionMapper;
 import com.interviewmaster.backend.mapper.InterviewSessionMapper;
 import com.interviewmaster.backend.mapper.PracticeMapper;
 import com.interviewmaster.backend.mapper.QuestionModuleMapper;
 import com.interviewmaster.backend.mapper.UserMapper;
 import com.interviewmaster.backend.model.dto.response.DashboardTodayResponse;
 import com.interviewmaster.backend.model.dto.response.LearningGoalResponse;
+import com.interviewmaster.backend.model.entity.Category;
+import com.interviewmaster.backend.model.entity.Direction;
 import com.interviewmaster.backend.model.entity.QuestionModule;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -52,6 +56,9 @@ class DashboardV13Test {
 
     @Mock
     private CategoryMapper categoryMapper;
+
+    @Mock
+    private DirectionMapper directionMapper;
 
     @Mock
     private PracticeMapper practiceMapper;
@@ -84,8 +91,8 @@ class DashboardV13Test {
     @BeforeEach
     void setUp() {
         lenient().when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
-        dashboardService = new DashboardService(userMapper, questionModuleMapper, categoryMapper, practiceMapper,
-                interviewSessionMapper, dashboardReminderMapper, stringRedisTemplate, checkinService,
+        dashboardService = new DashboardService(userMapper, questionModuleMapper, categoryMapper, directionMapper,
+                practiceMapper, interviewSessionMapper, dashboardReminderMapper, stringRedisTemplate, checkinService,
                 dashboardCacheService, learningGoalService, objectMapper);
         lenient().when(practiceMapper.selectWeekPracticeStats(eq(1L), any(), any()))
                 .thenReturn(Map.of("practiceCount", 0L, "doneCount", 0L, "correctCount", 0L,
@@ -123,6 +130,36 @@ class DashboardV13Test {
     }
 
     /** 13-B：薄弱点带真实样本原因，可练数为 0 时不生成该任务。 */
+    @Test
+    void get_today_module_progress_includes_category_and_direction() {
+        QuestionModule module = module(3L, "Java 基础");
+        module.setCategoryId(11L);
+        module.setCategoryName("Java 生态");
+        when(questionModuleMapper.selectList(any())).thenReturn(List.of(module));
+        when(practiceMapper.countAvailableQuestionByModuleIds(any())).thenReturn(List.of(Map.of("moduleId", 3L, "total", 10L)));
+        when(practiceMapper.countDoneQuestionByUserAndModuleIds(eq(1L), any())).thenReturn(List.of(Map.of("moduleId", 3L, "total", 4L)));
+        Category category = new Category();
+        category.setId(11L);
+        category.setDirectionId(2L);
+        category.setCode("java");
+        category.setName("Java 生态");
+        lenient().when(categoryMapper.selectList(any())).thenReturn(List.of(category));
+        Direction direction = new Direction();
+        direction.setId(2L);
+        direction.setCode("backend");
+        direction.setName("后端");
+        lenient().when(directionMapper.selectList(any())).thenReturn(List.of(direction));
+
+        DashboardTodayResponse response = dashboardService.getToday(1L);
+
+        assertEquals(1, response.getModuleProgress().size());
+        DashboardTodayResponse.ModuleProgress item = response.getModuleProgress().get(0);
+        assertEquals(3L, item.getModuleId());
+        assertEquals("Java 生态", item.getCategoryName());
+        assertEquals("backend", item.getDirectionCode());
+        assertEquals("后端", item.getDirectionName());
+    }
+
     @Test
     void get_today_weak_point_reason_and_zero_available_is_skipped() {
         QuestionModule module = module(3L, "Java 基础");
@@ -308,6 +345,41 @@ class DashboardV13Test {
         assertEquals(1, response.getDoneQuestionCount());
         assertEquals(1D, response.getCorrectRate());
         assertFalse(response.getWeek() == null);
+    }
+
+    @Test
+    void get_summary_degrades_when_daily_quota_redis_unavailable() {
+        when(dashboardCacheService.readSummary(1L)).thenReturn(null);
+        when(userMapper.selectPracticeStats(1L)).thenReturn(Map.of(
+                "doneCount", 0L, "totalCount", 0L, "correctCount", 0L, "totalTimeMs", 0L));
+        when(userMapper.countValidInterviewSessionByUserId(1L)).thenReturn(0L);
+        when(userMapper.selectById(1L)).thenReturn(null);
+        when(checkinService.getContinuousDays(1L)).thenReturn(0);
+        when(stringRedisTemplate.opsForValue()).thenThrow(new RuntimeException("redis down"));
+
+        var response = dashboardService.getSummary(1L);
+
+        assertEquals(6, response.getMaxDailyInterviews());
+        assertFalse(response.getInterviewQuotaAvailable());
+        assertNull(response.getRemainingDailyInterviews());
+        verify(dashboardCacheService, never()).writeSummary(anyLong(), anyString());
+    }
+
+    @Test
+    void get_summary_real_zero_remaining_is_available_and_cached() {
+        when(dashboardCacheService.readSummary(1L)).thenReturn(null);
+        when(userMapper.selectPracticeStats(1L)).thenReturn(Map.of(
+                "doneCount", 1L, "totalCount", 1L, "correctCount", 1L, "totalTimeMs", 0L));
+        when(userMapper.countValidInterviewSessionByUserId(1L)).thenReturn(0L);
+        when(userMapper.selectById(1L)).thenReturn(null);
+        when(checkinService.getContinuousDays(1L)).thenReturn(0);
+        when(valueOperations.get(anyString())).thenReturn("6");
+
+        var response = dashboardService.getSummary(1L);
+
+        assertTrue(response.getInterviewQuotaAvailable());
+        assertEquals(0, response.getRemainingDailyInterviews());
+        verify(dashboardCacheService).writeSummary(eq(1L), anyString());
     }
 
     private QuestionModule module(Long id, String name) {

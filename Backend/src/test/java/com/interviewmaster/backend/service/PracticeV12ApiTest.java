@@ -311,6 +311,85 @@ class PracticeV12ApiTest {
     }
 
     @Test
+    @DisplayName("B03：题目事后被编辑，重试回放仍返回提交时的判题快照")
+    void submit_retry_uses_snapshot_after_question_edited() {
+        Question edited = buildQuestion();
+        edited.setAnalysis("修改后的解析");
+        edited.setTags("新标签");
+        when(questionMapper.selectById(12L)).thenReturn(edited);
+        when(questionModuleMapper.selectById(2L)).thenReturn(buildModule());
+        when(practiceMapper.selectByUserAndAttemptId(9L, "att-4")).thenReturn(Map.of(
+                "questionId", 12L, "answers", "B", "isCorrect", 0, "correctAnswers", "A",
+                "analysisSnapshot", "提交时解析", "tagsSnapshot", "提交时标签",
+                "modeSnapshot", "normal", "autoAddedMistake", 1, "autoRemovedMistake", 0));
+        when(questionMapper.selectList(any())).thenReturn(List.of(edited));
+        when(practiceMapper.listDoneQuestionIdsByUserAndModule(9L, 2L)).thenReturn(List.of(12L));
+
+        PracticeSubmitAnswerRequest request = new PracticeSubmitAnswerRequest();
+        request.setAnswers(List.of("B"));
+        request.setMode("normal");
+        request.setAttemptId("att-4");
+
+        PracticeSubmitAnswerResponse response = practiceService.submitAnswer(9L, 12L, request);
+
+        assertFalse(response.getCorrect());
+        assertEquals(List.of("A"), response.getCorrectAnswers());
+        assertEquals(List.of("提交时解析"), response.getExplanations());
+        assertEquals(List.of("提交时标签"), response.getTags());
+        assertTrue(response.getSnapshotAvailable());
+        assertTrue(response.getAutoAddedToMistakes());
+        verify(questionOptionMapper, never()).selectList(any());
+        verify(practiceMapper, never()).insertPracticeRecord(anyLong(), anyLong(), anyLong(), any(),
+                any(), anyInt(), anyLong(), any(), any(), anyInt(), anyInt(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("B03：旧记录无判题快照时标记 snapshotAvailable=false，仍不按当前题目重判")
+    void submit_retry_old_record_without_snapshot_is_marked() {
+        Question current = buildQuestion();
+        current.setAnalysis("现在的解析");
+        when(questionMapper.selectById(12L)).thenReturn(current);
+        when(questionModuleMapper.selectById(2L)).thenReturn(buildModule());
+        when(practiceMapper.selectByUserAndAttemptId(9L, "att-old")).thenReturn(Map.of(
+                "questionId", 12L, "answers", "B", "isCorrect", 0));
+        when(questionOptionMapper.selectList(any())).thenReturn(buildOptions());
+        when(questionMapper.selectList(any())).thenReturn(List.of(current));
+        when(practiceMapper.listDoneQuestionIdsByUserAndModule(9L, 2L)).thenReturn(List.of(12L));
+
+        PracticeSubmitAnswerRequest request = new PracticeSubmitAnswerRequest();
+        request.setAnswers(List.of("B"));
+        request.setMode("normal");
+        request.setAttemptId("att-old");
+
+        PracticeSubmitAnswerResponse response = practiceService.submitAnswer(9L, 12L, request);
+
+        assertFalse(response.getCorrect());
+        assertFalse(response.getSnapshotAvailable());
+        verify(practiceMapper, never()).insertPracticeRecord(anyLong(), anyLong(), anyLong(), any(),
+                any(), anyInt(), anyLong(), any(), any(), anyInt(), anyInt(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("提交到已停用模块的题目返回 404，不落库")
+    void submit_rejects_stopped_module() {
+        QuestionModule stopped = buildModule();
+        stopped.setStatus(1);
+        when(questionMapper.selectById(12L)).thenReturn(buildQuestion());
+        when(questionModuleMapper.selectById(2L)).thenReturn(stopped);
+
+        PracticeSubmitAnswerRequest request = new PracticeSubmitAnswerRequest();
+        request.setAnswers(List.of("A"));
+        request.setMode("normal");
+        request.setAttemptId("att-stopped");
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> practiceService.submitAnswer(9L, 12L, request));
+        assertEquals(404, ex.getCode());
+        verify(practiceMapper, never()).insertPracticeRecord(anyLong(), anyLong(), anyLong(), any(),
+                any(), anyInt(), anyLong(), any(), any(), anyInt(), anyInt(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName("B06：没练过的题不允许凭空创建学习档案")
     void study_rejects_unpracticed_question() {
         when(questionMapper.selectById(12L)).thenReturn(buildQuestion());

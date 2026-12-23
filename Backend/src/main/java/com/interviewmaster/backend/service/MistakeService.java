@@ -101,6 +101,11 @@ public class MistakeService {
         }
         List<Long> pagedIds = practiceMapper.listMistakeQuestionIdsPaged(userId, ids, moduleId,
                 normalizedReason, normalizedStarred, normalizedMastery, offset, normalizedSize, sortBy);
+        if (pagedIds == null || pagedIds.isEmpty()) {
+            MistakeListResponse empty = buildEmpty(normalizedPage, normalizedSize);
+            empty.setTotal(total);
+            return empty;
+        }
         Map<Long, LocalDateTime> lastWrongAtMap = listLastWrongAtMap(userId, pagedIds);
         List<Question> questions = questionMapper.selectBatchIds(pagedIds);
         Map<Long, QuestionModule> moduleMap = buildModuleMap(questions);
@@ -203,23 +208,24 @@ public class MistakeService {
             empty.setQuestionIds(List.of());
             return empty;
         }
-        List<Long> candidates;
+        // 与题库/作答统一可答口径：启用题目、可作答题型、所属模块启用
+        LambdaQueryWrapper<Question> wrapper = new LambdaQueryWrapper<Question>()
+                .in(Question::getId, ids)
+                .eq(Question::getStatus, 0)
+                .in(Question::getType, 1, 2, 3)
+                .apply("EXISTS (SELECT 1 FROM im_question_module m WHERE m.id = im_question.module_id AND m.status = 0)")
+                .orderByAsc(Question::getId);
         if (moduleId != null) {
-            // 在 SQL 层面过滤，避免加载所有错题到内存
-            List<Question> questions = questionMapper.selectList(new LambdaQueryWrapper<Question>()
-                    .in(Question::getId, ids)
-                    .eq(Question::getModuleId, moduleId)
-                    .eq(Question::getStatus, 0));
-            candidates = new ArrayList<>();
-            if (questions != null) {
-                for (Question q : questions) {
-                    if (q != null && q.getId() != null) {
-                        candidates.add(q.getId());
-                    }
+            wrapper.eq(Question::getModuleId, moduleId);
+        }
+        List<Question> questions = questionMapper.selectList(wrapper);
+        List<Long> candidates = new ArrayList<>();
+        if (questions != null) {
+            for (Question q : questions) {
+                if (q != null && q.getId() != null) {
+                    candidates.add(q.getId());
                 }
             }
-        } else {
-            candidates = ids;
         }
         Collections.shuffle(candidates);
         int end = Math.min(normalizedCount, candidates.size());
@@ -415,10 +421,14 @@ public class MistakeService {
             throw new BusinessException(40401, "题目不在当前用户错题本中或题目不存在");
         }
         Question question = questionMapper.selectById(questionId);
-        if (question == null || question.getStatus() == null || question.getStatus() != 0) {
+        if (question == null || question.getStatus() == null || question.getStatus() != 0
+                || question.getType() == null || question.getType() < 1 || question.getType() > 3) {
             throw new BusinessException(40401, "题目不在当前用户错题本中或题目不存在");
         }
-        QuestionModule module = questionModuleMapper.selectById(question.getModuleId());
+        QuestionModule module = question.getModuleId() == null ? null : questionModuleMapper.selectById(question.getModuleId());
+        if (module == null || module.getStatus() == null || module.getStatus() != 0) {
+            throw new BusinessException(40401, "题目不在当前用户错题本中或题目不存在");
+        }
         List<QuestionOption> options = questionOptionMapper.selectList(new LambdaQueryWrapper<QuestionOption>()
                 .eq(QuestionOption::getQuestionId, questionId)
                 .orderByAsc(QuestionOption::getSort)

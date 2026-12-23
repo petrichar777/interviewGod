@@ -84,6 +84,14 @@ public class DashboardTodayResponse {
 
         private String moduleName;
 
+        /** 所属分类（用于同名模块区分与方向筛选）；历史模块无关联时可能为空。 */
+        private String categoryName;
+
+        /** 所属学习方向编码与名称（题库方向，如 backend / 后端）。 */
+        private String directionCode;
+
+        private String directionName;
+
         private Integer availableCount;
 
         private Integer doneCount;

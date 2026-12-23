@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewmaster.backend.exception.BusinessException;
 import com.interviewmaster.backend.mapper.CategoryMapper;
 import com.interviewmaster.backend.mapper.DashboardReminderMapper;
+import com.interviewmaster.backend.mapper.DirectionMapper;
 import com.interviewmaster.backend.mapper.InterviewSessionMapper;
 import com.interviewmaster.backend.mapper.PracticeMapper;
 import com.interviewmaster.backend.mapper.QuestionModuleMapper;
@@ -40,6 +41,9 @@ class DashboardServiceTest {
 
     @Mock
     private CategoryMapper categoryMapper;
+
+    @Mock
+    private DirectionMapper directionMapper;
 
     @Mock
     private PracticeMapper practiceMapper;
@@ -74,8 +78,8 @@ class DashboardServiceTest {
     void setUp() {
         lenient().when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
         lenient().when(checkinService.getContinuousDays(anyLong())).thenReturn(0);
-        dashboardService = new DashboardService(userMapper, questionModuleMapper, categoryMapper, practiceMapper,
-                interviewSessionMapper, dashboardReminderMapper, stringRedisTemplate, checkinService,
+        dashboardService = new DashboardService(userMapper, questionModuleMapper, categoryMapper, directionMapper,
+                practiceMapper, interviewSessionMapper, dashboardReminderMapper, stringRedisTemplate, checkinService,
                 dashboardCacheService, learningGoalService, objectMapper);
     }
 
