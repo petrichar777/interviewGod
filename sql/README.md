@@ -21,8 +21,12 @@
 | 2026-12-11 | [add_runtime_state](2026-12-11_add_runtime_state.sql) | [回滚](2026-12-11_add_runtime_state_rollback.sql) |
 | 2026-12-12 | [add_runtime_state_and_column_comments](2026-12-12_add_runtime_state_and_column_comments.sql) | [回滚](2026-12-12_add_runtime_state_and_column_comments_rollback.sql) |
 | 2026-12-13 | [add_attempt_id_to_im_practice_record](2026-12-13_add_attempt_id_to_im_practice_record.sql) | [回滚](2026-12-13_add_attempt_id_to_im_practice_record_rollback.sql) |
-| 2026-12-13 | [create_knowledge_point_and_learning_tables](2026-12-13_create_knowledge_point_and_learning_tables.sql) | [回滚](2026-12-13_create_knowledge_point_and_learning_tables_rollback.sql) |
+| 2026-12-13 | ~~create_knowledge_point_and_learning_tables~~ **文件已损坏（内容为 AxiosHeaders JS），禁止执行；改用 2026-12-16 兼容补缺迁移** | [回滚](2026-12-13_create_knowledge_point_and_learning_tables_rollback.sql) |
 | 2026-12-13 | [add_result_snapshot_to_im_practice_record](2026-12-13_add_result_snapshot_to_im_practice_record.sql) | [回滚](2026-12-13_add_result_snapshot_to_im_practice_record_rollback.sql) |
-| 2026-12-13 | [add_result_snapshot_to_im_practice_record](2026-12-13_add_result_snapshot_to_im_practice_record.sql) | [回滚](2026-12-13_add_result_snapshot_to_im_practice_record_rollback.sql) |
+| 2026-12-13 | [repair_attempt_and_tags](2026-12-13_repair_attempt_and_tags.sql)（答题提交/回放依赖：按 information_schema 按需补 `im_practice_record` 的 `analysis_snapshot`/`tags_snapshot`/`mode_snapshot` 三列并修复旧标签尾部；须在 attempt_id、result_snapshot、2026-12-16 兼容建表之后单独执行；重复执行幂等；见[迁移与部署验证说明](../docs/技术文档/面试达人-UIX02-DEP-01-答题快照字段迁移与部署验证说明.md)） | 无独立文件（默认保留三列，回退说明见迁移文档） |
+| 2026-12-16 | [create_knowledge_point_and_learning_tables_compat](2026-12-16_create_knowledge_point_and_learning_tables_compat.sql)（替代损坏的 2026-12-13 正向脚本；建表补列补索引 + 旧 tags 幂等回填） | [回滚](2026-12-13_create_knowledge_point_and_learning_tables_rollback.sql)（默认保留表与数据） |
+| 2026-12-16 | [resume_quota_compensation_fact](2026-12-16_resume_quota_compensation_fact.sql)（BE-03 额度补偿持久化事实表，待执行） | [回滚](2026-12-16_resume_quota_compensation_fact_rollback.sql) |
+| 2026-12-16 | [resume_daily_quota_ledger](2026-12-16_resume_daily_quota_ledger.sql)（R03 每日额度持久化占用账本；需在 resume_quota_compensation_fact 之后执行） | [回滚](2026-12-16_resume_daily_quota_ledger_rollback.sql)（默认保留表与数据，需显式 @allow_drop=1） |
+| 2026-12-16 | [resume_quota_operation](2026-12-16_resume_quota_operation.sql)（Q04 同步简历优化额度占用/补偿事实；需在 ledger 之后执行） | [回滚](2026-12-16_resume_quota_operation_rollback.sql)（默认保留表与数据，需显式 @allow_drop=1） |
 | 未标日期 | [commission_settings](commission_settings.sql) | 无独立文件 |
 | 未标日期 | [im_question_module](im_question_module.sql) | 无独立文件 |
