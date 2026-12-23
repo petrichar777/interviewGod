@@ -31,22 +31,26 @@ public interface PracticeMapper {
     List<Map<String, Object>> countAvailableQuestionByModuleIds(@Param("moduleIds") List<Long> moduleIds);
 
     @Select("""
-            SELECT COUNT(DISTINCT question_id)
-            FROM im_practice_record
-            WHERE user_id = #{userId} AND module_id = #{moduleId}
+            SELECT COUNT(DISTINCT pr.question_id)
+            FROM im_practice_record pr
+            INNER JOIN im_question q ON q.id = pr.question_id AND q.module_id = pr.module_id
+                AND q.status = 0 AND q.type IN (1, 2, 3)
+            WHERE pr.user_id = #{userId} AND pr.module_id = #{moduleId}
             """)
     Long countDoneQuestionByUserAndModule(@Param("userId") Long userId, @Param("moduleId") Long moduleId);
 
     @Select({
             "<script>",
-            "SELECT module_id AS moduleId, COUNT(DISTINCT question_id) AS total",
-            "FROM im_practice_record",
-            "WHERE user_id = #{userId}",
-            "AND module_id IN",
+            "SELECT pr.module_id AS moduleId, COUNT(DISTINCT pr.question_id) AS total",
+            "FROM im_practice_record pr",
+            "INNER JOIN im_question q ON q.id = pr.question_id AND q.module_id = pr.module_id",
+            "  AND q.status = 0 AND q.type IN (1, 2, 3)",
+            "WHERE pr.user_id = #{userId}",
+            "AND pr.module_id IN",
             "<foreach collection='moduleIds' item='moduleId' open='(' separator=',' close=')'>",
             "#{moduleId}",
             "</foreach>",
-            "GROUP BY module_id",
+            "GROUP BY pr.module_id",
             "</script>"
     })
     List<Map<String, Object>> countDoneQuestionByUserAndModuleIds(@Param("userId") Long userId, @Param("moduleIds") List<Long> moduleIds);
@@ -338,6 +342,7 @@ public interface PracticeMapper {
             "<script>",
             "SELECT q.id",
             "FROM im_question q",
+            "INNER JOIN im_question_module qm ON qm.id = q.module_id AND qm.status = 0",
             "INNER JOIN im_user_mistake m ON m.question_id = q.id AND m.user_id = #{userId}",
             "LEFT JOIN im_mistake_study st ON st.question_id = q.id AND st.user_id = #{userId}",
             "LEFT JOIN (",
@@ -347,6 +352,7 @@ public interface PracticeMapper {
             "  GROUP BY question_id",
             ") p ON q.id = p.question_id",
             "WHERE q.status = 0",
+            "AND q.type IN (1, 2, 3)",
             "AND q.id IN",
             "<foreach collection='questionIds' item='qid' open='(' separator=',' close=')'>",
             "  #{qid}",
@@ -387,9 +393,11 @@ public interface PracticeMapper {
             "<script>",
             "SELECT COUNT(*)",
             "FROM im_question q",
+            "INNER JOIN im_question_module qm ON qm.id = q.module_id AND qm.status = 0",
             "INNER JOIN im_user_mistake m ON m.question_id = q.id AND m.user_id = #{userId}",
             "LEFT JOIN im_mistake_study st ON st.question_id = q.id AND st.user_id = #{userId}",
             "WHERE q.status = 0",
+            "AND q.type IN (1, 2, 3)",
             "AND q.id IN",
             "<foreach collection='questionIds' item='qid' open='(' separator=',' close=')'>",
             "  #{qid}",

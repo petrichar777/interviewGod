@@ -5,12 +5,21 @@ import com.interviewmaster.backend.model.entity.Question;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 import java.util.Map;
 
 @Mapper
 public interface QuestionMapper extends BaseMapper<Question> {
+
+    /** 发布/编辑前在当前事务内锁定最新题目行，避免并发发布与陈旧实体覆盖。 */
+    @Select("SELECT * FROM im_question WHERE id = #{questionId} FOR UPDATE")
+    Question selectByIdForUpdate(@Param("questionId") Long questionId);
+
+    /** 仅允许草稿（status=2）进入启用（status=0），并发重复发布只成功一次。 */
+    @Update("UPDATE im_question SET status = 0, updated_at = NOW() WHERE id = #{questionId} AND status = 2")
+    int publishDraftConditional(@Param("questionId") Long questionId);
 
     @Select("<script>" +
             "SELECT module_id AS moduleId, COUNT(*) AS cnt " +

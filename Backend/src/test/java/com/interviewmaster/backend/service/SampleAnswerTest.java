@@ -337,6 +337,19 @@ class SampleAnswerTest {
     }
 
     @Test
+    void unevaluated_session_returns_409() {
+        Map<Object, Object> session = sessionWithEvaluation();
+        session.remove("evaluation");
+        when(hashOperations.entries(SESSION_KEY)).thenReturn(session);
+        when(interviewSessionMapper.selectSampleReport(SESSION_ID)).thenReturn(null);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> interviewService.getSampleAnswers(USER_ID, SESSION_ID));
+
+        assertEquals(409, ex.getCode());
+    }
+
+    @Test
     void persisted_report_must_belong_to_current_user() {
         when(hashOperations.entries(SESSION_KEY)).thenReturn(sessionWithEvaluation());
         when(interviewSessionMapper.selectSampleReport(SESSION_ID)).thenReturn(Map.of("user_id", USER_ID + 1));

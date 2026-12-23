@@ -17,7 +17,6 @@ import com.interviewmaster.backend.model.dto.request.RegisterRequest;
 import com.interviewmaster.backend.model.dto.response.AdminQuestionImportResponse;
 import com.interviewmaster.backend.model.dto.response.ReviewDraftQuestionResponse;
 import com.interviewmaster.backend.service.AdminService;
-import com.interviewmaster.backend.service.AnalyticsService;
 import com.interviewmaster.backend.util.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -44,21 +43,24 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class AdminController {
 
     private final AdminService adminService;
-    private final AnalyticsService analyticsService;
 
     /**
      * 核心链路指标汇总（COM-01）：面试完成率、报告成功率、简历分析成功率、建议采纳率。
      */
     @SaCheckLogin
+    @SaCheckRole("ADMIN")
     @GetMapping("/analytics/summary")
     public ResponseEntity<?> analyticsSummary(@RequestParam(required = false) Integer days) {
-        return ResponseEntity.ok(ApiResponse.ok(analyticsService.summary(days)));
+        Long requesterId = StpUtil.getLoginIdAsLong();
+        return ResponseEntity.ok(ApiResponse.ok(adminService.analyticsSummary(requesterId, days)));
     }
 
     @SaCheckLogin
+    @SaCheckRole("ADMIN")
     @PostMapping("/auth/register")
     public ResponseEntity<?> registerAdmin(@Valid @RequestBody RegisterRequest request) {
-        Long userId = adminService.registerAdmin(request);
+        Long requesterId = StpUtil.getLoginIdAsLong();
+        Long userId = adminService.registerAdmin(requesterId, request);
         return ResponseEntity.ok(ApiResponse.ok(Map.of("userId", userId)));
     }
 

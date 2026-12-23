@@ -1,10 +1,14 @@
 package com.interviewmaster.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,6 +25,7 @@ import com.interviewmaster.backend.model.dto.request.AdminQuestionUpsertRequest;
 import com.interviewmaster.backend.model.dto.request.RegisterRequest;
 import com.interviewmaster.backend.model.dto.response.AdminQuestionDetailResponse;
 import com.interviewmaster.backend.model.dto.response.AdminQuestionImportResponse;
+import com.interviewmaster.backend.model.dto.response.AnalyticsSummaryResponse;
 import com.interviewmaster.backend.model.entity.Category;
 import com.interviewmaster.backend.model.entity.QuestionModule;
 import com.interviewmaster.backend.model.entity.Question;
@@ -73,19 +78,236 @@ class AdminServiceTest {
     @Mock
     private KnowledgePointSyncService knowledgePointSyncService;
 
+    @Mock
+    private AnalyticsService analyticsService;
+
     private AdminService adminService;
 
     @BeforeEach
     void setUp() {
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        lenient().when(questionMapper.selectByIdForUpdate(any(Long.class)))
+                .thenAnswer(inv -> questionMapper.selectById(inv.getArgument(0)));
+        lenient().when(questionMapper.publishDraftConditional(any(Long.class))).thenReturn(1);
+        lenient().when(questionMapper.updateById(any(Question.class))).thenReturn(1);
+        QuestionPublishService questionPublishService =
+                new QuestionPublishService(questionMapper, knowledgePointSyncService);
         adminService = new AdminService(userMapper, categoryMapper, directionMapper,
                 questionModuleMapper, questionMapper, questionOptionMapper,
                 passwordEncoder, deepSeekService, zhipuService, transactionTemplate,
-                knowledgePointSyncService);
+                knowledgePointSyncService, questionPublishService, analyticsService);
+    }
+
+    @Test
+    void reviewDraftQuestion_lowConfidenceKeepsDraftAndOptions() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question draft = new Question();
+        draft.setId(55L);
+        draft.setModuleId(2L);
+        draft.setType(1);
+        draft.setDifficulty(2);
+        draft.setStem("题干");
+        draft.setStatus(2);
+        draft.setTags("并发,锁");
+        when(questionMapper.selectById(55L)).thenReturn(draft);
+        QuestionModule module = new QuestionModule();
+        module.setId(2L);
+        module.setName("并发");
+        when(questionModuleMapper.selectById(2L)).thenReturn(module);
+        when(questionOptionMapper.selectList(any())).thenReturn(List.of());
+        ZhipuService.ReviewResult result = new ZhipuService.ReviewResult();
+        result.setCorrect(false);
+        result.setConfidence(9);
+        result.setIssues(List.of("答案错误"));
+        when(zhipuService.reviewQuestion(any())).thenReturn(result);
+
+        var response = adminService.reviewDraftQuestion(1L, 55L);
+
+        assertEquals("PENDING", response.getAction());
+        verify(questionMapper, times(0)).updateById(any(Question.class));
+        verify(questionMapper, times(0)).deleteById(any(java.io.Serializable.class));
+        verify(questionOptionMapper, times(0)).delete(any());
+        verify(knowledgePointSyncService, times(0)).syncQuestionPoints(any(), any());
+    }
+
+    @Test
+    void reviewDraftQuestion_highConfidencePublishesAndSyncsPoints() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question draft = new Question();
+        draft.setId(56L);
+        draft.setModuleId(2L);
+        draft.setType(1);
+        draft.setDifficulty(2);
+        draft.setStem("题干");
+        draft.setStatus(2);
+        draft.setTags("并发,锁");
+        when(questionMapper.selectById(56L)).thenReturn(draft);
+        QuestionModule module = new QuestionModule();
+        module.setId(2L);
+        module.setName("并发");
+        when(questionModuleMapper.selectById(2L)).thenReturn(module);
+        when(questionOptionMapper.selectList(any())).thenReturn(List.of());
+        ZhipuService.ReviewResult result = new ZhipuService.ReviewResult();
+        result.setCorrect(true);
+        result.setConfidence(9);
+        when(zhipuService.reviewQuestion(any())).thenReturn(result);
+
+        var response = adminService.reviewDraftQuestion(1L, 56L);
+
+        assertEquals("PUBLISHED", response.getAction());
+        verify(questionMapper, times(1)).publishDraftConditional(56L);
+        verify(knowledgePointSyncService, times(1)).syncQuestionPoints(56L, "并发,锁");
+    }
+
+    @Test
+    void publishDraftQuestion_syncsKnowledgePoints() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question draft = new Question();
+        draft.setId(57L);
+        draft.setStatus(2);
+        draft.setTags("Redis");
+        when(questionMapper.selectById(57L)).thenReturn(draft);
+
+        adminService.publishDraftQuestion(1L, 57L);
+
+        verify(questionMapper, times(1)).selectByIdForUpdate(57L);
+        verify(questionMapper, times(1)).publishDraftConditional(57L);
+        verify(knowledgePointSyncService, times(1)).syncQuestionPoints(57L, "Redis");
+    }
+
+    @Test
+    void q08_concurrentPublishOnlySucceedsOnceAndSyncsOnce() {
+        Question draft = new Question();
+        draft.setId(60L);
+        draft.setStatus(2);
+        draft.setTags("并发");
+        org.mockito.Mockito.doReturn(draft).when(questionMapper).selectByIdForUpdate(60L);
+        when(questionMapper.publishDraftConditional(60L)).thenReturn(1, 0);
+        QuestionPublishService publishService =
+                new QuestionPublishService(questionMapper, knowledgePointSyncService);
+
+        assertTrue(publishService.publishDraft(60L));
+        assertFalse(publishService.publishDraft(60L));
+
+        verify(questionMapper, times(2)).selectByIdForUpdate(60L);
+        verify(questionMapper, times(2)).publishDraftConditional(60L);
+        verify(knowledgePointSyncService, times(1)).syncQuestionPoints(60L, "并发");
+    }
+
+    @Test
+    void q08_concurrentEditUsesRowLock() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question question = new Question();
+        question.setId(61L);
+        question.setModuleId(2L);
+        question.setType(1);
+        question.setDifficulty(2);
+        question.setStem("旧题干");
+        question.setStatus(2);
+        org.mockito.Mockito.doReturn(question).when(questionMapper).selectByIdForUpdate(61L);
+        QuestionModule module = new QuestionModule();
+        module.setId(2L);
+        module.setName("模块");
+        when(questionModuleMapper.selectById(2L)).thenReturn(module);
+        AdminQuestionUpsertRequest request = new AdminQuestionUpsertRequest();
+        request.setModuleId(2L);
+        request.setType(1);
+        request.setDifficulty(2);
+        request.setStem("新题干");
+        request.setAnalysis("解析");
+        request.setTags("标签");
+        AdminQuestionUpsertRequest.OptionItem option = new AdminQuestionUpsertRequest.OptionItem();
+        option.setKey("A");
+        option.setText("选项A");
+        option.setCorrect(true);
+        request.setOptions(List.of(option));
+        when(questionOptionMapper.insert(any(QuestionOption.class))).thenReturn(1);
+
+        adminService.updateQuestion(1L, 61L, request);
+
+        verify(questionMapper, times(1)).selectByIdForUpdate(61L);
+        verify(questionMapper, times(1)).updateById(question);
+        verify(questionOptionMapper, times(1)).delete(any());
+        verify(knowledgePointSyncService, times(1)).syncQuestionPoints(61L, "标签");
+    }
+
+    @Test
+    void reviewDraftQuestion_publishFailurePropagatesAndDoesNotReportPublished() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question draft = new Question();
+        draft.setId(59L);
+        draft.setModuleId(2L);
+        draft.setType(1);
+        draft.setDifficulty(2);
+        draft.setStem("题干");
+        draft.setStatus(2);
+        draft.setTags("并发");
+        when(questionMapper.selectById(59L)).thenReturn(draft);
+        QuestionModule module = new QuestionModule();
+        module.setId(2L);
+        module.setName("并发");
+        when(questionModuleMapper.selectById(2L)).thenReturn(module);
+        when(questionOptionMapper.selectList(any())).thenReturn(List.of());
+        ZhipuService.ReviewResult result = new ZhipuService.ReviewResult();
+        result.setCorrect(true);
+        result.setConfidence(9);
+        when(zhipuService.reviewQuestion(any())).thenReturn(result);
+        doAnswer(inv -> {
+            throw new RuntimeException("知识点关系写入失败");
+        }).when(knowledgePointSyncService).syncQuestionPoints(59L, "并发");
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> adminService.reviewDraftQuestion(1L, 59L));
+
+        assertEquals("知识点关系写入失败", ex.getMessage());
+        verify(questionMapper, times(1)).publishDraftConditional(59L);
+    }
+
+    @Test
+    void questionPublishService_publishDraftIsTransactional() throws Exception {
+        var method = QuestionPublishService.class.getMethod("publishDraft", Long.class);
+        assertNotNull(method.getAnnotation(org.springframework.transaction.annotation.Transactional.class));
+    }
+
+    @Test
+    void updateQuestionStatus_enableSyncsKnowledgePoints() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(admin);
+        Question question = new Question();
+        question.setId(58L);
+        question.setStatus(1);
+        question.setTags("MySQL");
+        when(questionMapper.selectById(58L)).thenReturn(question);
+        when(questionMapper.updateById(any(Question.class))).thenReturn(1);
+
+        adminService.updateQuestionStatus(1L, 58L, 0);
+
+        verify(knowledgePointSyncService, times(1)).syncQuestionPoints(58L, "MySQL");
     }
 
     @Test
     void register_admin_success() {
+        User requester = new User();
+        requester.setId(1L);
+        requester.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(requester);
         RegisterRequest request = new RegisterRequest();
         request.setUsername("admin1");
         request.setEmail("admin1@example.com");
@@ -97,9 +319,80 @@ class AdminServiceTest {
             return 1;
         }).when(userMapper).insert(any(User.class));
 
-        Long userId = adminService.registerAdmin(request);
+        Long userId = adminService.registerAdmin(1L, request);
 
         assertEquals(11L, userId);
+    }
+
+    @Test
+    void register_admin_forbidden_when_requester_not_admin() {
+        User requester = new User();
+        requester.setId(2L);
+        requester.setRole("USER");
+        when(userMapper.selectById(2L)).thenReturn(requester);
+        RegisterRequest request = new RegisterRequest();
+        request.setUsername("evil-admin");
+        request.setEmail("evil-admin@example.com");
+        request.setPassword("12345678");
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> adminService.registerAdmin(2L, request));
+
+        assertEquals(403, ex.getCode());
+        verify(userMapper, never()).insert(any(User.class));
+    }
+
+    @Test
+    void register_admin_unauthenticated_when_requester_null() {
+        RegisterRequest request = new RegisterRequest();
+        request.setUsername("anon-admin");
+        request.setEmail("anon-admin@example.com");
+        request.setPassword("12345678");
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> adminService.registerAdmin(null, request));
+
+        assertEquals(401, ex.getCode());
+        verify(userMapper, never()).insert(any(User.class));
+    }
+
+    @Test
+    void analytics_summary_forbidden_when_requester_not_admin() {
+        User requester = new User();
+        requester.setId(2L);
+        requester.setRole("USER");
+        when(userMapper.selectById(2L)).thenReturn(requester);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> adminService.analyticsSummary(2L, 7));
+
+        assertEquals(403, ex.getCode());
+        verify(analyticsService, never()).summary(any());
+    }
+
+    @Test
+    void analytics_summary_unauthenticated_when_requester_null() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> adminService.analyticsSummary(null, 7));
+
+        assertEquals(401, ex.getCode());
+        verify(analyticsService, never()).summary(any());
+    }
+
+    @Test
+    void analytics_summary_success_for_admin() {
+        User requester = new User();
+        requester.setId(1L);
+        requester.setRole("ADMIN");
+        when(userMapper.selectById(1L)).thenReturn(requester);
+        AnalyticsSummaryResponse expected = new AnalyticsSummaryResponse();
+        expected.setRangeDays(7);
+        when(analyticsService.summary(7)).thenReturn(expected);
+
+        AnalyticsSummaryResponse actual = adminService.analyticsSummary(1L, 7);
+
+        assertEquals(7, actual.getRangeDays());
+        verify(analyticsService, times(1)).summary(7);
     }
 
     @Test

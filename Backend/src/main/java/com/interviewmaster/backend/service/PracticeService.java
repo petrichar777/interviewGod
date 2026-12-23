@@ -995,6 +995,7 @@ public class PracticeService {
                 .in(Question::getId, mistakeIds)
                 .eq(Question::getStatus, 0)
                 .in(Question::getType, 1, 2, 3)
+                .apply("EXISTS (SELECT 1 FROM im_question_module m WHERE m.id = im_question.module_id AND m.status = 0)")
                 .orderByAsc(Question::getId));
     }
 
@@ -1021,6 +1022,9 @@ public class PracticeService {
         }
         List<Long> dbIds = mistakeMapper.selectQuestionIdsByUserId(userId);
         if (dbIds == null || dbIds.isEmpty()) {
+            if (!mistakeIds.isEmpty()) {
+                invalidateMistakeCache(userId);
+            }
             return Set.of();
         }
         if (mistakeIds.equals(new HashSet<>(dbIds))) return mistakeIds;

@@ -23,6 +23,7 @@ import com.interviewmaster.backend.model.dto.response.AdminQuestionDetailRespons
 import com.interviewmaster.backend.model.dto.response.AdminQuestionListItemResponse;
 import com.interviewmaster.backend.model.dto.response.AdminModuleListItemResponse;
 import com.interviewmaster.backend.model.dto.response.AdminUserListItemResponse;
+import com.interviewmaster.backend.model.dto.response.AnalyticsSummaryResponse;
 import com.interviewmaster.backend.model.dto.response.GenerateQuestionsResponse;
 import com.interviewmaster.backend.model.dto.response.ReviewDraftQuestionResponse;
 import com.interviewmaster.backend.model.dto.response.ReviewDraftQuestionsResponse;
@@ -80,12 +81,21 @@ public class AdminService {
     private final ZhipuService zhipuService;
     private final TransactionTemplate transactionTemplate;
     private final KnowledgePointSyncService knowledgePointSyncService;
+    private final QuestionPublishService questionPublishService;
+    private final AnalyticsService analyticsService;
 
     private final ExecutorService reviewExecutor = Executors.newFixedThreadPool(5);
     private final ConcurrentHashMap<String, BatchReviewState> reviewStates = new ConcurrentHashMap<>();
 
+    /** 管理端核心指标汇总；UIX02-SEC-01：服务层显式管理员校验。 */
+    public AnalyticsSummaryResponse analyticsSummary(Long requesterId, Integer days) {
+        assertAdmin(requesterId);
+        return analyticsService.summary(days);
+    }
+
     @Transactional
-    public Long registerAdmin(RegisterRequest request) {
+    public Long registerAdmin(Long requesterId, RegisterRequest request) {
+        assertAdmin(requesterId);
         String username = request.getUsername() == null ? null : request.getUsername().trim();
         String email = request.getEmail() == null ? null : request.getEmail().trim().toLowerCase();
         if (username == null || username.isBlank()) {
@@ -689,7 +699,8 @@ public class AdminService {
         validateQuestionUpsertRequest(request);
         assertModuleExists(request.getModuleId());
 
-        Question question = questionMapper.selectById(questionId);
+        // Q08：与发布互斥地锁定最新题目行，避免陈旧实体覆盖已发布状态
+        Question question = questionMapper.selectByIdForUpdate(questionId);
         if (question == null) {
             throw new BusinessException("题目不存在");
         }
@@ -734,7 +745,7 @@ public class AdminService {
         if (normalizedStatus == null) {
             throw new BusinessException("参数错误：status 不能为空");
         }
-        Question question = questionMapper.selectById(questionId);
+        Question question = questionMapper.selectByIdForUpdate(questionId);
         if (question == null) {
             throw new BusinessException("题目不存在");
         }
@@ -743,6 +754,10 @@ public class AdminService {
         int updated = questionMapper.updateById(question);
         if (updated != 1) {
             throw new BusinessException(500, "服务器内部错误");
+        }
+        if (normalizedStatus == 0) {
+            // 12-A：启用/发布时按当前 tags 同步知识点关系，兼容历史草稿与旧题
+            knowledgePointSyncService.syncQuestionPoints(question.getId(), question.getTags());
         }
     }
 
@@ -1054,7 +1069,8 @@ public class AdminService {
         }
     }
 
-    private void assertAdmin(Long requesterId) {
+    /** 管理端服务层管理员校验（UIX02-SEC-01 双保险，与 /api/admin/** 拦截器共同生效）。 */
+    public void assertAdmin(Long requesterId) {
         if (requesterId == null) {
             throw new BusinessException(401, "未登录");
         }
@@ -1672,10 +1688,9 @@ public class AdminService {
         response.setIssues(result.getIssues());
 
         if (result.isCorrect() && result.getConfidence() >= 8) {
-            draft.setStatus(0);
-            draft.setUpdatedAt(LocalDateTime.now());
-            questionMapper.updateById(draft);
-            response.setAction("PUBLISHED");
+            // R09：AI 外部调用完成后，把「校验仍为草稿 → 发布 → 同步知识点」放进同一事务
+            boolean published = this.questionPublishService.publishDraft(draft.getId());
+            response.setAction(published ? "PUBLISHED" : "PENDING");
         } else {
             // 11-D：模型判错的草稿不再自动物理删除。
             // 模型只提供意见，题目与选项保留为草稿，交由人工复核，
@@ -1715,16 +1730,11 @@ public class AdminService {
         return sb.toString();
     }
 
-    @Transactional
     public void publishDraftQuestion(Long requesterId, Long questionId) {
         assertAdmin(requesterId);
-        Question question = questionMapper.selectById(questionId);
-        if (question == null || question.getStatus() == null || question.getStatus() != 2) {
+        if (!this.questionPublishService.publishDraft(questionId)) {
             throw new BusinessException("题目不存在或不是草稿状态");
         }
-        question.setStatus(0);
-        question.setUpdatedAt(LocalDateTime.now());
-        questionMapper.updateById(question);
     }
 
     public Map<String, Object> listDraftQuestions(Long requesterId, Integer page, Integer size) {
