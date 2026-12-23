@@ -3,9 +3,9 @@ import type { DashboardTask } from '@/api/modules/dashboard'
 import { taskPath } from '@/utils/dashboard'
 
 /**
- * 今日任务（13-B）：最多 3 项，每项必须显示推荐原因与真实可练数量。
+ * 今日任务（13-B；UIX-01 视觉调整）：最多 3 项，每项必须显示推荐原因与真实可练数量。
  *
- * 无任务时给入门入口，不显示「今日无任务」这类空话。
+ * 无任务时给入门入口，不显示「今日无任务」这类空话；读取失败单独展示重试。
  */
 defineProps<{
   tasks: DashboardTask[]
@@ -13,76 +13,74 @@ defineProps<{
   error: string
 }>()
 
+const emit = defineEmits<{ (e: 'retry'): void }>()
+
 const typeMeta: Record<DashboardTask['type'], { label: string; badge: string }> = {
-  MISTAKE: { label: '重点错题', badge: 'bg-rose-100 text-rose-500' },
-  WEAK_POINT: { label: '薄弱知识点', badge: 'bg-orange-100 text-orange-500' },
-  MODULE: { label: '未完成模块', badge: 'bg-violet-100 text-violet-500' },
+  MISTAKE: { label: '重点错题', badge: 'bg-rose-50 text-rose-700' },
+  WEAK_POINT: { label: '薄弱知识点', badge: 'bg-amber-50 text-amber-800' },
+  MODULE: { label: '未完成模块', badge: 'bg-violet-50 text-violet-700' },
 }
 </script>
 
 <template>
-  <section class="fade-in-up">
-    <div class="mb-5 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <h2 class="text-xl font-extrabold text-gray-900">今天先练这些</h2>
-        <span class="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-500">按真实记录推荐</span>
-        <span class="text-[11px] font-bold text-gray-400">入口可练数不叠加</span>
+  <section class="ui-card-feature">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <h2 class="ui-section-title">今日任务</h2>
+        <p class="ui-section-sub">按真实作答记录推荐 · 入口可练数不叠加</p>
       </div>
       <RouterLink
         to="/app/practice"
-        class="flex items-center gap-1 rounded-full border border-gray-100 bg-white px-4 py-2 text-sm font-bold text-gray-600 shadow-sm transition-all hover:text-rose-500 hover:shadow-md"
+        class="inline-flex min-h-[36px] items-center gap-1 rounded-xl px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 hover:text-rose-800"
       >
-        题库
+        去题库
       </RouterLink>
     </div>
 
-    <div v-if="loading" class="space-y-3">
-      <div v-for="index in 2" :key="`task-skeleton-${index}`" class="h-20 animate-pulse rounded-2xl border border-gray-50 bg-white shadow-card" />
+    <div v-if="loading" class="space-y-2.5" aria-hidden="true">
+      <div v-for="index in 2" :key="`task-skeleton-${index}`" class="ui-skeleton h-[68px]"></div>
     </div>
-    <p v-else-if="error" class="rounded-2xl border border-rose-100 bg-rose-50/60 p-6 text-center text-sm font-bold text-rose-500">
-      {{ error }}
-    </p>
+    <div
+      v-else-if="error"
+      class="ui-error-box flex flex-wrap items-center justify-between gap-3"
+      role="alert"
+    >
+      <span>今日看板加载失败，请稍后重试。</span>
+      <button type="button" class="ui-btn-secondary ui-btn-sm" @click="emit('retry')">重试</button>
+    </div>
     <div
       v-else-if="tasks.length === 0"
-      class="flex flex-col items-center justify-center rounded-3xl border border-gray-50 bg-white p-10 text-center shadow-card"
+      class="ui-empty-box flex flex-col items-center"
     >
-      <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
-        <svg class="h-7 w-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
         </svg>
       </div>
-      <p class="text-sm font-bold text-gray-500">还没有可推荐的内容</p>
-      <p class="mt-1 text-xs text-gray-400">先从题库挑一个模块练几道，系统会按真实作答记录给出下一步</p>
-      <RouterLink
-        to="/app/practice"
-        class="mt-4 rounded-xl bg-rose-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-rose-600"
-      >
-        进入题库
-      </RouterLink>
+      <p class="m-0 text-sm font-extrabold text-gray-700">还没有可推荐的内容</p>
+      <p class="m-0 mt-1 text-xs font-medium text-gray-600">
+        先从题库挑一个模块练几道，系统会按真实作答记录给出下一步
+      </p>
+      <RouterLink to="/app/practice" class="ui-btn-primary ui-btn-sm mt-3">进入题库</RouterLink>
     </div>
-    <div v-else class="space-y-3">
+    <div v-else class="space-y-2.5">
       <article
         v-for="task in tasks"
         :key="`${task.type}-${task.moduleId ?? task.pointId ?? task.title}`"
-        class="hover-card rounded-2xl border border-gray-50 bg-white p-4 shadow-card transition-all"
+        class="ui-card-record flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
-        <div class="flex items-start gap-3">
-          <span class="mt-0.5 rounded-lg px-2 py-0.5 text-[11px] font-extrabold" :class="typeMeta[task.type].badge">
-            {{ typeMeta[task.type].label }}
-          </span>
-          <div class="min-w-0 flex-1">
-            <h3 class="truncate text-base font-extrabold text-gray-900">{{ task.title }}</h3>
-            <p class="mt-1 text-xs font-medium text-gray-400">
-              {{ task.reason }} · 可练 {{ task.availableCount }} 道
-            </p>
+        <div class="min-w-0 flex-1">
+          <div class="mb-1 flex flex-wrap items-center gap-2">
+            <span class="ui-chip" :class="typeMeta[task.type].badge">{{ typeMeta[task.type].label }}</span>
+            <h3 class="m-0 truncate text-sm font-extrabold text-gray-900 sm:text-base">{{ task.title }}</h3>
           </div>
-          <RouterLink
-            :to="taskPath(task)"
-            class="flex-shrink-0 rounded-xl bg-gradient-to-r from-rose-400 to-orange-400 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:from-rose-500 hover:to-orange-500"
-          >
-            {{ task.ctaText }}
-          </RouterLink>
+          <p class="m-0 text-xs font-medium text-gray-600">
+            {{ task.reason }} · 可练 {{ task.availableCount }} 道
+          </p>
         </div>
+        <RouterLink :to="taskPath(task)" class="ui-btn-primary ui-btn-sm shrink-0">
+          {{ task.ctaText }}
+        </RouterLink>
       </article>
     </div>
   </section>

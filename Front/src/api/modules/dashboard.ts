@@ -19,7 +19,10 @@ export type DashboardSummary = {
   interviewCount: number
   totalPracticeTimeMinutes: number
   continuousCheckinDays: number
-  remainingDailyInterviews: number
+  /** 读取额度异常时为 null，不能当作真实剩余次数 */
+  remainingDailyInterviews: number | null
+  /** false 表示每日额度读取失败，需提示恢复而不是展示满额或 0 */
+  interviewQuotaAvailable?: boolean
   maxDailyInterviews: number
   week?: DashboardWeekStats | null
 }
@@ -82,6 +85,11 @@ export type DashboardWeakPoint = {
 export type DashboardModuleProgress = {
   moduleId: number
   moduleName: string
+  /** 所属分类（用于同名模块区分与方向筛选；旧接口可能缺省） */
+  categoryName?: string | null
+  /** 所属学习方向（题库方向） */
+  directionCode?: string | null
+  directionName?: string | null
   availableCount: number
   doneCount: number
   progressPercent: number

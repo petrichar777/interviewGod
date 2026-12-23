@@ -10,6 +10,11 @@ const requests = vi.hoisted(() => ({
   getCheckinHeatmap: vi.fn(),
   checkinToday: vi.fn(),
 }))
+const routeState = vi.hoisted(() => ({
+  path: '/app/dashboard',
+  query: {} as Record<string, string>,
+}))
+vi.mock('vue-router', () => ({ useRoute: () => routeState }))
 vi.mock('@/api/modules/dashboard', () => requests)
 vi.mock('@/api/modules/interview', () => ({ getResumeQuota: async () => ({ totalRemaining: 1 }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ displayName: '测试账号' }) }))
@@ -23,9 +28,37 @@ function mountPage() {
 describe('首页周数据读取', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    routeState.path = '/app/dashboard'
+    routeState.query = {}
     requests.getDashboardToday.mockRejectedValue(new Error('今日看板请求失败'))
     requests.getDashboardSummary.mockRejectedValue(new Error('摘要请求失败'))
     requests.getCheckinHeatmap.mockResolvedValue({ checkedDays: [] })
+  })
+
+  it('学习概览视图复用同一批请求，不重复调用接口', async () => {
+    routeState.query = { view: 'overview' }
+    requests.getDashboardSummary.mockResolvedValue({
+      ...summaryOf(8),
+      totalPracticeCount: 2,
+      remainingDailyInterviews: 2,
+      interviewQuotaAvailable: true,
+      maxDailyInterviews: 6,
+      interviewCount: 1,
+      totalPracticeTimeMinutes: 30,
+    })
+    requests.getDashboardToday.mockResolvedValue(todayOf(1))
+    requests.getCheckinHeatmap.mockResolvedValue({ month: '2026-12', checkedDays: [1, 2, 3], continuousDays: 8 })
+    const page = mountPage()
+    await flushPromises()
+    expect(page.text()).toContain('学习概览')
+    expect(page.text()).toContain('累计刷题时长')
+    expect(page.text()).toContain('模块进度')
+    expect(page.text()).toContain('本月已打卡 3 天')
+    expect(page.text()).toContain('暂无薄弱知识点')
+    expect(requests.getDashboardSummary).toHaveBeenCalledTimes(1)
+    expect(requests.getDashboardToday).toHaveBeenCalledTimes(1)
+    expect(requests.getCheckinHeatmap).toHaveBeenCalledTimes(1)
+    page.unmount()
   })
 
   it('热力图尚在加载时也能显示周数据的双来源错误', async () => {
@@ -55,6 +88,67 @@ describe('首页周数据读取', () => {
     } })
     await flushPromises()
     expect(card.text()).toContain('0%')
+    page.unmount()
+  })
+
+  it('R10：额度读取失败时提示重试，不展示为 0 次或满额', async () => {
+    requests.getDashboardSummary.mockResolvedValue({
+      ...summaryOf(0),
+      remainingDailyInterviews: null,
+      interviewQuotaAvailable: false,
+      maxDailyInterviews: 6,
+      interviewCount: 0,
+      totalPracticeTimeMinutes: 0,
+    })
+    requests.getDashboardToday.mockResolvedValue(todayOf(0))
+    const page = mountPage()
+    await flushPromises()
+
+    expect(page.text()).toContain('面试额度读取失败')
+    expect(page.text()).not.toContain('今日面试次数已用完')
+
+    const retry = page.findAll('button').find((item) => item.text().includes('点击重试'))
+    await retry!.trigger('click')
+    await flushPromises()
+    expect(requests.getDashboardSummary).toHaveBeenCalledTimes(2)
+    page.unmount()
+  })
+
+  it('UI-03：今日面试剩余与累计完成场次分开表述，不再混写为今日已完成', async () => {
+    requests.getDashboardSummary.mockResolvedValue({
+      ...summaryOf(4),
+      remainingDailyInterviews: 4,
+      interviewQuotaAvailable: true,
+      maxDailyInterviews: 6,
+      interviewCount: 30,
+      totalPracticeTimeMinutes: 0,
+    })
+    requests.getDashboardToday.mockResolvedValue(todayOf(0))
+    const page = mountPage()
+    await flushPromises()
+
+    expect(page.text()).toContain('今日剩余 4 / 6 次')
+    expect(page.text()).toContain('累计完成 30 场')
+    expect(page.text()).not.toContain('今日面试额度')
+    expect(page.text()).not.toContain('已完成 30 场')
+    page.unmount()
+  })
+
+  it('R10：额度读取成功且剩余为 0 时才提示已用完', async () => {
+    requests.getDashboardSummary.mockResolvedValue({
+      ...summaryOf(0),
+      remainingDailyInterviews: 0,
+      interviewQuotaAvailable: true,
+      maxDailyInterviews: 6,
+      interviewCount: 1,
+      totalPracticeTimeMinutes: 0,
+    })
+    requests.getDashboardToday.mockResolvedValue(todayOf(0))
+    const page = mountPage()
+    await flushPromises()
+
+    expect(page.text()).toContain('今日面试次数已用完')
+    expect(page.text()).not.toContain('面试额度读取失败')
     page.unmount()
   })
 })
@@ -93,6 +187,8 @@ async function clickCheckin(page: ReturnType<typeof mountPage>) {
 describe('首页周数据并发顺序', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    routeState.path = '/app/dashboard'
+    routeState.query = {}
     requests.getDashboardToday.mockRejectedValue(new Error('今日看板请求失败'))
     requests.getDashboardSummary.mockRejectedValue(new Error('摘要请求失败'))
     requests.getCheckinHeatmap.mockResolvedValue({ checkedDays: [] })
