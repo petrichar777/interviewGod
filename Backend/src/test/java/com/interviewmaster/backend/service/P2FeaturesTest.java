@@ -102,7 +102,7 @@ class P2FeaturesTest {
                 deepSeekService, objectMapper, redisUtil, checkinService, userMapper, resumeOptimizationMapper,
                 applicationContext, TestFeatureProperties.allEnabled());
         // 纯函数测试不需要真实 WebClient 与 Redis（usage 统计不会被触发）
-        realDeepSeekService = new DeepSeekService((WebClient) null, objectMapper, new AiUsageService(null));
+        realDeepSeekService = new DeepSeekService(null, null, objectMapper, new AiUsageService(null));
         analyticsService = new AnalyticsService(analyticsEventMapper, interviewSessionMapper, new AiUsageService(null), objectMapper);
     }
 

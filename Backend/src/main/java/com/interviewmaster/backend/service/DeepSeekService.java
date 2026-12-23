@@ -10,6 +10,12 @@ import com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse;
 import com.interviewmaster.backend.model.dto.response.InterviewBrief;
 import com.interviewmaster.backend.model.dto.response.PrecheckQuestion;
 import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResponse;
+import com.interviewmaster.backend.service.ai.AiModelConfigResolver;
+import com.interviewmaster.backend.service.ai.AiModelSnapshot;
+import com.interviewmaster.backend.service.ai.AiModelTransport;
+import com.interviewmaster.backend.service.ai.AiPurpose;
+import com.interviewmaster.backend.service.ai.AiUpstreamException;
+import com.interviewmaster.backend.service.ai.LegacyAiEndpoint;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,20 +26,18 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class DeepSeekService {
 
-    private final WebClient webClient;
+    private final AiModelTransport aiModelTransport;
+
+    private final AiModelConfigResolver aiModelConfigResolver;
+
     private final ObjectMapper objectMapper;
     /** T-19：模型用量旁路统计，写入失败不影响面试主流程 */
     private final AiUsageService aiUsageService;
@@ -53,8 +57,13 @@ public class DeepSeekService {
     @Value("${deepseek.request-retry:1}")
     private int deepSeekRequestRetry;
 
+    /** 当前实际生效的模型名（可能来自后台绑定），仅用于日志 */
     public String getModelName() {
-        return deepSeekModel;
+        try {
+            return resolveSnapshot(AiPurpose.INTERVIEW).getModelId();
+        } catch (RuntimeException ex) {
+            return deepSeekModel;
+        }
     }
 
     /**
@@ -329,31 +338,24 @@ public class DeepSeekService {
     }
 
     public Flux<String> streamRawCompletion(String systemPrompt, String userPrompt, double temperature) {
-        if (deepSeekApiKey == null || deepSeekApiKey.isBlank()) {
-            return Flux.error(new BusinessException(500, "DeepSeek API Key 未配置"));
+        AiModelSnapshot snapshot = resolveSnapshot(AiPurpose.INTERVIEW);
+        if (snapshot.getApiKey() == null || snapshot.getApiKey().isBlank()) {
+            return Flux.error(new BusinessException(500, snapshot.getProviderLabel() + " API Key 未配置"));
         }
         // 流式响应不带 usage，按字符估算兜底（T-19）；取消订阅（用户断开）也要记，否则会漏掉最长的一次调用
         long promptChars = charLength(systemPrompt) + charLength(userPrompt);
         java.util.concurrent.atomic.AtomicLong outputChars = new java.util.concurrent.atomic.AtomicLong();
+        java.util.concurrent.atomic.AtomicLong chunkCount = new java.util.concurrent.atomic.AtomicLong();
         Map<String, Object> payload = new HashMap<>();
-        payload.put("model", deepSeekModel);
+        payload.put("model", snapshot.getModelId());
         payload.put("temperature", temperature);
         payload.put("stream", true);
         payload.put("messages", List.of(
                 Map.of("role", "system", "content", systemPrompt),
                 Map.of("role", "user", "content", userPrompt)
         ));
-        return webClient.post()
-                .uri(deepSeekBaseUrl + "/chat/completions")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + deepSeekApiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.TEXT_EVENT_STREAM)
-                .bodyValue(payload)
-                .retrieve()
-                .bodyToFlux(String.class)
-                .timeout(Duration.ofSeconds(30))
+        return aiModelTransport.streamCompletion(snapshot, payload, Duration.ofSeconds(30))
                 .flatMap(this::splitSseLines)
-                .doOnNext(line -> log.info("DeepSeek raw SSE line: {}", line))
                 .filter(line -> !line.isBlank() && !line.startsWith(":"))
                 .map(line -> {
                     String trimmed = line.trim();
@@ -363,9 +365,19 @@ public class DeepSeekService {
                     return trimmed;
                 })
                 .filter(line -> !line.isBlank())
-                .doOnNext(line -> outputChars.addAndGet(extractDeltaChars(line)))
-                .doFinally(signal -> aiUsageService.recordEstimated(
-                        AiUsageService.SCOPE_INTERVIEW, promptChars, outputChars.get()));
+                .doOnNext(line -> {
+                    chunkCount.incrementAndGet();
+                    outputChars.addAndGet(extractDeltaChars(line));
+                })
+                .doFinally(signal -> {
+                    // 只记录元数据：不再打印原始 SSE 正文
+                    log.debug("AI 流式结束。model={}, chunks={}, outputChars={}, signal={}",
+                            snapshot.getModelId(), chunkCount.get(), outputChars.get(), signal);
+                    if (snapshot.getPurpose() != null && snapshot.getPurpose().getUsageScope() != null) {
+                        aiUsageService.recordEstimated(
+                                snapshot.getPurpose().getUsageScope(), promptChars, outputChars.get());
+                    }
+                });
     }
 
     /** 流式分片里真正的正文字符数，用于估算 completion token */
@@ -589,7 +601,8 @@ public class DeepSeekService {
             }
             userPrompt.append("\n\n请输出 JSON。");
 
-            Map<String, Object> payload = chatJson(systemPrompt, userPrompt.toString(), 0.6);
+            Map<String, Object> payload = chatJson(systemPrompt, userPrompt.toString(), 0.6,
+                    AiPurpose.INTERVIEW_REPORT);
             Object questionsObj = payload.get("questions");
             if (!(questionsObj instanceof List<?> rawList)) {
                 return fallback;
@@ -639,7 +652,8 @@ public class DeepSeekService {
     public Map<String, Object> generateReverseFeedback(String question) {
         return chatJson("你是面试教练，仅评价候选人反问的具体性、岗位关联和信息价值。"
                 + "不回答公司事实，不生成薪酬或内部数据。只输出JSON：{\"quality\":\"good|fair|weak\",\"comment\":\"一句建议\"}。"
-                + "这项点评不计入总分。", "候选人反问：" + truncateForPrompt(question, 1000), 0.3);
+                + "这项点评不计入总分。", "候选人反问：" + truncateForPrompt(question, 1000), 0.3,
+                AiPurpose.INTERVIEW_REPORT);
     }
 
     /** 反问评价规则（T-13）：单独成项，不进维度评分 */
@@ -663,7 +677,7 @@ public class DeepSeekService {
         String systemPrompt = "只输出JSON：{\"keyPoints\":[\"结论\",\"依据\",\"边界\"],\"content\":\"参考表达\"}。"
                 + "正文60-120字；依据只用输入事实，不编造数字经历公司信息，不给投资医疗法律结论。";
         context = limitUtf8(context, Math.max(0, 480 - systemPrompt.getBytes(java.nio.charset.StandardCharsets.UTF_8).length));
-        Map<String, Object> payload = chatJson(systemPrompt, context, 0.6);
+        Map<String, Object> payload = chatJson(systemPrompt, context, 0.6, AiPurpose.INTERVIEW_REPORT);
         SampleAnswer result = new SampleAnswer();
         result.setKeyPoints(parseStringList(payload.get("keyPoints")));
         result.setContent(asString(payload.get("content")));
@@ -714,90 +728,95 @@ public class DeepSeekService {
     }
 
     private String chat(String systemPrompt, String userPrompt, double temperature) {
-        return chat(systemPrompt, userPrompt, temperature, resolveTimeoutMs());
+        return chat(systemPrompt, userPrompt, temperature, resolveTimeoutMs(), AiPurpose.INTERVIEW);
     }
 
     /**
      * 带独立超时的模型调用：预检要求 8 秒内返回（NFR-01），不能复用全局 120 秒超时。
      */
     private String chat(String systemPrompt, String userPrompt, double temperature, long timeoutMs) {
-        return chat(systemPrompt, userPrompt, temperature, timeoutMs, AiUsageService.SCOPE_INTERVIEW);
+        return chat(systemPrompt, userPrompt, temperature, timeoutMs, AiPurpose.INTERVIEW);
     }
 
     /**
-     * @param scope 用量归属（T-19）：面试 / 简历 / 题库，看板按 scope 分开统计，
-     *              避免简历优化的消耗混进「单场面试 token」里。
+     * @param purpose 业务用途（M07-AI-01）。显式传入，不按 usage scope 反推——
+     *                报告也计入面试统计，按 scope 猜会把报告打到对话渠道。
      */
-    private String chat(String systemPrompt, String userPrompt, double temperature, long timeoutMs, String scope) {
-        if (deepSeekApiKey == null || deepSeekApiKey.isBlank()) {
-            throw new BusinessException(500, "DeepSeek API Key 未配置");
+    private String chat(String systemPrompt, String userPrompt, double temperature, long timeoutMs,
+                        AiPurpose purpose) {
+        AiModelSnapshot snapshot = resolveSnapshot(purpose);
+        if (snapshot.getApiKey() == null || snapshot.getApiKey().isBlank()) {
+            throw new BusinessException(500, snapshot.getProviderLabel() + " API Key 未配置");
         }
         Map<String, Object> payload = new HashMap<>();
-        payload.put("model", deepSeekModel);
+        payload.put("model", snapshot.getModelId());
         payload.put("temperature", temperature);
-        payload.put("max_tokens", 8192);
+        boolean resumeRequest = AiPurpose.RESUME == purpose;
+        // 简历用途的输出预算固定 32768，不因换渠道或通过探测而降低
+        payload.put("max_tokens", resumeRequest ? 32768 : 8192);
+        if (resumeRequest) {
+            payload.put("response_format", Map.of("type", "json_object"));
+        }
         payload.put("messages", List.of(
                 Map.of("role", "system", "content", systemPrompt),
                 Map.of("role", "user", "content", userPrompt)
         ));
-        Map<String, Object> response = executeChatRequest(payload, timeoutMs);
+        long startedNanos = System.nanoTime();
+        Map<String, Object> response = executeChatRequest(payload, timeoutMs, snapshot);
         if (response == null) {
-            throw new BusinessException(500, "DeepSeek 响应为空");
+            throw new BusinessException(500, snapshot.getProviderLabel() + " 响应为空");
         }
-        recordUsage(response, scope);
+        recordUsage(response, purpose);
         Object choicesObj = response.get("choices");
         if (!(choicesObj instanceof List<?> choices) || choices.isEmpty()) {
-            throw new BusinessException(500, "DeepSeek 响应格式错误");
+            throw new BusinessException(500, snapshot.getProviderLabel() + " 响应格式错误");
         }
         Object firstObj = choices.get(0);
         if (!(firstObj instanceof Map<?, ?> firstChoice)) {
-            throw new BusinessException(500, "DeepSeek 响应格式错误");
+            throw new BusinessException(500, snapshot.getProviderLabel() + " 响应格式错误");
         }
         Object messageObj = firstChoice.get("message");
         if (!(messageObj instanceof Map<?, ?> message)) {
-            throw new BusinessException(500, "DeepSeek 响应格式错误");
+            throw new BusinessException(500, snapshot.getProviderLabel() + " 响应格式错误");
         }
         Object contentObj = message.get("content");
         String content = (contentObj != null && !contentObj.toString().isBlank())
                 ? contentObj.toString().trim() : null;
+        if (resumeRequest) {
+            Object rawReason = firstChoice.get("finish_reason");
+            String reason = rawReason == null ? "unknown" : rawReason.toString();
+            if (!List.of("stop", "length", "content_filter", "unknown").contains(reason)) {
+                reason = "other";
+            }
+            log.info("Resume model response: finishReason={}, contentChars={}, durationMs={}, model={}",
+                    reason, content == null ? 0 : content.length(),
+                    (System.nanoTime() - startedNanos) / 1_000_000L, snapshot.getModelId());
+            if ("length".equals(reason)) {
+                throw new BusinessException(500, "简历分析内容过长，生成结果被截断，请精简简历或岗位描述后重试");
+            }
+        }
         // Never fall back to reasoning_content — it is the model's internal
         // chain-of-thought and must not leak into interview-facing responses.
         if (content == null) {
-            throw new BusinessException(500, "DeepSeek 返回内容为空");
+            throw new BusinessException(500, snapshot.getProviderLabel() + " 返回内容为空");
         }
         return content.trim();
     }
 
-    // .block() 在 Spring MVC (Tomcat Servlet) 线程中调用是安全的，
-    // 不会阻塞 Netty 事件循环——本项目不使用 WebFlux 作为 Web 容器。
-    private Map<String, Object> executeChatRequest(Map<String, Object> payload) {
-        return executeChatRequest(payload, resolveTimeoutMs());
-    }
-
-    private Map<String, Object> executeChatRequest(Map<String, Object> payload, long timeoutMs) {
-        Exception lastException = null;
-        int retry = Math.max(0, deepSeekRequestRetry);
-        for (int attempt = 0; attempt <= retry; attempt++) {
-            try {
-                Mono<Map<String, Object>> request = webClient.post()
-                        .uri(deepSeekBaseUrl + "/chat/completions")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + deepSeekApiKey)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(payload)
-                        .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-                        .timeout(Duration.ofMillis(timeoutMs > 0 ? timeoutMs : resolveTimeoutMs()));
-                Map<String, Object> response = request.block();
-                if (response != null) {
-                    return response;
-                }
-                lastException = new BusinessException(500, "DeepSeek 响应为空");
-            } catch (Exception ex) {
-                lastException = ex;
-            }
+    private Map<String, Object> executeChatRequest(Map<String, Object> payload, long timeoutMs,
+                                                   AiModelSnapshot snapshot) {
+        long effectiveTimeout = timeoutMs > 0 ? timeoutMs : resolveTimeoutMs();
+        try {
+            return aiModelTransport.chatCompletion(snapshot, payload, effectiveTimeout);
+        } catch (AiUpstreamException ex) {
+            String message = AiUpstreamException.TIMEOUT.equals(ex.getErrorCode())
+                    ? snapshot.getProviderLabel() + " 请求超时"
+                    : snapshot.getProviderLabel() + " 请求失败：" + ex.getMessage();
+            throw new BusinessException(500, message);
+        } catch (Exception ex) {
+            log.warn("AI 请求异常。model={}, errorClass={}", snapshot.getModelId(), ex.getClass().getName());
+            throw new BusinessException(500, defaultErrorMessage(ex, snapshot.getProviderLabel()));
         }
-        String message = lastException == null ? "DeepSeek 请求失败" : defaultErrorMessage(lastException);
-        throw new BusinessException(500, message);
     }
 
     private long resolveTimeoutMs() {
@@ -808,10 +827,27 @@ public class DeepSeekService {
     }
 
     /**
+     * 解析本次调用的不可变快照：后台未绑定或开关关闭时回落到环境配置。
+     */
+    private AiModelSnapshot resolveSnapshot(AiPurpose purpose) {
+        LegacyAiEndpoint legacy = new LegacyAiEndpoint("DeepSeek", deepSeekBaseUrl, deepSeekApiKey, deepSeekModel,
+                resolveTimeoutMs(), Math.max(0, deepSeekRequestRetry), Boolean.TRUE, Boolean.FALSE, 8192);
+        if (aiModelConfigResolver == null) {
+            return AiModelSnapshot.legacy(purpose, legacy);
+        }
+        AiModelSnapshot snapshot = aiModelConfigResolver.resolve(purpose, legacy);
+        return snapshot == null ? AiModelSnapshot.legacy(purpose, legacy) : snapshot;
+    }
+
+    /**
      * 从响应里取 usage 记账（T-19）。缺字段或格式异常一律忽略——
      * 统计是旁路，绝不能因为模型少返一个字段就让面试报错。
      */
-    private void recordUsage(Map<String, Object> response, String scope) {
+    private void recordUsage(Map<String, Object> response, AiPurpose purpose) {
+        String scope = purpose.getUsageScope();
+        if (scope == null) {
+            return;
+        }
         try {
             Object usageObj = response.get("usage");
             if (!(usageObj instanceof Map<?, ?> usage)) {
@@ -819,7 +855,7 @@ public class DeepSeekService {
             }
             aiUsageService.record(scope, asLong(usage.get("prompt_tokens")), asLong(usage.get("completion_tokens")));
         } catch (Exception ex) {
-            log.debug("Failed to read DeepSeek usage. scope={}, reason={}", scope, ex.getMessage());
+            log.debug("Failed to read AI usage. scope={}, reason={}", scope, ex.getMessage());
         }
     }
 
@@ -837,16 +873,17 @@ public class DeepSeekService {
         }
     }
 
-    private String defaultErrorMessage(Exception ex) {
+    private String defaultErrorMessage(Exception ex, String label) {
         String text = ex.getMessage();
+        String prefix = label == null || label.isBlank() ? "AI" : label;
         if (text == null || text.isBlank()) {
-            return "DeepSeek 请求失败";
+            return prefix + " 请求失败";
         }
         String lower = text.toLowerCase(Locale.ROOT);
         if (lower.contains("timeout")) {
-            return "DeepSeek 请求超时";
+            return prefix + " 请求超时";
         }
-        return "DeepSeek 请求失败：" + text;
+        return prefix + " 请求失败：" + text;
     }
 
     /**
@@ -928,17 +965,27 @@ public class DeepSeekService {
      * 避免整场面试的点评、清单或评估直接失败。
      */
     private Map<String, Object> chatJson(String systemPrompt, String userPrompt, double temperature) {
+        return chatJson(systemPrompt, userPrompt, temperature, AiPurpose.INTERVIEW);
+    }
+
+    private Map<String, Object> chatJson(String systemPrompt, String userPrompt, double temperature,
+                                         AiPurpose purpose) {
         Exception lastError = null;
         for (int attempt = 0; attempt < 2; attempt++) {
             String system = attempt == 0
                     ? systemPrompt
                     : systemPrompt + "\n再次强调：只输出一个合法的 JSON 对象，不要任何解释文字、不要代码围栏。";
-            String content = chat(system, userPrompt, attempt == 0 ? temperature : Math.max(0.1, temperature - 0.2));
+            String content = chat(system, userPrompt, attempt == 0 ? temperature : Math.max(0.1, temperature - 0.2),
+                    resolveTimeoutMs(), purpose);
             try {
-                return parseJsonContent(content);
+                Map<String, Object> parsed = parseJsonContent(content);
+                if (parsed == null || (AiPurpose.RESUME == purpose && parsed.isEmpty())) {
+                    throw new BusinessException(500, "AI 返回 JSON 解析失败");
+                }
+                return parsed;
             } catch (Exception ex) {
                 lastError = ex;
-                log.warn("DeepSeek JSON parse failed, attempt={}, reason={}", attempt + 1, ex.getMessage());
+                log.warn("AI JSON parse failed, attempt={}, reason={}", attempt + 1, ex.getMessage());
             }
         }
         if (lastError instanceof BusinessException businessException) {
@@ -1158,7 +1205,7 @@ public class DeepSeekService {
             systemPrompt = systemPrompt + REVERSE_QA_RULE;
             userPrompt = userPrompt + "\n\n候选人最后的反问：" + safe(reverseQuestion);
         }
-        Map<String, Object> payload = chatJson(systemPrompt, userPrompt, 0.5);
+        Map<String, Object> payload = chatJson(systemPrompt, userPrompt, 0.5, AiPurpose.INTERVIEW_REPORT);
         EvaluateInterviewResponse response = new EvaluateInterviewResponse();
         response.setTotalScore(asInteger(payload.get("totalScore")));
         response.setSummary(asString(payload.get("summary")));
@@ -1321,10 +1368,11 @@ public class DeepSeekService {
         if (answer == null) {
             return null;
         }
-        if (deepSeekApiKey == null || deepSeekApiKey.isBlank()) {
-            return null;
-        }
         try {
+            AiModelSnapshot snapshot = resolveSnapshot(AiPurpose.INTERVIEW_REPORT);
+            if (snapshot.getApiKey() == null || snapshot.getApiKey().isBlank()) {
+                return null;
+            }
             String systemPrompt = "你是严格的技术面试评审助手。任务：根据候选人的本轮回答和面试官的点评正文，"
                     + "判定本轮回答的质量等级。判定必须依据语义与证据，不得依据字数、格式或是否分点。\n"
                     + "等级定义：\n"
@@ -1335,7 +1383,7 @@ public class DeepSeekService {
                     + "只输出如下 JSON，不要 Markdown、不要解释：{\"reviewType\":\"POSITIVE\"}";
             String userPrompt = "候选人本轮回答：\n" + trimToLength(answer, 2000)
                     + "\n\n面试官点评正文：\n" + trimToLength(review == null ? "（无）" : review, 2000);
-            String content = chat(systemPrompt, userPrompt, 0.0);
+            String content = chat(systemPrompt, userPrompt, 0.0, resolveTimeoutMs(), AiPurpose.INTERVIEW_REPORT);
             Map<String, Object> json = parseJsonContent(content);
             String raw = asString(json.get("reviewType"));
             if (raw == null) {
@@ -1399,16 +1447,16 @@ public class DeepSeekService {
                 + "interviewInsights规则：如果提供了面试历史洞察，"
                 + "结合面试中暴露的弱点，反向推导简历上哪些地方需要优化（输出1-3条字符串）。"
                 + "如果没有面试洞察，输出空数组[]。\n"
-                + "你必须严格输出 JSON，不要 Markdown、不要代码块、不要任何额外文本：\n"
+                + "你必须严格输出 JSON，不要 Markdown、不要代码块、不要任何额外文本。字符串中的换行、引号和反斜杠必须按 JSON 标准转义；数组元素必须符合对应字段类型，不得使用未加引号的省略号，不得照抄示例内容。下面是一个合法 JSON 结构示例：\n"
                 + "{\"overallScore\":72,\"summary\":\"...\",\"dimensions\":[{\"name\":\"完整性\",\"score\":18,\"maxScore\":25,\"comment\":\"...\"},"
                 + "{\"name\":\"关键词匹配\",\"score\":17,\"maxScore\":25,\"comment\":\"...\"},"
                 + "{\"name\":\"结构清晰度\",\"score\":19,\"maxScore\":25,\"comment\":\"...\"},"
                 + "{\"name\":\"表达量化度\",\"score\":18,\"maxScore\":25,\"comment\":\"...\"}],"
                 + "\"jdMatch\":\"...\","
                 + "\"jdRequirements\":[{\"requirement\":\"熟悉 Java 并发\",\"evidence\":\"负责订单系统线程池调优\","
-                + "\"status\":\"已具备\",\"action\":\"补充线程池参数与压测结果\"},...],"
+                + "\"status\":\"已具备\",\"action\":\"补充线程池参数与压测结果\"}],"
                 + "\"sectionAdvice\":[{\"sectionName\":\"项目经历\",\"originalSummary\":\"...\","
-                + "\"originalText\":\"原样摘录的原文\",\"rewrittenText\":\"改写后的完整段落\",\"suggestion\":\"...\"},...],"
+                + "\"originalText\":\"原样摘录的原文\",\"rewrittenText\":\"改写后的完整段落\",\"suggestion\":\"...\"}],"
                 + "\"interviewInsights\":[\"...\"]}";
 
         StringBuilder userPrompt = new StringBuilder();
@@ -1425,8 +1473,7 @@ public class DeepSeekService {
         }
         userPrompt.append("\n\n请严格按照指定JSON格式输出简历优化建议。");
 
-        String content = chat(systemPrompt, userPrompt.toString(), 0.4, resolveTimeoutMs(), AiUsageService.SCOPE_RESUME);
-        Map<String, Object> payload = parseJsonContent(content);
+        Map<String, Object> payload = chatJson(systemPrompt, userPrompt.toString(), 0.4, AiPurpose.RESUME);
 
         ResumeOptimizeResponse response = new ResumeOptimizeResponse();
         response.setOverallScore(asInteger(payload.get("overallScore")));
@@ -1600,7 +1647,7 @@ public class DeepSeekService {
             userPrompt.append("\n指定题型：").append(typeLabel);
         }
         userPrompt.append("\n请生成题目 JSON 数组。");
-        return chat(systemPrompt, userPrompt.toString(), 0.8, resolveTimeoutMs(), AiUsageService.SCOPE_ADMIN);
+        return chat(systemPrompt, userPrompt.toString(), 0.8, resolveTimeoutMs(), AiPurpose.QUESTION_GENERATE);
     }
 
     @Data

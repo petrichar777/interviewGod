@@ -88,6 +88,21 @@ zhipu:
   request-timeout-ms: 120000
   request-retry: 1
 
+# AI 模型管理（M07-AI-01）：后台按业务用途绑定渠道/模型。
+# enabled=false 或未创建任何绑定 = 完全走上面的 deepseek/zhipu 环境配置（迁移前行为）。
+# master-key 只从环境变量注入：Base64(32 字节)，用于渠道密钥的 AES-256-GCM 加解密，
+# 不写进仓库、不打印、不入库；缺失时后台渠道密钥操作会被拒绝，legacy 调用不受影响。
+ai:
+  config:
+    enabled: true
+    master-key: ${AI_CONFIG_MASTER_KEY:}
+    custom-domain-allowlist: ${AI_CUSTOM_DOMAIN_ALLOWLIST:}
+    catalog-cache-seconds: 300
+    catalog-refresh-interval-seconds: 30
+    probe-ttl-minutes: 30
+    request-timeout-ms: 30000
+    probe-max-tokens: 64
+
 # 模拟面试体验升级的开关与灰度（T-03）。
 # rollout-percent 按 userId % 100 稳定分桶，禁止按请求重算；
 # 0 = 行为与上线前完全一致，100 = 全量。生产环境请从 0 开始逐档放量。

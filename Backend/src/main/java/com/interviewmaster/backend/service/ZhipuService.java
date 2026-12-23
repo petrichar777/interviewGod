@@ -1,9 +1,11 @@
 package com.interviewmaster.backend.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.interviewmaster.backend.exception.BusinessException;
+import com.interviewmaster.backend.service.ai.AiModelConfigResolver;
+import com.interviewmaster.backend.service.ai.AiModelSnapshot;
+import com.interviewmaster.backend.service.ai.AiPurpose;
+import com.interviewmaster.backend.service.ai.LegacyAiEndpoint;
 import com.interviewmaster.backend.util.AIClient;
-import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,8 @@ public class ZhipuService {
 
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
+    /** M07-AI-01：题目审核渠道可在后台动态配置，未绑定时继续用环境变量 */
+    private final AiModelConfigResolver aiModelConfigResolver;
 
     @Value("${zhipu.base-url}")
     private String zhipuBaseUrl;
@@ -37,15 +41,9 @@ public class ZhipuService {
     @Value("${zhipu.request-retry:1}")
     private int zhipuRequestRetry;
 
-    private AIClient aiClient;
-
-    @PostConstruct
-    void init() {
-        this.aiClient = new AIClient(webClient, zhipuBaseUrl, zhipuApiKey,
-                zhipuModel, zhipuRequestTimeoutMs, zhipuRequestRetry, objectMapper);
-    }
-
     public ReviewResult reviewQuestion(String questionForReview) {
+        // 每次调用重新解析配置：后台切换用途后无需重启即可生效
+        AIClient aiClient = resolveClient();
         String systemPrompt = "你是一位资深技术面试官和出题审核专家。"
                 + "请审查以下面试题目的质量，判断其是否正确、准确、可用。"
                 + "\n审查维度："
@@ -80,6 +78,24 @@ public class ZhipuService {
             }
         }
         return issues;
+    }
+
+    /**
+     * 每次调用按 QUESTION_REVIEW 用途解析配置：后台未绑定即为环境配置，
+     * 已绑定则用后台的 URL/Key/模型，切换后下一次调用立即生效（无需重启）。
+     */
+    private AIClient resolveClient() {
+        long timeoutMs = zhipuRequestTimeoutMs < 1000 ? 1000L : zhipuRequestTimeoutMs;
+        LegacyAiEndpoint legacy = new LegacyAiEndpoint("智谱", zhipuBaseUrl, zhipuApiKey, zhipuModel,
+                timeoutMs, Math.max(0, zhipuRequestRetry), Boolean.FALSE, Boolean.FALSE, null);
+        AiModelSnapshot snapshot = aiModelConfigResolver == null
+                ? AiModelSnapshot.legacy(AiPurpose.QUESTION_REVIEW, legacy)
+                : aiModelConfigResolver.resolve(AiPurpose.QUESTION_REVIEW, legacy);
+        if (snapshot == null) {
+            snapshot = AiModelSnapshot.legacy(AiPurpose.QUESTION_REVIEW, legacy);
+        }
+        return new AIClient(webClient, snapshot.getBaseUrl(), snapshot.getApiKey(), snapshot.getModelId(),
+                snapshot.getTimeoutMs(), snapshot.getRetry(), objectMapper);
     }
 
     private Boolean asBoolean(Object value) {
