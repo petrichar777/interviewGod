@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showErrorToast, showSuccessToast } from '@/utils/toast'
 import AppSelect from '@/components/common/AppSelect.vue'
 import AppLoading from '@/components/common/AppLoading.vue'
 import AppModal from '@/components/common/AppModal.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import UserNavIcon from '@/components/layout/UserNavIcon.vue'
 import {
   getMistakeDetail,
   getMistakeStats,
@@ -18,6 +19,15 @@ import {
   type MistakeMastery,
   type MistakeStudyReasonCode,
 } from '@/api/modules/mistakes'
+
+/**
+ * 错题本（M03；UIX-01 A05）。
+ *
+ * 每张错题卡只有一个主操作「复习这道题」，查看解析 / 学习档案 / 移除收进「更多」菜单，
+ * 移除仍走二次确认；掌握状态与重点/非重点改为明确的分段筛选，排序与模块筛选保留。
+ * 统计读取失败显示「— + 重试提示」，不伪装为 0 天 / 0 题；列表与重练不受统计失败影响。
+ */
+type SelectValue = string | number
 
 const retryCountOptions: { value: SelectValue; label: string }[] = [
   { value: 3, label: '3 题' },
@@ -35,17 +45,17 @@ const sortOptions: { value: SelectValue; label: string }[] = [
   { value: 'difficulty_asc', label: '难度低→高' },
 ]
 
-/** 12-D 学习档案筛选 */
-const masteryFilter = ref<SelectValue | null>(null)
-const starredFilter = ref<SelectValue | null>(null)
-const masteryOptions: { value: SelectValue; label: string }[] = [
-  { value: '', label: '全部掌握状态' },
+/** 12-D 学习档案筛选：掌握状态与重点标记用分段按钮，值对应接口 mastery/starred */
+const masteryFilter = ref<MistakeMastery | null>(null)
+const starredFilter = ref<0 | 1 | null>(null)
+const masteryFilters: { value: MistakeMastery | null; label: string }[] = [
+  { value: null, label: '全部掌握状态' },
   { value: 0, label: '未掌握' },
   { value: 1, label: '复习中' },
   { value: 2, label: '已掌握' },
 ]
-const starredOptions: { value: SelectValue; label: string }[] = [
-  { value: '', label: '全部标记' },
+const starredFilters: { value: 0 | 1 | null; label: string }[] = [
+  { value: null, label: '全部标记' },
   { value: 1, label: '仅重点' },
   { value: 0, label: '非重点' },
 ]
@@ -67,15 +77,13 @@ const studyNote = ref('')
 const studyStarred = ref(false)
 const studyMastery = ref<MistakeMastery>(0)
 
-type MistakeTone = 'rose' | 'orange' | 'emerald'
-type SelectValue = string | number
-
 const router = useRouter()
 const page = ref(1)
 // P-10：原先 pageSize=4 且页码全量渲染，40 道错题就是 10 个页码按钮
 const pageSize = ref(6)
 const selectedModuleId = ref<SelectValue | null>(null)
 const loading = ref(false)
+const retryLoading = ref(false)
 const error = ref('')
 const parseOpen = ref(false)
 const parseLoading = ref(false)
@@ -84,7 +92,8 @@ const resolvedToday = ref(0)
 const weeklyResolved = ref(0)
 const consecutiveReviewDays = ref(0)
 const totalMistakesInStats = ref(0)
-const statsLoading = ref(false)
+const statsLoading = ref(true)
+const statsError = ref(false)
 const parseTarget = ref<MistakeItem | null>(null)
 const parseDetail = ref<MistakeDetail | null>(null)
 const mistakes = ref<MistakeItem[]>([])
@@ -98,6 +107,33 @@ const pagedMistakes = computed(() => mistakes.value)
 const canPrev = computed(() => page.value > 1)
 const canNext = computed(() => page.value < totalPages.value)
 const empty = computed(() => total.value === 0)
+const hasActiveFilter = computed(
+  () => masteryFilter.value !== null || starredFilter.value !== null || typeof filterModuleId.value === 'number',
+)
+
+/* ── 卡片「更多」菜单 ── */
+const openMenuId = ref<number | null>(null)
+
+function toggleMenu(questionId: number) {
+  openMenuId.value = openMenuId.value === questionId ? null : questionId
+}
+
+function closeMenu() {
+  openMenuId.value = null
+}
+
+function onDocumentPointerDown(event: Event) {
+  if (openMenuId.value === null) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('[data-mistake-menu]')) return
+  openMenuId.value = null
+}
+
+function onDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    openMenuId.value = null
+  }
+}
 
 /** P-10：页码折叠为「首页 / … / 当前 ±1 / … / 末页」，最多 7 个按钮 */
 type PageItem = { type: 'page'; num: number } | { type: 'ellipsis'; key: string }
@@ -122,7 +158,7 @@ const visiblePages = computed<PageItem[]>(() => {
 function goPage(target: number) {
   if (target === page.value) return
   page.value = target
-  fetchMistakes()
+  void fetchMistakes()
 }
 const moduleOptions = computed(() => {
   const map = new Map<number, string>()
@@ -139,11 +175,42 @@ const filterModuleId = computed<number | undefined>(() => {
   return typeof selectedModuleId.value === 'number' ? selectedModuleId.value : undefined
 })
 const masteryFilterValue = computed<MistakeMastery | undefined>(() => {
-  return typeof masteryFilter.value === 'number' ? (masteryFilter.value as MistakeMastery) : undefined
+  return masteryFilter.value === null ? undefined : masteryFilter.value
 })
 const starredFilterValue = computed<0 | 1 | undefined>(() => {
-  return typeof starredFilter.value === 'number' ? (starredFilter.value as 0 | 1) : undefined
+  return starredFilter.value === null ? undefined : starredFilter.value
 })
+
+function setMasteryFilter(value: MistakeMastery | null) {
+  if (masteryFilter.value === value) return
+  masteryFilter.value = value
+  page.value = 1
+  closeMenu()
+  void fetchMistakes()
+}
+
+function setStarredFilter(value: 0 | 1 | null) {
+  if (starredFilter.value === value) return
+  starredFilter.value = value
+  page.value = 1
+  closeMenu()
+  void fetchMistakes()
+}
+
+function applyFilterChange() {
+  page.value = 1
+  closeMenu()
+  void fetchMistakes()
+}
+
+function clearFilters() {
+  masteryFilter.value = null
+  starredFilter.value = null
+  selectedModuleId.value = null
+  page.value = 1
+  closeMenu()
+  void fetchMistakes()
+}
 
 async function fetchMistakes() {
   loading.value = true
@@ -228,12 +295,12 @@ function masteryText(mastery?: number) {
 
 function masteryClass(mastery?: number) {
   if (mastery === 2) {
-    return 'bg-emerald-50 text-emerald-600 border-emerald-100'
+    return 'border-emerald-200 bg-emerald-50 text-emerald-700'
   }
   if (mastery === 1) {
-    return 'bg-amber-50 text-amber-600 border-amber-100'
+    return 'border-amber-200 bg-amber-50 text-amber-800'
   }
-  return 'bg-gray-50 text-gray-500 border-gray-200'
+  return 'border-gray-200 bg-gray-50 text-gray-700'
 }
 
 function reasonText(code?: string | null) {
@@ -295,7 +362,9 @@ async function saveStudy() {
   }
 }
 
+/** 卡片主操作：进入错题队列重练当前题 */
 function goRetry(item: MistakeItem) {
+  closeMenu()
   router.push({
     path: `/app/practice/${item.moduleId}`,
     query: {
@@ -306,12 +375,30 @@ function goRetry(item: MistakeItem) {
   })
 }
 
+function handleParseFromMenu(item: MistakeItem) {
+  closeMenu()
+  void openParseModal(item)
+}
+
+function handleStudyFromMenu(item: MistakeItem) {
+  closeMenu()
+  openStudy(item)
+}
+
+function handleRemoveFromMenu(item: MistakeItem) {
+  closeMenu()
+  askRemove(item)
+}
+
+function goPractice() {
+  router.push('/app/practice')
+}
+
 async function startRetry() {
-  if (loading.value) {
+  if (retryLoading.value || loading.value) {
     return
   }
-  loading.value = true
-  error.value = ''
+  retryLoading.value = true
   try {
     const data = await randomMistakes({
       count: typeof retryCount.value === 'number' ? retryCount.value : 10,
@@ -333,23 +420,23 @@ async function startRetry() {
       },
     })
   } catch (err) {
-    error.value = err instanceof Error ? err.message : '随机抽题失败'
+    showErrorToast(err instanceof Error ? err.message : '随机抽题失败，请稍后重试', '随机抽题失败', 'top-right')
   } finally {
-    loading.value = false
+    retryLoading.value = false
   }
 }
 
 function prevPage() {
   if (canPrev.value) {
     page.value -= 1
-    fetchMistakes()
+    void fetchMistakes()
   }
 }
 
 function nextPage() {
   if (canNext.value) {
     page.value += 1
-    fetchMistakes()
+    void fetchMistakes()
   }
 }
 
@@ -363,25 +450,14 @@ function getTypeLabel(type: number) {
   return '单选题'
 }
 
-function getTypeTone(type: number): MistakeTone {
+function getTypeClass(type: number) {
   if (type === 2) {
-    return 'orange'
+    return 'border-orange-200 bg-orange-50 text-orange-800'
   }
   if (type === 3) {
-    return 'emerald'
+    return 'border-emerald-200 bg-emerald-50 text-emerald-700'
   }
-  return 'rose'
-}
-
-function getTypeClass(type: number) {
-  const tone = getTypeTone(type)
-  if (tone === 'orange') {
-    return 'bg-orange-50 text-orange-500 border-orange-100'
-  }
-  if (tone === 'emerald') {
-    return 'bg-emerald-50 text-emerald-500 border-emerald-100'
-  }
-  return 'bg-rose-50 text-rose-500 border-rose-100'
+  return 'border-rose-200 bg-rose-50 text-rose-700'
 }
 
 function formatAnswers(answers: string[]) {
@@ -437,471 +513,512 @@ async function fetchStats() {
     consecutiveReviewDays.value = stats.consecutiveReviewDays
     weeklyResolved.value = stats.weeklyResolved
     totalMistakesInStats.value = stats.totalMistakes
+    statsError.value = false
   } catch {
-    // stats failure is non-blocking, keep default zeros
+    // 统计失败不伪装成 0：保留「—」与失败提示，列表与重练不受影响
+    statsError.value = true
   } finally {
     statsLoading.value = false
   }
 }
 
 onMounted(() => {
-  fetchMistakes()
-  fetchStats()
+  document.addEventListener('pointerdown', onDocumentPointerDown)
+  document.addEventListener('keydown', onDocumentKeydown)
+  void fetchMistakes()
+  void fetchStats()
+})
+
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 </script>
 
 <template>
-  <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-    <div class="fade-in-up relative z-30 mb-8 flex flex-col items-start justify-between gap-4 border-b border-gray-200/50 pb-6 sm:flex-row sm:items-end">
+  <main class="ui-page">
+    <!-- 页头：重练入口 + 题量选择 -->
+    <div class="ui-page-head">
       <div>
-        <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-200 bg-rose-100 text-rose-500 shadow-sm">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-            />
-          </svg>
-        </div>
-        <h1 class="mb-2 text-3xl font-extrabold text-gray-800">错题本</h1>
-        <p class="font-medium text-gray-500">
-          你有 <span class="mx-1 rounded-lg bg-rose-50 px-2 py-0.5 font-extrabold text-rose-500 shadow-sm">{{ total }}</span> 道错题待复习。坚持就是胜利！
+        <h1 class="ui-page-title">错题本</h1>
+        <p class="ui-page-sub">
+          共
+          <span class="mx-1 rounded-lg bg-rose-50 px-2 py-0.5 font-extrabold text-rose-700">{{ total }}</span>
+          道错题待复习 · 每张卡片主操作是「复习这道题」，解析、档案与移除收在「更多」里
         </p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="w-28">
-          <AppSelect v-model="retryCount" :options="retryCountOptions" variant="rose" />
+          <AppSelect
+            v-model="retryCount"
+            :options="retryCountOptions"
+            variant="rose"
+            aria-label="重练题量"
+          />
         </div>
         <button
           type="button"
-          class="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-rose-400 to-orange-400 px-6 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(244,63,94,0.3)] transition-all hover:from-rose-500 hover:to-orange-500 hover:shadow-[0_10px_25px_rgba(244,63,94,0.4)] active:scale-95"
-          :disabled="loading"
+          class="ui-btn-primary"
+          :disabled="retryLoading || loading"
           @click="startRetry"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-            />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          开始错题重练
+          <UserNavIcon name="play" size="sm" />
+          {{ retryLoading ? '抽题中…' : '开始错题重练' }}
         </button>
       </div>
     </div>
 
-    <section class="fade-in-up delay-100 relative z-10 mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div class="rounded-2xl border border-white bg-white/80 p-4 shadow-card backdrop-blur-md">
-        <p class="mb-2 text-xs font-bold text-gray-400">本周重练完成率</p>
-        <p class="text-2xl font-extrabold text-rose-500">{{ weeklyRate }}</p>
+    <!-- 统计卡：读取失败显示「—」与重试，不显示为 0 -->
+    <section class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="错题统计">
+      <div class="ui-card-stat">
+        <p class="m-0 text-xs font-bold text-gray-600">本周重练完成率</p>
+        <div v-if="statsLoading" class="ui-skeleton mt-2 h-7 w-20" aria-hidden="true"></div>
+        <p v-else class="m-0 mt-1 text-2xl font-extrabold text-rose-700">{{ statsError ? '—' : weeklyRate }}</p>
       </div>
-      <div class="rounded-2xl border border-white bg-white/80 p-4 shadow-card backdrop-blur-md">
-        <p class="mb-2 text-xs font-bold text-gray-400">连续复习天数</p>
-        <p class="text-2xl font-extrabold text-emerald-500">{{ consecutiveReviewDays }} 天</p>
+      <div class="ui-card-stat">
+        <p class="m-0 text-xs font-bold text-gray-600">连续复习天数</p>
+        <div v-if="statsLoading" class="ui-skeleton mt-2 h-7 w-16" aria-hidden="true"></div>
+        <p v-else class="m-0 mt-1 text-2xl font-extrabold text-emerald-700">
+          {{ statsError ? '—' : `${consecutiveReviewDays} 天` }}
+        </p>
       </div>
-      <div class="rounded-2xl border border-white bg-white/80 p-4 shadow-card backdrop-blur-md">
-        <p class="mb-2 text-xs font-bold text-gray-400">今日已解决错题</p>
-        <p class="text-2xl font-extrabold text-orange-500">{{ resolvedToday }} 题</p>
+      <div class="ui-card-stat">
+        <p class="m-0 text-xs font-bold text-gray-600">今日已解决错题</p>
+        <div v-if="statsLoading" class="ui-skeleton mt-2 h-7 w-16" aria-hidden="true"></div>
+        <p v-else class="m-0 mt-1 text-2xl font-extrabold text-orange-700">
+          {{ statsError ? '—' : `${resolvedToday} 题` }}
+        </p>
       </div>
     </section>
+    <div
+      v-if="statsError && !statsLoading"
+      class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-800"
+      role="alert"
+    >
+      <span>错题统计读取失败，数值暂以「—」显示，不影响错题列表与重练。</span>
+      <button type="button" class="inline-flex min-h-[36px] items-center rounded-lg px-2 font-extrabold underline underline-offset-2 hover:text-amber-900" @click="fetchStats">
+        重试
+      </button>
+    </div>
 
-    <div class="relative z-30 mb-4 flex flex-wrap justify-end gap-3">
-      <div class="w-32">
-        <AppSelect
-          v-model="masteryFilter"
-          :options="masteryOptions"
-          placeholder="全部掌握状态"
-          variant="rose"
-          @change="page = 1; fetchMistakes()"
-        />
+    <!-- 筛选：掌握状态 / 重点标签为明确分段按钮，排序与模块保留下拉 -->
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <div
+        class="inline-flex flex-wrap gap-0.5 rounded-xl border border-gray-200 bg-white p-1 shadow-card"
+        role="group"
+        aria-label="掌握状态筛选"
+      >
+        <button
+          v-for="opt in masteryFilters"
+          :key="String(opt.value)"
+          type="button"
+          class="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors"
+          :class="
+            masteryFilter === opt.value
+              ? 'bg-rose-50 font-extrabold text-rose-700'
+              : 'text-gray-600 hover:bg-rose-50/60 hover:text-rose-700'
+          "
+          :aria-pressed="masteryFilter === opt.value"
+          @click="setMasteryFilter(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
       </div>
-      <div class="w-28">
-        <AppSelect
-          v-model="starredFilter"
-          :options="starredOptions"
-          placeholder="全部标记"
-          variant="rose"
-          @change="page = 1; fetchMistakes()"
-        />
+      <div
+        class="inline-flex flex-wrap gap-0.5 rounded-xl border border-gray-200 bg-white p-1 shadow-card"
+        role="group"
+        aria-label="重点标记筛选"
+      >
+        <button
+          v-for="opt in starredFilters"
+          :key="String(opt.value)"
+          type="button"
+          class="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors"
+          :class="
+            starredFilter === opt.value
+              ? 'bg-amber-50 font-extrabold text-amber-800'
+              : 'text-gray-600 hover:bg-amber-50/60 hover:text-amber-800'
+          "
+          :aria-pressed="starredFilter === opt.value"
+          @click="setStarredFilter(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
       </div>
-      <div class="w-32">
-        <AppSelect
-          v-model="sortBy"
-          :options="sortOptions"
-          placeholder="最近错题"
-          variant="rose"
-          @change="page = 1; fetchMistakes()"
-        />
-      </div>
-      <div class="w-40">
-        <AppSelect
-          v-model="selectedModuleId"
-          :options="moduleOptions"
-          placeholder="全部模块"
-          variant="rose"
-          @change="page = 1; fetchMistakes()"
-        />
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <div class="w-36">
+          <AppSelect
+            v-model="sortBy"
+            :options="sortOptions"
+            placeholder="最近错题"
+            variant="rose"
+            aria-label="错题排序"
+            @change="applyFilterChange"
+          />
+        </div>
+        <div class="w-40">
+          <AppSelect
+            v-model="selectedModuleId"
+            :options="moduleOptions"
+            placeholder="全部模块"
+            variant="rose"
+            aria-label="按模块筛选错题"
+            @change="applyFilterChange"
+          />
+        </div>
       </div>
     </div>
 
+    <!-- 列表错误 -->
     <div
       v-if="error"
-      class="relative z-10 mb-4 rounded-2xl border border-rose-100 bg-rose-50/80 p-4 text-sm font-bold text-rose-500"
+      class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+      role="alert"
     >
-      {{ error }}
+      <span>{{ error }}</span>
+      <button type="button" class="ui-btn-secondary ui-btn-sm" @click="fetchMistakes">重试</button>
     </div>
 
-    <div
-      v-if="loading"
-      class="relative z-10 mb-4"
-    >
-      <AppLoading :rows="3" text="正在加载错题列表…" />
-    </div>
+    <AppLoading v-if="loading" :rows="3" text="正在加载错题列表…" />
 
-    <div class="relative z-10 space-y-4">
-      <article
-        v-for="(item, index) in pagedMistakes"
-        :key="item.questionId"
-        class="mistake-item fade-in-up group relative flex flex-col justify-between gap-5 overflow-hidden rounded-3xl border border-white bg-white/80 p-5 shadow-raised backdrop-blur-md sm:flex-row sm:items-center sm:p-6"
-        :class="index % 2 === 0 ? 'delay-100' : 'delay-200'"
-      >
-        <div class="absolute bottom-0 left-0 top-0 w-1.5 bg-rose-400 opacity-0 transition-opacity group-hover:opacity-100" />
-        <div class="flex-grow">
-          <div class="mb-3 flex items-center gap-3">
-            <span class="rounded-xl border px-2.5 py-1 text-xs font-bold shadow-sm" :class="getTypeClass(item.type)">
-              {{ getTypeLabel(item.type) }}
-            </span>
-            <span class="flex items-center gap-1 text-xs font-bold text-gray-400">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                />
-              </svg>
-              {{ item.moduleName }}
-            </span>
-          </div>
-          <h3 class="mb-2 line-clamp-2 text-base font-extrabold leading-relaxed text-gray-800">{{ item.stem }}</h3>
-          <p class="flex w-fit items-center gap-1 rounded-xl border border-rose-100 bg-rose-50 px-2 py-1 text-sm font-bold text-rose-500 shadow-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            最近错题时间: {{ formatTime(item.lastWrongAt) }}
-          </p>
-          <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold">
-            <span class="text-gray-400">难度：{{ getDifficultyText(item.difficulty) }}</span>
-            <span class="rounded-lg border px-2 py-0.5" :class="masteryClass(item.mastery)">
-              {{ masteryText(item.mastery) }}
-            </span>
-            <span v-if="item.starred" class="rounded-lg border border-amber-100 bg-amber-50 px-2 py-0.5 text-amber-600">
-              重点
-            </span>
-            <span v-if="reasonText(item.reasonCode)" class="rounded-lg bg-indigo-50 px-2 py-0.5 text-indigo-600">
-              {{ reasonText(item.reasonCode) }}
-            </span>
-            <span v-for="point in item.points || []" :key="point" class="rounded-lg bg-violet-50 px-2 py-0.5 text-violet-600">
-              {{ point }}
-            </span>
-          </div>
-          <p v-if="item.note" class="mt-2 line-clamp-2 text-xs font-bold text-gray-500">笔记：{{ item.note }}</p>
-        </div>
-        <div class="flex flex-shrink-0 gap-2 sm:flex-col">
-          <button
-            type="button"
-            class="w-full rounded-2xl border border-orange-100 bg-orange-50 px-4 py-2 text-sm font-bold text-orange-500 shadow-sm transition-colors hover:bg-orange-100 sm:w-auto"
-            @click="openParseModal(item)"
-          >
-            查看解析
-          </button>
-          <button
-            type="button"
-            class="w-full rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-600 shadow-sm transition-colors hover:bg-indigo-100 sm:w-auto"
-            @click="openStudy(item)"
-          >
-            学习档案
-          </button>
-          <button
-            type="button"
-            class="w-full rounded-2xl border border-rose-100 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-500 shadow-sm transition-colors hover:bg-rose-100 sm:w-auto"
-            @click="goRetry(item)"
-          >
-            错题跟练
-          </button>
-          <!-- P-09 / P-10：破坏性操作改用 red 语义 + 图标，并走二次确认 -->
-          <button
-            type="button"
-            class="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl border border-red-100 bg-white/60 px-4 py-2 text-sm font-bold text-red-500 shadow-sm transition-colors hover:bg-red-50 sm:w-auto"
-            aria-label="从错题本移除该题"
-            @click="askRemove(item)"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-            移除
-          </button>
-        </div>
-      </article>
-    </div>
-
-    <div
-      v-if="empty"
-      class="relative z-10 mt-4 rounded-2xl border border-white bg-white/80 p-6 text-center text-sm font-bold text-gray-500 shadow-card backdrop-blur-sm"
-    >
-      当前没有错题，继续保持，去题库挑战新题吧。
-    </div>
-
-    <div v-if="!empty" class="fade-in-up delay-200 relative z-10 mt-10 flex justify-center">
-      <nav class="flex items-center space-x-2 rounded-2xl border border-white bg-white/80 p-1.5 shadow-card backdrop-blur-sm">
-        <button
-          type="button"
-          class="rounded-xl p-2 transition-colors"
-          :class="canPrev ? 'text-gray-600 hover:bg-rose-50 hover:text-rose-500' : 'cursor-not-allowed text-gray-400'"
-          :disabled="!canPrev"
-          aria-label="上一页"
-          @click="prevPage"
+    <template v-else-if="!error">
+      <div v-if="pagedMistakes.length" class="space-y-3">
+        <article
+          v-for="item in pagedMistakes"
+          :key="item.questionId"
+          class="rounded-card border border-gray-100 bg-white p-4 shadow-card transition-shadow hover:shadow-raised sm:p-5"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <template v-for="item in visiblePages" :key="item.type === 'ellipsis' ? item.key : item.num">
-          <span v-if="item.type === 'ellipsis'" class="px-1 text-sm font-bold text-gray-400">…</span>
-          <button
-            v-else
-            type="button"
-            class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold transition-colors"
-            :class="
-              page === item.num
-                ? 'bg-gradient-to-r from-rose-400 to-orange-400 text-white shadow-[0_4px_10px_rgba(244,63,94,0.3)]'
-                : 'text-gray-600 hover:bg-rose-50 hover:text-rose-500'
-            "
-            :aria-current="page === item.num ? 'page' : undefined"
-            @click="goPage(item.num)"
-          >
-            {{ item.num }}
-          </button>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 flex-1">
+              <div class="mb-2 flex flex-wrap items-center gap-1.5">
+                <span class="ui-chip border" :class="getTypeClass(item.type)">{{ getTypeLabel(item.type) }}</span>
+                <span class="ui-chip bg-gray-100 text-gray-700">{{ item.moduleName }}</span>
+                <span class="ui-chip bg-violet-50 text-violet-700">{{ getDifficultyText(item.difficulty) }}</span>
+                <span class="ui-chip border" :class="masteryClass(item.mastery)">{{ masteryText(item.mastery) }}</span>
+                <span v-if="item.starred" class="ui-chip border border-amber-200 bg-amber-50 text-amber-800">★ 重点</span>
+                <span v-if="reasonText(item.reasonCode)" class="ui-chip bg-sky-50 text-sky-700">
+                  {{ reasonText(item.reasonCode) }}
+                </span>
+              </div>
+              <h3 class="m-0 mb-2 line-clamp-2 text-base font-extrabold leading-relaxed text-gray-900">
+                {{ item.stem }}
+              </h3>
+              <p class="m-0 flex items-center gap-1.5 text-xs font-bold text-gray-600">
+                <UserNavIcon name="clock" size="sm" />
+                最近错题：{{ formatTime(item.lastWrongAt) }}
+              </p>
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span v-for="point in item.points || []" :key="point" class="ui-chip bg-violet-50 text-violet-700">
+                  {{ point }}
+                </span>
+              </div>
+              <p v-if="item.note" class="m-0 mt-2 line-clamp-2 text-xs font-medium text-gray-600">
+                笔记：{{ item.note }}
+              </p>
+            </div>
+
+            <!-- 主操作 + 更多（解析 / 档案 / 移除确认） -->
+            <div class="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+              <button type="button" class="ui-btn-primary ui-btn-sm flex-1 sm:flex-none" @click="goRetry(item)">
+                复习这道题
+              </button>
+              <div class="relative" data-mistake-menu>
+                <button
+                  type="button"
+                  class="ui-btn-secondary ui-btn-sm"
+                  aria-haspopup="menu"
+                  :aria-expanded="openMenuId === item.questionId"
+                  :aria-label="`更多操作：${getTypeLabel(item.type)} · ${item.moduleName}`"
+                  @click="toggleMenu(item.questionId)"
+                >
+                  <UserNavIcon name="more" size="sm" />
+                  更多
+                </button>
+                <div
+                  v-if="openMenuId === item.questionId"
+                  class="ui-menu w-48"
+                  role="menu"
+                  :aria-label="`${item.moduleName} 更多操作`"
+                >
+                  <button type="button" role="menuitem" class="ui-menu-item" @click="handleParseFromMenu(item)">
+                    <UserNavIcon name="book" size="sm" />
+                    查看解析
+                  </button>
+                  <button type="button" role="menuitem" class="ui-menu-item" @click="handleStudyFromMenu(item)">
+                    <UserNavIcon name="folder" size="sm" />
+                    学习档案
+                  </button>
+                  <div class="my-1 h-px bg-gray-100" role="separator"></div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="ui-menu-item text-red-700 hover:bg-red-50 hover:text-red-800"
+                    @click="handleRemoveFromMenu(item)"
+                  >
+                    <UserNavIcon name="trash" size="sm" />
+                    从错题本移除
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 空态：区分「当前没有错题」与「筛选无匹配」 -->
+      <div v-else-if="empty" class="ui-empty-box">
+        <template v-if="hasActiveFilter">
+          <p class="m-0 text-sm font-extrabold text-gray-700">没有符合当前筛选条件的错题</p>
+          <p class="m-0 mt-1 text-xs font-medium text-gray-600">可以清空筛选查看全部错题</p>
+          <button type="button" class="ui-btn-primary ui-btn-sm mt-3" @click="clearFilters">清空筛选</button>
         </template>
-        <button
-          type="button"
-          class="rounded-xl p-2 transition-colors"
-          :class="canNext ? 'text-gray-600 hover:bg-rose-50 hover:text-rose-500' : 'cursor-not-allowed text-gray-400'"
-          :disabled="!canNext"
-          aria-label="下一页"
-          @click="nextPage"
-        >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </nav>
-    </div>
-  </main>
+        <template v-else>
+          <p class="m-0 text-sm font-extrabold text-gray-700">当前没有错题，继续保持</p>
+          <p class="m-0 mt-1 text-xs font-medium text-gray-600">去题库挑战新题，答错的题会自动收录到这里</p>
+          <button type="button" class="ui-btn-primary ui-btn-sm mt-3" @click="goPractice">去题库练习</button>
+        </template>
+      </div>
 
-  <AppModal
-    :open="parseOpen && !!parseTarget"
-    aria-label="题目解析"
-    align="sheet"
-    :z-index="80"
-    panel-class="rounded-t-3xl border border-white bg-white p-6 shadow-overlay sm:mx-auto sm:max-w-[680px] sm:rounded-3xl sm:p-8"
-    @close="closeParseModal"
-  >
+      <!-- 分页 -->
+      <div v-if="!empty && pagedMistakes.length" class="mt-6 flex justify-center">
+        <nav
+          class="flex items-center gap-1 rounded-2xl border border-gray-100 bg-white p-1.5 shadow-card"
+          aria-label="错题分页"
+        >
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            :class="canPrev ? 'text-gray-700 hover:bg-rose-50 hover:text-rose-700' : 'text-gray-500'"
+            :disabled="!canPrev"
+            aria-label="上一页"
+            @click="prevPage"
+          >
+            <UserNavIcon name="chevronLeft" size="sm" />
+          </button>
+          <template v-for="item in visiblePages" :key="item.type === 'ellipsis' ? item.key : item.num">
+            <span v-if="item.type === 'ellipsis'" class="px-1 text-sm font-bold text-gray-600">…</span>
+            <button
+              v-else
+              type="button"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold transition-colors"
+              :class="
+                page === item.num
+                  ? 'bg-gradient-to-r from-rose-600 to-orange-700 text-white'
+                  : 'text-gray-700 hover:bg-rose-50 hover:text-rose-700'
+              "
+              :aria-current="page === item.num ? 'page' : undefined"
+              @click="goPage(item.num)"
+            >
+              {{ item.num }}
+            </button>
+          </template>
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            :class="canNext ? 'text-gray-700 hover:bg-rose-50 hover:text-rose-700' : 'text-gray-500'"
+            :disabled="!canNext"
+            aria-label="下一页"
+            @click="nextPage"
+          >
+            <UserNavIcon name="chevronRight" size="sm" />
+          </button>
+        </nav>
+      </div>
+    </template>
+
+    <!-- 题目解析弹窗（保留原字段与加载/失败重置逻辑） -->
+    <AppModal
+      :open="parseOpen && !!parseTarget"
+      aria-label="题目解析"
+      align="sheet"
+      :z-index="80"
+      panel-class="rounded-t-3xl border border-gray-100 bg-white p-6 shadow-overlay sm:mx-auto sm:max-w-[680px] sm:rounded-3xl sm:p-8"
+      @close="closeParseModal"
+    >
       <div class="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <p class="mb-1 text-xs font-bold text-rose-500">题目解析</p>
-          <h3 class="text-lg font-extrabold text-gray-800">{{ parseDetail?.stem || parseTarget?.stem }}</h3>
+        <div class="min-w-0">
+          <p class="m-0 mb-1 text-xs font-bold text-rose-700">题目解析</p>
+          <h3 class="m-0 text-lg font-extrabold text-gray-900">{{ parseDetail?.stem || parseTarget?.stem }}</h3>
         </div>
         <button
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors hover:bg-rose-50 hover:text-rose-500"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
           aria-label="关闭解析"
           @click="closeParseModal"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <UserNavIcon name="x" size="sm" />
         </button>
       </div>
-      <div v-if="parseLoading" class="rounded-2xl border border-white bg-white/70 p-4">
+      <div v-if="parseLoading" class="rounded-2xl border border-gray-100 bg-white p-4">
         <AppLoading variant="spinner" size="sm" text="正在加载解析…" />
       </div>
-      <div v-else-if="parseError" class="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm font-bold text-rose-500">{{ parseError }}</div>
+      <div
+        v-else-if="parseError"
+        class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+        role="alert"
+      >
+        {{ parseError }}
+      </div>
       <div v-else-if="parseDetail" class="space-y-3 text-sm font-bold">
-        <div class="rounded-2xl border border-rose-100 bg-rose-50/70 p-3">
-          <p class="mb-1 text-gray-500">最近错题时间</p>
-          <p class="text-rose-500">{{ formatTime(parseDetail.lastWrongAt) }}</p>
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3">
+          <p class="m-0 mb-1 text-gray-700">最近错题时间</p>
+          <p class="m-0 text-rose-700">{{ formatTime(parseDetail.lastWrongAt) }}</p>
         </div>
-        <div class="rounded-2xl border border-gray-100 bg-white p-3">
-          <p class="mb-1 text-gray-500">题型 / 难度</p>
-          <p class="leading-relaxed text-gray-700">{{ getTypeLabel(parseDetail.type) }} / {{ getDifficultyText(parseDetail.difficulty) }}</p>
+        <div class="rounded-2xl border border-gray-200 bg-white p-3">
+          <p class="m-0 mb-1 text-gray-700">题型 / 难度</p>
+          <p class="m-0 leading-relaxed text-gray-800">{{ getTypeLabel(parseDetail.type) }} / {{ getDifficultyText(parseDetail.difficulty) }}</p>
         </div>
-        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3">
-          <p class="mb-1 text-gray-500">正确答案</p>
-          <p class="text-emerald-600">{{ formatAnswers(parseDetail.correctAnswers) }}</p>
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
+          <p class="m-0 mb-1 text-gray-700">正确答案</p>
+          <p class="m-0 text-emerald-700">{{ formatAnswers(parseDetail.correctAnswers) }}</p>
         </div>
-        <div class="rounded-2xl border border-orange-100 bg-orange-50/60 p-3">
-          <p class="mb-1 text-gray-500">最近错误答案</p>
-          <p class="text-orange-500">{{ formatAnswers(parseDetail.lastWrongAnswers) }}</p>
+        <div class="rounded-2xl border border-orange-200 bg-orange-50 p-3">
+          <p class="m-0 mb-1 text-gray-700">最近错误答案</p>
+          <p class="m-0 text-orange-800">{{ formatAnswers(parseDetail.lastWrongAnswers) }}</p>
         </div>
-        <div class="rounded-2xl border border-gray-100 bg-white p-3">
-          <p class="mb-2 text-gray-500">选项</p>
+        <div class="rounded-2xl border border-gray-200 bg-white p-3">
+          <p class="m-0 mb-2 text-gray-700">选项</p>
           <div class="space-y-2">
-            <p v-for="option in parseDetail.options" :key="option.key" class="leading-relaxed text-gray-700">
+            <p v-for="option in parseDetail.options" :key="option.key" class="m-0 leading-relaxed text-gray-800">
               <span class="mr-1 font-extrabold">{{ option.key }}.</span>{{ option.text }}
             </p>
           </div>
         </div>
-        <div class="rounded-2xl border border-gray-100 bg-white p-3">
-          <p class="mb-2 text-gray-500">解析</p>
+        <div class="rounded-2xl border border-gray-200 bg-white p-3">
+          <p class="m-0 mb-2 text-gray-700">解析</p>
           <div class="space-y-2">
-            <p v-for="(line, idx) in parseExplanations" :key="idx" class="leading-relaxed text-gray-700">{{ line }}</p>
+            <p v-for="(line, idx) in parseExplanations" :key="idx" class="m-0 leading-relaxed text-gray-800">{{ line }}</p>
           </div>
         </div>
-        <div v-if="parseDetail?.points?.length || parseTags.length" class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
-          <p class="mb-2 text-gray-500">知识点</p>
+        <div v-if="parseDetail?.points?.length || parseTags.length" class="rounded-2xl border border-indigo-200 bg-indigo-50 p-3">
+          <p class="m-0 mb-2 text-gray-700">知识点</p>
           <div class="flex flex-wrap gap-2">
             <span
               v-for="point in parseDetail?.points || []"
               :key="point"
-              class="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-indigo-600"
+              class="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-indigo-700"
             >{{ point }}</span>
             <span
               v-for="tag in parseDetail?.points?.length ? [] : parseTags"
               :key="tag"
-              class="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-indigo-600"
+              class="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-extrabold text-indigo-700"
             >{{ tag }}</span>
           </div>
         </div>
-        <div class="rounded-2xl border border-gray-100 bg-white p-3">
-          <p class="mb-1 text-gray-500">学习档案</p>
-          <p class="leading-relaxed text-gray-700">
+        <div class="rounded-2xl border border-gray-200 bg-white p-3">
+          <p class="m-0 mb-1 text-gray-700">学习档案</p>
+          <p class="m-0 leading-relaxed text-gray-800">
             {{ masteryText(parseDetail.mastery) }}
             <template v-if="parseDetail.starred"> · 重点</template>
             <template v-if="reasonText(parseDetail.reasonCode)"> · {{ reasonText(parseDetail.reasonCode) }}</template>
           </p>
-          <p v-if="parseDetail.note" class="mt-1 leading-relaxed text-gray-600">笔记：{{ parseDetail.note }}</p>
-          <p v-else class="mt-1 text-xs font-bold text-gray-400">还没有填写笔记，点“学习档案”可以补充原因和笔记</p>
+          <p v-if="parseDetail.note" class="m-0 mt-1 leading-relaxed text-gray-700">笔记：{{ parseDetail.note }}</p>
+          <p v-else class="m-0 mt-1 text-xs font-bold text-gray-600">还没有填写笔记，可在「更多 → 学习档案」补充原因和笔记</p>
         </div>
       </div>
-  </AppModal>
+    </AppModal>
 
-  <!-- 12-D 学习档案编辑：可跳过填写 -->
-  <AppModal
-    :open="studyOpen && !!studyTarget"
-    aria-label="错题学习档案"
-    align="sheet"
-    :z-index="80"
-    panel-class="rounded-t-3xl border border-white bg-white p-6 shadow-overlay sm:mx-auto sm:max-w-[560px] sm:rounded-3xl sm:p-8"
-    @close="closeStudy"
-  >
-    <div class="mb-4 flex items-start justify-between gap-3">
-      <div>
-        <p class="mb-1 text-xs font-bold text-indigo-500">学习档案</p>
-        <h3 class="line-clamp-2 text-base font-extrabold text-gray-800">{{ studyTarget?.stem }}</h3>
-        <p class="mt-1 text-xs font-bold text-gray-400">笔记与掌握状态独立保存，答对移出错题本后仍会保留</p>
-      </div>
-      <button
-        type="button"
-        class="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
-        aria-label="关闭学习档案"
-        @click="closeStudy"
-      >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <div class="space-y-4">
-      <div>
-        <label class="mb-1 block text-xs font-bold text-gray-500">错误原因（可不填）</label>
-        <AppSelect
-          :model-value="studyReason"
-          :options="[{ value: '', label: '未填写' }, ...reasonOptions.map((item) => ({ value: item.code, label: item.name }))]"
-          placeholder="未填写"
-          variant="rose"
-          @update:model-value="(value: SelectValue) => (studyReason = (value === null ? '' : String(value)) as MistakeStudyReasonCode | '')"
-        />
-      </div>
-      <div>
-        <label class="mb-1 block text-xs font-bold text-gray-500">掌握状态</label>
-        <AppSelect
-          :model-value="studyMastery"
-          :options="[
-            { value: 0, label: '未掌握' },
-            { value: 1, label: '复习中' },
-            { value: 2, label: '已掌握' },
-          ]"
-          placeholder="未掌握"
-          variant="rose"
-          @update:model-value="(value: SelectValue) => (studyMastery = (typeof value === 'number' ? value : 0) as MistakeMastery)"
-        />
-      </div>
-      <label class="flex items-center gap-2 text-sm font-bold text-gray-600">
-        <input v-model="studyStarred" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-500" />
-        标记为重点，后续优先复习
-      </label>
-      <div>
-        <label class="mb-1 block text-xs font-bold text-gray-500">个人笔记（可不填，最多 2000 字）</label>
-        <textarea
-          v-model="studyNote"
-          rows="4"
-          maxlength="2000"
-          placeholder="记录这道题错在哪、正确思路是什么"
-          class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
-        />
-      </div>
-      <p v-if="studyError" class="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600">{{ studyError }}</p>
-      <div class="flex justify-end gap-2">
+    <!-- 12-D 学习档案编辑：可跳过填写 -->
+    <AppModal
+      :open="studyOpen && !!studyTarget"
+      aria-label="错题学习档案"
+      align="sheet"
+      :z-index="80"
+      panel-class="rounded-t-3xl border border-gray-100 bg-white p-6 shadow-overlay sm:mx-auto sm:max-w-[560px] sm:rounded-3xl sm:p-8"
+      @close="closeStudy"
+    >
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="m-0 mb-1 text-xs font-bold text-indigo-700">学习档案</p>
+          <h3 class="m-0 line-clamp-2 text-base font-extrabold text-gray-900">{{ studyTarget?.stem }}</h3>
+          <p class="m-0 mt-1 text-xs font-bold text-gray-600">笔记与掌握状态独立保存，答对移出错题本后仍会保留</p>
+        </div>
         <button
           type="button"
-          class="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-500 transition hover:bg-gray-50"
-          :disabled="studySaving"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+          aria-label="关闭学习档案"
           @click="closeStudy"
         >
-          取消
-        </button>
-        <button
-          type="button"
-          class="rounded-xl bg-gradient-to-r from-indigo-400 to-violet-400 px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-95 disabled:opacity-60"
-          :disabled="studySaving"
-          @click="saveStudy"
-        >
-          {{ studySaving ? '保存中…' : '保存' }}
+          <UserNavIcon name="x" size="sm" />
         </button>
       </div>
-    </div>
-  </AppModal>
 
-  <!-- P-09：移除错题二次确认 -->
-  <ConfirmModal
-    :open="!!removeTarget"
-    title="移除错题"
-    :message="`确定把这道题从错题本移除吗？移除后可在题库中重新练习并再次收藏。`"
-    confirm-text="确认移除"
-    :loading="removeLoading"
-    @confirm="executeRemove"
-    @cancel="closeRemoveConfirm"
-  />
+      <div class="space-y-4">
+        <div>
+          <label class="mb-1 block text-xs font-bold text-gray-700">错误原因（可不填）</label>
+          <AppSelect
+            :model-value="studyReason"
+            :options="[{ value: '', label: '未填写' }, ...reasonOptions.map((item) => ({ value: item.code, label: item.name }))]"
+            placeholder="未填写"
+            variant="rose"
+            @update:model-value="(value: SelectValue) => (studyReason = (value === null ? '' : String(value)) as MistakeStudyReasonCode | '')"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-gray-700">掌握状态</label>
+          <AppSelect
+            :model-value="studyMastery"
+            :options="[
+              { value: 0, label: '未掌握' },
+              { value: 1, label: '复习中' },
+              { value: 2, label: '已掌握' },
+            ]"
+            placeholder="未掌握"
+            variant="rose"
+            @update:model-value="(value: SelectValue) => (studyMastery = (typeof value === 'number' ? value : 0) as MistakeMastery)"
+          />
+        </div>
+        <label class="flex min-h-[44px] items-center gap-2 text-sm font-bold text-gray-700">
+          <input v-model="studyStarred" type="checkbox" class="h-4 w-4 rounded border-gray-400 text-indigo-600" />
+          标记为重点，后续优先复习
+        </label>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-gray-700">个人笔记（可不填，最多 2000 字）</label>
+          <textarea
+            v-model="studyNote"
+            rows="4"
+            maxlength="2000"
+            placeholder="记录这道题错在哪、正确思路是什么"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-medium text-gray-800 outline-none transition placeholder:text-gray-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          />
+        </div>
+        <p
+          v-if="studyError"
+          class="m-0 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"
+          role="alert"
+        >
+          {{ studyError }}
+        </p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="ui-btn-secondary"
+            :disabled="studySaving"
+            @click="closeStudy"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            class="inline-flex min-h-[44px] items-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-700 px-5 py-2 text-sm font-extrabold text-white shadow-sm transition-colors hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
+            :disabled="studySaving"
+            @click="saveStudy"
+          >
+            {{ studySaving ? '保存中…' : '保存' }}
+          </button>
+        </div>
+      </div>
+    </AppModal>
+
+    <!-- P-09：移除错题二次确认 -->
+    <ConfirmModal
+      :open="!!removeTarget"
+      title="移除错题"
+      :message="`确定把这道题从错题本移除吗？移除后可在题库中重新练习并再次收藏。`"
+      confirm-text="确认移除"
+      :loading="removeLoading"
+      @confirm="executeRemove"
+      @cancel="closeRemoveConfirm"
+    />
+  </main>
 </template>
-
-<style scoped>
-.mistake-item {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* P-10：卡片本身不可点，hover 位移会产生「整卡可点」的错误预期 */
-.mistake-item:hover {
-  border-color: #fecdd3;
-  box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.1);
-}
-</style>

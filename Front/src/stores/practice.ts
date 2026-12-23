@@ -53,6 +53,12 @@ export const usePracticeStore = defineStore('practice', () => {
 
   // 11-B 提交标识：同一题目在同一次练习中保持同一个值
   const attemptIds = new Map<number, string>()
+  // 12-C 收藏请求去重：同一题请求进行中时复用同一请求
+  const favoritePending = new Map<number, Promise<boolean>>()
+  // 题目加载代次：路由/切题后丢弃迟到的旧响应
+  let questionSeq = 0
+  // 用户态代次：切账号后所有在途用户级请求结果一律丢弃
+  let userEpoch = 0
 
   function ensureAttemptId(questionId: number): string {
     const existing = attemptIds.get(questionId)
@@ -69,8 +75,17 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   /** 切账号或退出登录时清空用户态，避免题解、收藏、错题数串到下一个账号 */
+  function invalidatePendingQuestionRequest() {
+    questionSeq += 1
+    loading.value = false
+  }
+
   function resetUserState() {
-    favoritesSeq++
+    userEpoch += 1
+    questionSeq += 1
+    favoritesSeq += 1
+    favoritePending.clear()
+    loading.value = false
     favoritesLoading.value = false
     modules.value = []
     directions.value = []
@@ -87,10 +102,12 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   async function fetchModules(category: PracticeCategoryItem['code'] = 'all') {
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
     try {
       const data = await listPracticeModules(category)
+      if (epoch !== userEpoch) return
       directions.value = data.directions
       categories.value = data.categories
       mistakeEntry.value = data.mistakeEntry
@@ -108,37 +125,52 @@ export const usePracticeStore = defineStore('practice', () => {
         ctaType: item.ctaType,
       }))
     } catch (err) {
+      if (epoch !== userEpoch) return
       error.value = err instanceof Error ? err.message : '获取题库失败'
     } finally {
-      loading.value = false
+      if (epoch === userEpoch) loading.value = false
     }
   }
 
   async function fetchNextQuestion(moduleId: string, mode: 'normal' | 'mistake' = 'normal') {
+    const seq = ++questionSeq
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
+    // Q03：取题开始即清空旧题与旧判题结果，失败时不能继续展示/提交旧题
+    currentQuestion.value = null
+    submitResult.value = null
     try {
-      currentQuestion.value = await getNextQuestion(moduleId, mode)
-      submitResult.value = null
+      const nextQuestion = await getNextQuestion(moduleId, mode)
+      if (seq !== questionSeq || epoch !== userEpoch) return
+      currentQuestion.value = nextQuestion
       syncFavoriteFromQuestion()
     } catch (err) {
+      if (seq !== questionSeq || epoch !== userEpoch) return
       error.value = err instanceof Error ? err.message : '获取题目失败'
     } finally {
-      loading.value = false
+      if (seq === questionSeq && epoch === userEpoch) loading.value = false
     }
   }
 
   async function fetchPrevQuestion(moduleId: string, mode: 'normal' | 'mistake' = 'normal') {
+    const seq = ++questionSeq
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
+    // Q03：取题开始即清空旧题与旧判题结果，失败时不能继续展示/提交旧题
+    currentQuestion.value = null
+    submitResult.value = null
     try {
-      currentQuestion.value = await getPrevQuestion(moduleId, mode)
-      submitResult.value = null
+      const prevQuestion = await getPrevQuestion(moduleId, mode)
+      if (seq !== questionSeq || epoch !== userEpoch) return
+      currentQuestion.value = prevQuestion
       syncFavoriteFromQuestion()
     } catch (err) {
+      if (seq !== questionSeq || epoch !== userEpoch) return
       error.value = err instanceof Error ? err.message : '获取题目失败'
     } finally {
-      loading.value = false
+      if (seq === questionSeq && epoch === userEpoch) loading.value = false
     }
   }
 
@@ -152,6 +184,7 @@ export const usePracticeStore = defineStore('practice', () => {
     if (!currentQuestion.value) {
       return null
     }
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
     const questionId = currentQuestion.value.id
@@ -162,14 +195,16 @@ export const usePracticeStore = defineStore('practice', () => {
         timeCostMs: extra?.timeCostMs,
         attemptId: ensureAttemptId(questionId),
       })
+      if (epoch !== userEpoch) return null
       if (questionId !== currentQuestion.value?.id || submitted.attemptId && submitted.attemptId !== attemptIds.get(questionId)) return null
       submitResult.value = submitted
       return submitResult.value
     } catch (err) {
+      if (epoch !== userEpoch) return null
       error.value = err instanceof Error ? err.message : '提交答案失败'
       return null
     } finally {
-      loading.value = false
+      if (epoch === userEpoch) loading.value = false
     }
   }
 
@@ -177,10 +212,12 @@ export const usePracticeStore = defineStore('practice', () => {
     if (!currentQuestion.value) {
       return null
     }
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
     try {
       const data = await addQuestionToMistakes(currentQuestion.value.id)
+      if (epoch !== userEpoch) return null
       mistakeEntry.value = {
         enabled: data.mistakeCount > 0,
         mistakeCount: data.mistakeCount,
@@ -188,10 +225,11 @@ export const usePracticeStore = defineStore('practice', () => {
       }
       return data
     } catch (err) {
+      if (epoch !== userEpoch) return null
       error.value = err instanceof Error ? err.message : '加入错题本失败'
       return null
     } finally {
-      loading.value = false
+      if (epoch === userEpoch) loading.value = false
     }
   }
 
@@ -199,10 +237,12 @@ export const usePracticeStore = defineStore('practice', () => {
     if (!currentQuestion.value) {
       return null
     }
+    const epoch = userEpoch
     loading.value = true
     error.value = ''
     try {
       const data = await removeMistake(currentQuestion.value.id)
+      if (epoch !== userEpoch) return null
       mistakeEntry.value = {
         enabled: data.mistakeCount > 0,
         mistakeCount: data.mistakeCount,
@@ -210,10 +250,11 @@ export const usePracticeStore = defineStore('practice', () => {
       }
       return data
     } catch (err) {
+      if (epoch !== userEpoch) return null
       error.value = err instanceof Error ? err.message : '移出错题本失败'
       return null
     } finally {
-      loading.value = false
+      if (epoch === userEpoch) loading.value = false
     }
   }
 
@@ -236,21 +277,50 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   async function toggleFavorite(questionId: number) {
-    if (favoriteIds.value.has(questionId)) {
-      const data = await removePracticeFavorite(questionId)
-      const next = new Set(favoriteIds.value)
-      next.delete(questionId)
-      favoriteIds.value = next
-      favorites.value = favorites.value.filter((item) => item.questionId !== questionId)
-      favoriteTotal.value = data.favoriteCount
-      return false
+    const pending = favoritePending.get(questionId)
+    if (pending) {
+      return pending
     }
-    const data = await addPracticeFavorite(questionId)
+    const epoch = userEpoch
+    const wasFavorited = favoriteIds.value.has(questionId)
+    const task = (async () => {
+      if (wasFavorited) {
+        const data = await removePracticeFavorite(questionId)
+        if (epoch !== userEpoch) return false
+        const next = new Set(favoriteIds.value)
+        next.delete(questionId)
+        favoriteIds.value = next
+        favorites.value = favorites.value.filter((item) => item.questionId !== questionId)
+        favoriteTotal.value = data.favoriteCount
+        return false
+      }
+      const data = await addPracticeFavorite(questionId)
+      if (epoch !== userEpoch) return true
+      const next = new Set(favoriteIds.value)
+      next.add(questionId)
+      favoriteIds.value = next
+      favoriteTotal.value = data.favoriteCount
+      return true
+    })()
+    favoritePending.set(questionId, task)
+    try {
+      return await task
+    } finally {
+      if (favoritePending.get(questionId) === task) {
+        favoritePending.delete(questionId)
+      }
+    }
+  }
+
+  /** 收藏状态写回（失败回滚 / 题目详情刷新时使用） */
+  function setFavoriteState(questionId: number, favorited: boolean) {
     const next = new Set(favoriteIds.value)
-    next.add(questionId)
+    if (favorited) {
+      next.add(questionId)
+    } else {
+      next.delete(questionId)
+    }
     favoriteIds.value = next
-    favoriteTotal.value = data.favoriteCount
-    return true
   }
 
   let favoritesSeq = 0
@@ -277,6 +347,8 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   function setCurrentQuestion(question: QuestionDetail | null) {
+    questionSeq += 1
+    loading.value = false
     currentQuestion.value = question
     syncFavoriteFromQuestion()
   }
@@ -308,11 +380,13 @@ export const usePracticeStore = defineStore('practice', () => {
     removeCurrentQuestionFromMistakes,
     isFavorited,
     toggleFavorite,
+    setFavoriteState,
     fetchFavorites,
     setCurrentQuestion,
     clearSubmitResult,
     ensureAttemptId,
     resetAttemptIds,
     resetUserState,
+    invalidatePendingQuestionRequest,
   }
 })

@@ -450,6 +450,66 @@ describe('practice store', () => {
     })
   })
 
+  describe('题目加载代次与收藏去重（FE-03/04）', () => {
+    it('切题后旧的下一题响应不会覆盖当前题目', async () => {
+      const pending = defer<QuestionDetail>()
+      api.getNextQuestion.mockReturnValue(pending.promise)
+      const store = usePracticeStore()
+      store.setCurrentQuestion(questionDetail(101))
+
+      const loading = store.fetchNextQuestion('7')
+      store.setCurrentQuestion(questionDetail(202))
+      pending.resolve(questionDetail(303))
+      await loading
+
+      expect(store.currentQuestion?.id).toBe(202)
+      expect(store.loading).toBe(false)
+    })
+
+    it('通过 setCurrentQuestion 切题后，迟到的上一题响应被丢弃', async () => {
+      const pending = defer<QuestionDetail>()
+      api.getPrevQuestion.mockReturnValue(pending.promise)
+      const store = usePracticeStore()
+      store.setCurrentQuestion(questionDetail(101))
+
+      const loading = store.fetchPrevQuestion('7')
+      store.setCurrentQuestion(questionDetail(202))
+      pending.resolve(questionDetail(303))
+      await loading
+
+      expect(store.currentQuestion?.id).toBe(202)
+    })
+
+    it('收藏请求进行中忽略重复点击，只发一次请求', async () => {
+      const pending = defer<{ questionId: number; favorited: boolean; favoriteCount: number }>()
+      api.addPracticeFavorite.mockReturnValue(pending.promise)
+      const store = usePracticeStore()
+
+      const first = store.toggleFavorite(101)
+      const second = store.toggleFavorite(101)
+      pending.resolve({ questionId: 101, favorited: true, favoriteCount: 1 })
+      const [firstResult, secondResult] = await Promise.all([first, second])
+
+      expect(api.addPracticeFavorite).toHaveBeenCalledTimes(1)
+      expect(firstResult).toBe(true)
+      expect(secondResult).toBe(true)
+      expect(store.isFavorited(101)).toBe(true)
+    })
+
+    it('收藏失败时状态保持原值，可调用 setFavoriteState 回滚', async () => {
+      api.addPracticeFavorite.mockRejectedValue(new Error('收藏失败'))
+      const store = usePracticeStore()
+
+      await expect(store.toggleFavorite(101)).rejects.toThrow('收藏失败')
+      expect(store.isFavorited(101)).toBe(false)
+
+      store.setFavoriteState(101, true)
+      expect(store.isFavorited(101)).toBe(true)
+      store.setFavoriteState(101, false)
+      expect(store.isFavorited(101)).toBe(false)
+    })
+  })
+
   describe('resetUserState', () => {
     it('清空用户态，避免串到下一个账号', async () => {
       api.listPracticeModules.mockResolvedValue(moduleListResponse())
@@ -488,6 +548,52 @@ describe('practice store', () => {
       expect(store.favorites).toEqual([])
       expect(store.isFavorited(101)).toBe(false)
       expect(store.favoritesLoading).toBe(false)
+    })
+
+    it('R06：切账号后在途的下一题/展开模块/提交/收藏/错题请求都不会回填新账号', async () => {
+      const pendingQuestion = defer<QuestionDetail>()
+      const pendingModules = defer<PracticeModuleListResponse>()
+      const pendingSubmit = defer<SubmitAnswerResponse>()
+      const pendingFavorite = defer<{ questionId: number; favorited: boolean; favoriteCount: number }>()
+      const pendingMistake = defer<{ added: boolean; mistakeCount: number }>()
+      api.getNextQuestion.mockReturnValue(pendingQuestion.promise)
+      api.listPracticeModules.mockReturnValue(pendingModules.promise)
+      api.addPracticeFavorite.mockReturnValue(pendingFavorite.promise)
+      api.addQuestionToMistakes.mockReturnValue(pendingMistake.promise)
+      api.submitAnswer.mockReturnValue(pendingSubmit.promise)
+
+      const store = usePracticeStore()
+      store.setCurrentQuestion(questionDetail(101))
+      const questionLoading = store.fetchNextQuestion('7')
+      const modulesLoading = store.fetchModules()
+      const submitting = store.submitCurrentAnswer(['A'])
+      const favoriting = store.toggleFavorite(101)
+      const addingMistake = store.addCurrentQuestionToMistakes()
+
+      store.resetUserState()
+      pendingQuestion.resolve(questionDetail(102))
+      pendingModules.resolve(moduleListResponse())
+      pendingSubmit.resolve(submitResponse())
+      pendingFavorite.resolve({ questionId: 101, favorited: true, favoriteCount: 9 })
+      pendingMistake.resolve({ added: true, mistakeCount: 9 })
+      const [questionResult, , favoriteResult, mistakeResult] = await Promise.all([
+        questionLoading,
+        modulesLoading,
+        favoriting,
+        addingMistake,
+        submitting,
+      ])
+
+      expect(questionResult).toBeUndefined()
+      expect(favoriteResult).toBe(true)
+      expect(mistakeResult).toBeNull()
+      expect(store.currentQuestion).toBeNull()
+      expect(store.modules).toEqual([])
+      expect(store.submitResult).toBeNull()
+      expect(store.isFavorited(101)).toBe(false)
+      expect(store.favoriteCount).toBe(0)
+      expect(store.mistakeEntry).toEqual({ enabled: false, mistakeCount: 0, buttonText: '暂无错题' })
+      expect(store.loading).toBe(false)
     })
   })
 })
