@@ -35,6 +35,7 @@ import {
 import type { ApiError } from '@/api/client'
 import { showWarningToast } from '@/utils/toast'
 import { track } from '@/utils/track'
+import { stripInterviewMeta } from '@/utils/markdown'
 
 function createMessage(role: InterviewMessage['role'], content: string): InterviewMessage {
   return {
@@ -153,7 +154,7 @@ export const useInterviewStore = defineStore('interview', () => {
     return {
       id: String(message.id),
       role: normalizeMessageRole(message.role),
-      content: message.content,
+      content: stripInterviewMeta(message.content),
       createdAt: message.createdAt,
       kind: message.kind,
       contentFormat: message.contentFormat,
@@ -161,7 +162,7 @@ export const useInterviewStore = defineStore('interview', () => {
       typing: message.typing,
       reviewTitle: message.reviewTitle ?? null,
       reviewType: message.reviewType ?? null,
-      reviewContent: message.reviewContent ?? null,
+      reviewContent: message.reviewContent == null ? null : stripInterviewMeta(message.reviewContent),
       degraded: message.degraded === true,
       reviewPending: false,
     }
@@ -231,6 +232,23 @@ export const useInterviewStore = defineStore('interview', () => {
       currentAbortController.value = null
     }
     connecting.value = false
+    // 中止后不残留「思考中」占位
+    let changed = false
+    const cleaned = messages.value.map((message) => {
+      if (!message.typing) {
+        return message
+      }
+      changed = true
+      return {
+        ...message,
+        typing: false,
+        content: message.content || '生成已停止',
+        errorRetryable: message.role === 'AI',
+      }
+    })
+    if (changed) {
+      messages.value = cleaned
+    }
   }
 
   async function initSession(payload: CreateInterviewSessionRequest) {
@@ -298,6 +316,7 @@ export const useInterviewStore = defineStore('interview', () => {
       return
     }
     connecting.value = true
+    const sessionAtStart = sessionId.value
     const normalizedContent = content.trim()
     const turnNo = currentTurnNo.value
 
@@ -332,6 +351,8 @@ export const useInterviewStore = defineStore('interview', () => {
 
     const controller = new AbortController()
     currentAbortController.value = controller
+    // 原始流单独缓冲：元数据注释可能跨分片，必须在完整原文上剥离后再派生展示文本
+    let rawContent = ''
     try {
       await streamSubmitAnswer(sessionId.value, {
         content: normalizedContent,
@@ -340,27 +361,35 @@ export const useInterviewStore = defineStore('interview', () => {
         durationMs,
       }, {
         onDelta: (delta) => {
+          if (sessionId.value !== sessionAtStart) {
+            return
+          }
+          rawContent += delta
           const idx = messages.value.findIndex((m) => m.id === placeholderId)
           if (idx >= 0) {
             messages.value[idx] = {
               ...messages.value[idx],
-              content: messages.value[idx].content + delta,
+              content: stripInterviewMeta(rawContent),
             }
           }
         },
         onDone: (result: StreamDoneEvent) => {
+          if (sessionId.value !== sessionAtStart) {
+            return
+          }
           const idx = messages.value.findIndex((m) => m.id === placeholderId)
           const degraded = result.degraded === true
           const reviewType = (result.reviewType as 'POSITIVE' | 'NEUTRAL' | 'IMPROVE' | null) ?? null
           if (idx >= 0) {
+            const mergedContent = result.content || rawContent || messages.value[idx].content || '（AI 未返回内容）'
             messages.value[idx] = {
               ...messages.value[idx],
               id: String(result.messageId),
-              content: result.content || messages.value[idx].content || '（AI 未返回内容）',
+              content: stripInterviewMeta(mergedContent),
               turnNo: result.turnNo,
               typing: false,
               reviewType,
-              reviewContent: result.reviewContent ?? null,
+              reviewContent: result.reviewContent == null ? null : stripInterviewMeta(result.reviewContent),
               degraded,
               reviewPending: reviewType === null && !degraded,
             }
@@ -385,10 +414,12 @@ export const useInterviewStore = defineStore('interview', () => {
     } catch (err) {
       // SSE 连接失败，尝试从服务器恢复消息
       if (controller.signal.aborted || !messages.value.some(m => m.id === placeholderId)) return
+      if (sessionId.value !== sessionAtStart) return
       const recovered = await recoverStream(placeholderId, turnNo)
+      if (sessionId.value !== sessionAtStart) return
       if (!recovered && retryCount < 1 && !controller.signal.aborted) {
         await new Promise((resolve) => setTimeout(resolve, 1000))
-        if (controller.signal.aborted || !messages.value.some(m => m.id === placeholderId)) return
+        if (controller.signal.aborted || sessionId.value !== sessionAtStart || !messages.value.some(m => m.id === placeholderId)) return
         // 清理本次失败尝试的消息，避免 UI 出现重复消息
         messages.value = messages.value.filter(
           (m) => m.id !== userMsgId && m.id !== placeholderId,
@@ -410,31 +441,56 @@ export const useInterviewStore = defineStore('interview', () => {
    * @returns true 表示已恢复；false 表示服务端没有产出（可重新生成本轮）
    */
   async function recoverStream(placeholderId: string, userTurnNo: number) {
+    const sessionAtStart = sessionId.value
     try {
-      const latestMessages = await listInterviewMessages(sessionId.value, { limit: 10 })
+      const latestMessages = await listInterviewMessages(sessionAtStart, { limit: 10 })
+      // 请求期间切换了会话：丢弃旧场次结果，避免覆盖当前消息
+      if (!sessionAtStart || sessionId.value !== sessionAtStart) {
+        return false
+      }
 
-      // 通过 turnNo 找到服务器返回的 AI 回复
-      const aiMessage = latestMessages.find(
-        (m) => m.role === 'assistant' && m.turnNo === userTurnNo + 1,
-      )
+      // 核对场次、轮次与消息种类：只认本轮对应的助手回复，不误取下一问/系统消息
+      const aiMessage =
+        latestMessages.find(
+          (m) =>
+            m.role === 'assistant' &&
+            m.turnNo === userTurnNo + 1 &&
+            (m.kind === 'ASSISTANT' || m.kind === 'FOLLOWUP'),
+        ) ??
+        latestMessages.find(
+          (m) =>
+            m.role === 'assistant' &&
+            m.turnNo === userTurnNo + 1 &&
+            m.kind !== 'QUESTION',
+        )
 
       if (aiMessage) {
         const idx = messages.value.findIndex((m) => m.id === placeholderId)
+        const alreadyPresent = messages.value.some(
+          (m) => m.id === String(aiMessage.id) && m.id !== placeholderId,
+        )
 
         // 关键检查：如果 placeholder 已经被 onDone 更新为真实 ID，则跳过
-        // 防止 onDone 和 recoverStream 竞态时重复更新
-        if (idx >= 0 && messages.value[idx].id === placeholderId) {
+        // 防止 onDone 和 recoverStream 竞态时重复更新/重复计轮
+        if (alreadyPresent) {
+          if (idx >= 0) {
+            messages.value = messages.value.filter((m) => m.id !== placeholderId)
+          }
+        } else if (idx >= 0 && messages.value[idx].id === placeholderId) {
           messages.value[idx] = { ...mapServerMessage(aiMessage), typing: false }
         }
         deriveCurrentTurnNoFromMessages(messages.value)
         algoFlow.value = latestMessages.some((m) => m.kind === 'REVIEW' && m.content?.includes('面试结束'))
           ? null
           : algoFlow.value
-        track('interview_stream_recovered', { sessionKey: sessionId.value, props: { turnNo: userTurnNo } })
+        track('interview_stream_recovered', { sessionKey: sessionAtStart, props: { turnNo: userTurnNo } })
         return true
       }
     } catch {
       // Recovery fetch failed, fall through to error display
+    }
+    if (sessionId.value !== sessionAtStart) {
+      return false
     }
     // 如果 placeholder 消息仍然存在（未被 onDone 更新），显示错误
     const idx = messages.value.findIndex((m) => m.id === placeholderId)
@@ -458,13 +514,21 @@ export const useInterviewStore = defineStore('interview', () => {
     if (connecting.value || !msg || !msg.errorRetryable) {
       return
     }
+    const sessionAtStart = sessionId.value
     const userTurnNo = (msg.turnNo ?? 1) - 1
     messages.value = messages.value.map((m) =>
       m.id === messageId
         ? { ...m, content: '', typing: true, errorRetryable: false }
         : m,
     )
-    if (await recoverStream(messageId, userTurnNo)) {
+    const recovered = await recoverStream(messageId, userTurnNo)
+    if (sessionId.value !== sessionAtStart) {
+      messages.value = messages.value.map((item) =>
+        item.id === messageId ? { ...msg, errorRetryable: true } : item,
+      )
+      return
+    }
+    if (recovered) {
       return
     }
 

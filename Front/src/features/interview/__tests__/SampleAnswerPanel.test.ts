@@ -76,6 +76,33 @@ describe('参考表达任务生命周期', () => {
     expect(getSampleAnswers).toHaveBeenCalledTimes(1)
   })
 
+  it('整场未评估（409）与缺证据分开提示，且不再轮询或提供生成按钮', async () => {
+    vi.mocked(getSampleAnswers).mockRejectedValue(
+      Object.assign(new Error('本场面试尚未完成评估，请结束后再查看参考表达'), { code: 409 }),
+    )
+    const wrapper = create()
+    await flushPromises()
+    expect(wrapper.text()).toContain('本场面试尚未完成评估')
+    expect(wrapper.text()).not.toContain('重试')
+    expect(wrapper.text()).not.toContain('生成参考表达')
+    expect(generateSampleAnswer).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(getSampleAnswers).toHaveBeenCalledTimes(1)
+  })
+
+  it('生成时遇到整场未评估（409）展示原因且不能反复重试', async () => {
+    vi.mocked(getSampleAnswers).mockResolvedValue(response('AVAILABLE'))
+    vi.mocked(generateSampleAnswer).mockRejectedValueOnce(
+      Object.assign(new Error('本场面试尚未完成评估'), { code: 409 }),
+    )
+    const wrapper = create()
+    await flushPromises()
+    await wrapper.findAll('button').find(b => b.text() === '生成参考表达')!.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('本场面试尚未完成评估')
+    expect(wrapper.text()).not.toContain('重试')
+  })
+
   it('离开页面后不再轮询', async () => {
     vi.mocked(getSampleAnswers).mockResolvedValue(response('PENDING'))
     const wrapper = create()

@@ -90,11 +90,11 @@ const practiceButtonTitle = computed(() => {
 
 <template>
   <div class="flex flex-wrap items-center gap-2">
-    <span class="w-full text-xs text-gray-500">{{ remainingQuota === null ? '正在获取剩余次数…' : remainingQuota > 0 ? `今日剩余 ${remainingQuota} 次` : '今日次数已用完，明日恢复' }}</span>
+    <span class="w-full text-xs font-semibold text-gray-600">{{ remainingQuota === null ? '正在获取剩余次数…' : remainingQuota > 0 ? `今日剩余 ${remainingQuota} 次` : '今日次数已用完，明日恢复' }}</span>
     <button v-if="quota.failed.value" type="button" class="text-sm text-red-600" @click="quota.refresh(true)">次数获取失败，点击重试</button>
     <button
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-400 to-rose-400 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(249,115,22,0.25)] transition active:scale-95 hover:from-orange-500 hover:to-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+      class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-700 px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(190,18,60,0.22)] transition active:scale-95 hover:from-rose-700 hover:to-orange-800 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
       :disabled="creating || remainingQuota === null || remainingQuota <= 0"
       @click="onRetrain"
     >
@@ -103,7 +103,7 @@ const practiceButtonTitle = computed(() => {
 
     <button
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-extrabold text-emerald-600 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+      class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-extrabold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
       :disabled="disabled"
       :title="practiceButtonTitle"
       @click="onGoPractice"
@@ -111,7 +111,7 @@ const practiceButtonTitle = computed(() => {
       去题库练相关题
     </button>
 
-    <span v-if="disabled" class="text-xs font-bold text-gray-400">
+    <span v-if="disabled" class="text-xs font-bold text-gray-600">
       {{ relatedError ? '题库匹配失败，请稍后重试' : '题库暂无相关题目' }}
     </span>
   </div>

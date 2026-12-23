@@ -3,9 +3,11 @@ import type { InterviewMessage } from '@/api/modules/interview'
 import { renderMessageContent } from '@/utils/markdown'
 import { useAuthStore } from '@/stores/auth'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   messages: InterviewMessage[]
-}>()
+  /** 报告页证据定位：高亮对应轮次的消息（仅视觉反馈） */
+  highlightTurn?: number | null
+}>(), { highlightTurn: null })
 
 const authStore = useAuthStore()
 
@@ -38,16 +40,22 @@ function reviewBorderClass(type: string | null | undefined) {
       <svg class="mx-auto mb-3 h-10 w-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
       </svg>
-      <p class="text-sm font-bold text-gray-400">该面试暂无对话记录</p>
+      <p class="text-sm font-bold text-gray-600">该面试暂无对话记录</p>
     </div>
   </div>
 
-  <div v-else class="flex h-full flex-col space-y-5 overflow-y-auto px-4 py-6 sm:px-6">
+  <div v-else class="flex flex-col space-y-5 px-1 py-2 sm:px-2">
     <div
       v-for="message in messages"
       :key="message.id"
+      :data-turn-no="message.turnNo ?? null"
       class="flex items-start"
-      :class="message.role === 'USER' ? 'flex-row-reverse' : message.role === 'SYSTEM' ? 'justify-center' : ''"
+      :class="[
+        message.role === 'USER' ? 'flex-row-reverse' : message.role === 'SYSTEM' ? 'justify-center' : '',
+        props.highlightTurn != null && message.turnNo === props.highlightTurn
+          ? 'rounded-2xl bg-sky-50 ring-2 ring-sky-400'
+          : '',
+      ]"
     >
       <!-- AI avatar -->
       <div v-if="message.role === 'AI'" class="mr-3 flex-shrink-0">
@@ -68,7 +76,7 @@ function reviewBorderClass(type: string | null | undefined) {
       <!-- SYSTEM message (no avatar) -->
       <div
         v-if="message.role === 'SYSTEM'"
-        class="max-w-sm rounded-2xl bg-slate-100/80 px-4 py-2 text-center text-xs font-bold text-gray-500 backdrop-blur-sm"
+        class="max-w-sm rounded-2xl bg-slate-100 px-4 py-2 text-center text-xs font-bold text-slate-700"
       >
         {{ message.content }}
       </div>

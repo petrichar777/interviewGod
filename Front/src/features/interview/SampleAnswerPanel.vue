@@ -52,14 +52,27 @@ async function poll(token: number) {
         track('interview_report_advice_expanded', { sessionKey: props.sessionId, props: { dimension: name } })
       }
     }
-  } catch {
+  } catch (error) {
+    if (token !== epoch) return
+    const code = (error as { code?: number })?.code
+    if (code === 409) {
+      // 整场尚未评估：与「缺证据/缺维度」区分，且不再轮询或提供生成按钮
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : '本场面试尚未完成评估，暂无法提供参考表达'
+      for (const name of props.dimensionNames) {
+        items.value[name] = { status: 'UNEVALUATED', message }
+      }
+      return
+    }
     // Cancelled contexts never schedule another read.
   }
   schedule(token)
 }
 
 async function generate(name: string) {
-  if (retrying.value || items.value[name]?.status === 'INSUFFICIENT') return
+  if (retrying.value || items.value[name]?.status === 'INSUFFICIENT' || items.value[name]?.status === 'UNEVALUATED') return
   cancel()
   const token = epoch
   retrying.value = name
@@ -74,8 +87,23 @@ async function generate(name: string) {
       // The request may time out while the server task is still running. Query its durable state.
       const code = (error as { code?: number })?.code
       const unavailable = code === 404 || code === 403
-      items.value[name] = { status: unavailable ? 'INSUFFICIENT' : code && code >= 400 && code < 500 ? 'ERROR' : 'PENDING',
-        message: error instanceof Error ? error.message : '生成失败，点击重试' }
+      const status =
+        code === 409
+          ? 'UNEVALUATED'
+          : unavailable
+            ? 'INSUFFICIENT'
+            : code && code >= 400 && code < 500
+              ? 'ERROR'
+              : 'PENDING'
+      items.value[name] = {
+        status,
+        message:
+          error instanceof Error && error.message
+            ? error.message
+            : status === 'UNEVALUATED'
+              ? '本场面试尚未完成评估，暂无法提供参考表达'
+              : '生成失败，点击重试',
+      }
       slow.value = true
     }
   } finally {
@@ -108,7 +136,7 @@ onBeforeUnmount(cancel)
   <section v-if="dimensionNames.length" class="space-y-3" aria-label="参考表达与专项练习">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h3 class="text-sm font-extrabold text-gray-500">参考表达</h3>
-      <span class="text-xs text-gray-500">参考思路，非唯一答案</span>
+      <span class="text-xs font-semibold text-gray-600">参考思路，非唯一答案</span>
     </div>
     <div v-for="name in dimensionNames" :key="name" class="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
       <button type="button" class="flex w-full items-center justify-between text-left text-sm font-bold text-violet-700"
@@ -129,15 +157,16 @@ onBeforeUnmount(cancel)
             <p class="text-sm leading-relaxed text-gray-700">{{ items[name]?.content }}</p>
           </div>
         </template>
-        <p v-else-if="items[name]?.status === 'INSUFFICIENT'" class="text-sm text-gray-500">{{ items[name]?.message }}</p>
+        <p v-else-if="items[name]?.status === 'INSUFFICIENT'" class="text-sm font-medium text-gray-600">{{ items[name]?.message }}</p>
+        <p v-else-if="items[name]?.status === 'UNEVALUATED'" class="text-sm text-amber-700">{{ items[name]?.message }}</p>
         <p v-else-if="items[name]?.status === 'ERROR'" role="status" class="text-sm text-red-600">{{ items[name]?.message }}</p>
-        <p v-else-if="items[name]?.status === 'AVAILABLE'" class="text-sm text-gray-500">点击生成该维度的参考表达</p>
+        <p v-else-if="items[name]?.status === 'AVAILABLE'" class="text-sm font-medium text-gray-600">点击生成该维度的参考表达</p>
         <div v-else role="status" aria-label="参考表达生成中" class="space-y-2">
           <div class="h-3 w-3/4 animate-pulse rounded bg-violet-100" />
           <div class="h-3 w-full animate-pulse rounded bg-violet-100" />
           <p v-if="slow" class="text-sm text-amber-700">参考表达生成较慢，可稍后重试</p>
         </div>
-        <button v-if="items[name]?.status !== 'READY' && items[name]?.status !== 'INSUFFICIENT'" type="button"
+        <button v-if="items[name]?.status !== 'READY' && items[name]?.status !== 'INSUFFICIENT' && items[name]?.status !== 'UNEVALUATED'" type="button"
           class="rounded-xl border border-violet-200 bg-white px-3 text-sm text-violet-700 disabled:opacity-50"
           :disabled="!!retrying" @click="generate(name)">
           {{ retrying === name ? '生成中…' : items[name]?.status === 'AVAILABLE' ? '生成参考表达' : '重试' }}

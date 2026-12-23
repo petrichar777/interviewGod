@@ -148,7 +148,7 @@ function onClose() {
                 <button
                   v-if="!pending"
                   type="button"
-                  class="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2 text-sm font-extrabold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
+                  class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-700 px-5 py-2 text-sm font-extrabold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
                   @click="emit('retry')"
                 >
                   重新生成评估
@@ -156,7 +156,7 @@ function onClose() {
                 <button
                   v-else
                   type="button"
-                  class="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2 text-sm font-extrabold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
+                  class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-700 px-5 py-2 text-sm font-extrabold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
                   @click="emit('retry')"
                 >
                   立即刷新
@@ -199,7 +199,7 @@ function onClose() {
           <div class="flex-1 overflow-y-auto px-6 py-4 space-y-5">
             <!-- Dimension score bars -->
             <div>
-              <h3 class="mb-3 text-sm font-extrabold text-gray-500">各维度得分</h3>
+              <h3 class="mb-3 text-sm font-extrabold text-gray-700">各维度得分</h3>
               <div class="space-y-3">
                 <div
                   v-for="(dim, index) in evaluation.dimensions"
@@ -225,7 +225,7 @@ function onClose() {
                       }"
                     />
                   </div>
-                  <p class="text-xs leading-relaxed text-gray-500">{{ dim.comment }}</p>
+                  <p class="text-xs leading-relaxed text-gray-600">{{ dim.comment }}</p>
                   <!-- IM-09：证据锚点，点击定位到该轮回答 -->
                   <div v-if="dim.evidence && dim.evidence.length" class="flex flex-wrap gap-1.5 pt-1">
                     <button
@@ -255,7 +255,7 @@ function onClose() {
 
             <!-- Summary -->
             <div>
-              <h3 class="mb-2 text-sm font-extrabold text-gray-500">总体评价</h3>
+              <h3 class="mb-2 text-sm font-extrabold text-gray-700">总体评价</h3>
               <p class="rounded-xl bg-blue-50/70 px-4 py-3 text-sm leading-relaxed text-gray-700">
                 {{ evaluation.summary }}
               </p>
@@ -298,7 +298,7 @@ function onClose() {
           <div class="flex-shrink-0 border-t border-gray-100 px-6 py-4 space-y-2">
             <button
               type="button"
-              class="w-full rounded-2xl bg-gradient-to-r from-orange-400 to-rose-400 py-3 text-sm font-extrabold text-white shadow-lg transition-all active:scale-95 hover:-translate-y-0.5 hover:from-orange-500 hover:to-rose-500"
+              class="w-full rounded-2xl bg-gradient-to-r from-rose-600 to-orange-700 py-3 text-sm font-extrabold text-white shadow-lg transition-all active:scale-95 hover:-translate-y-0.5 hover:from-orange-500 hover:to-rose-500"
               @click="onBack"
             >
               返回面试设置
