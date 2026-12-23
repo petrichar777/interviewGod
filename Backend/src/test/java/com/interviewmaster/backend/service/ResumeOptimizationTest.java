@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -39,6 +41,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -103,6 +107,26 @@ class ResumeOptimizationTest {
 
     private InterviewService interviewService;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<String, ResumeOptimization> taskStore = new ConcurrentHashMap<>();
+
+    private ResumeOptimization copyTask(ResumeOptimization source) {
+        ResumeOptimization copy = new ResumeOptimization();
+        copy.setId(source.getId());
+        copy.setUserId(source.getUserId());
+        copy.setTaskId(source.getTaskId());
+        copy.setResumeName(source.getResumeName());
+        copy.setTargetJob(source.getTargetJob());
+        copy.setResumeText(source.getResumeText());
+        copy.setJobDescription(source.getJobDescription());
+        copy.setResultJson(source.getResultJson());
+        copy.setStatus(source.getStatus());
+        copy.setErrorMessage(source.getErrorMessage());
+        copy.setQuotaHold(source.getQuotaHold());
+        copy.setQuotaRefunded(source.getQuotaRefunded());
+        copy.setCreatedAt(source.getCreatedAt());
+        copy.setUpdatedAt(source.getUpdatedAt());
+        return copy;
+    }
 
     private User makeUser(Long id, int extraResumeQuota) {
         User user = new User();
@@ -140,12 +164,71 @@ class ResumeOptimizationTest {
         // so async method is called synchronously in tests.
         lenient().when(applicationContext.getBean(InterviewService.class))
                 .thenAnswer(inv -> interviewService);
-        // 任务落库默认成功：Mockito 对 int 默认返回 0，会被生产代码判为「简历任务创建失败」
-        lenient().when(resumeOptimizationMapper.insert(any(ResumeOptimization.class))).thenReturn(1);
-        // 11-D 终态条件写：默认模拟“任务仍处于 PROCESSING，本次更新生效”
+        taskStore.clear();
+        // 任务落库默认成功并保存在内存中，模拟同一任务行后续查询/状态更新
+        lenient().when(resumeOptimizationMapper.insert(any(ResumeOptimization.class))).thenAnswer(inv -> {
+            ResumeOptimization record = inv.getArgument(0);
+            taskStore.put(record.getTaskId(), copyTask(record));
+            return 1;
+        });
+        // 11-D 终态条件写：任务行仍为 PROCESSING 时本次更新生效；外部构造的任务默认视为更新成功
         lenient().when(resumeOptimizationMapper.updateResultByTaskId(
                         anyString(), anyString(), anyString(), nullable(String.class)))
+                .thenAnswer(inv -> {
+                    ResumeOptimization record = taskStore.get(inv.getArgument(0));
+                    if (record == null) {
+                        return 1;
+                    }
+                    if (!"PROCESSING".equals(record.getStatus())) {
+                        return 0;
+                    }
+                    record.setStatus(inv.getArgument(1));
+                    record.setResultJson(inv.getArgument(2));
+                    record.setErrorMessage(inv.getArgument(3));
+                    return 1;
+                });
+        lenient().when(resumeOptimizationMapper.selectByTaskIdAndUserId(anyString(), anyLong()))
+                .thenAnswer(inv -> taskStore.get(inv.getArgument(0)));
+        // R03 每日额度账本默认：占用成功、退款成功；具体用例可覆盖为失败/异常
+        lenient().when(resumeOptimizationMapper.ensureDailyQuotaRow(anyLong(), any())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.tryIncrementDailyQuota(anyLong(), any(), anyInt())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.decrementDailyQuota(anyLong(), any())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.selectDailyUsed(anyLong(), any())).thenReturn(null);
+        lenient().when(resumeOptimizationMapper.raiseDailyQuotaUsed(anyLong(), any(), anyInt())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.insertQuotaOperation(anyString(), anyLong(), anyString())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.markQuotaOperationRefundPending(anyString(), anyLong())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.markQuotaOperationConsumed(anyString(), anyLong())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.refundExtraQuotaOperationOnce(anyString(), anyLong())).thenReturn(1);
+        lenient().when(resumeOptimizationMapper.refundDailyQuotaOperationOnce(anyString(), anyLong(), any(), anyString()))
                 .thenReturn(1);
+        lenient().when(resumeOptimizationMapper.listRecoverableQuotaOperations(anyLong(), any()))
+                .thenReturn(Collections.emptyList());
+        lenient().when(resumeOptimizationMapper.refundDailyQuotaOnce(anyString(), anyLong(), any(), anyString()))
+                .thenAnswer(inv -> {
+                    ResumeOptimization record = taskStore.get(inv.getArgument(0));
+                    if (record == null) {
+                        return 1;
+                    }
+                    if (!"FAILED".equals(record.getStatus())
+                            || (record.getQuotaRefunded() != null && record.getQuotaRefunded() >= 1)) {
+                        return 0;
+                    }
+                    record.setQuotaRefunded(1);
+                    return 1;
+                });
+        lenient().when(resumeOptimizationMapper.refundExtraQuotaOnce(anyString(), anyLong()))
+                .thenAnswer(inv -> {
+                    ResumeOptimization record = taskStore.get(inv.getArgument(0));
+                    if (record == null) {
+                        return 1;
+                    }
+                    if (!"FAILED".equals(record.getStatus())
+                            || (record.getQuotaRefunded() != null && record.getQuotaRefunded() >= 1)) {
+                        return 0;
+                    }
+                    record.setQuotaRefunded(1);
+                    return 1;
+                });
         interviewService = new InterviewService(stringRedisTemplate, interviewSessionMapper,
                 interviewMessageMapper, questionMapper, deepSeekService, objectMapper, redisUtil, checkinService,
                 userMapper, resumeOptimizationMapper, applicationContext,
@@ -162,7 +245,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("正常流程：返回 AI 分析结果")
         void success() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             ResumeOptimizeResponse aiResult = makeAiResponse();
@@ -176,12 +258,14 @@ class ResumeOptimizationTest {
             assertEquals(85, result.getOverallScore());
             assertEquals("整体评价良好", result.getSummary());
             verify(deepSeekService, times(1)).optimizeResume(anyString(), anyString(), any());
+            verify(resumeOptimizationMapper, times(1)).insertQuotaOperation(
+                    anyString(), eq(1L), eq("DAILY|" + java.time.LocalDate.now()));
+            verify(resumeOptimizationMapper, times(1)).markQuotaOperationConsumed(anyString(), eq(1L));
         }
 
         @Test
         @DisplayName("AI 返回 null 时抛出异常")
         void aiReturnsNull() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
@@ -220,7 +304,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("正常流程：返回 taskId，异步处理完成后 Redis + DB 写入结果")
         void success() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             ResumeOptimizeResponse aiResult = makeAiResponse();
@@ -259,7 +342,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("AI 抛出异常时状态标记为 FAILED")
         void aiThrowsException() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
@@ -277,7 +359,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("AI 返回 null 时状态标记为 FAILED")
         void aiReturnsNull() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
@@ -292,70 +373,143 @@ class ResumeOptimizationTest {
         }
 
         @Test
-        @DisplayName("失败退还每日基础额度（RS-02）")
+        @DisplayName("失败退还每日基础额度（RS-02）：按数据库任务行幂等退还")
         void failureRefundsDailyQuota() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenThrow(new RuntimeException("DeepSeek API 超时"));
             String hold = "DAILY|" + java.time.LocalDate.now();
-            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn(hold);
-            when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), eq("1"), any()))
-                    .thenReturn(true);
 
             ResumeOptimizeAsyncResponse response = interviewService.optimizeResumeAsync(1L,
                     makeRequest("简历", "JD"));
 
-            // 占用记录为 DAILY，失败后应回补每日计数
+            // 占用记录为 DAILY，失败后按任务行条件更新退还每日账本
             verify(valueOperations).set(eq("resume:quota:hold:" + response.getTaskId()), eq(hold), any());
-            verify(valueOperations).setIfAbsent(eq("resume:quota:refunded:" + response.getTaskId()), eq("1"), any());
-            verify(valueOperations, times(1)).decrement(anyString());
+            verify(resumeOptimizationMapper).tryIncrementDailyQuota(eq(1L), eq(java.time.LocalDate.now()), eq(5));
+            verify(resumeOptimizationMapper, times(1)).refundDailyQuotaOnce(
+                    eq(response.getTaskId()), eq(1L), eq(java.time.LocalDate.now()), eq(hold));
+            verify(valueOperations, never()).decrement(anyString());
+            verify(valueOperations, never()).setIfAbsent(startsWith("resume:quota:refunded:"), anyString(), any());
             verify(userMapper, never()).incrementExtraResumeQuota(anyLong());
         }
 
         @Test
-        @DisplayName("失败退还赠送额度（RS-02）")
+        @DisplayName("失败退还赠送额度（RS-02）：按任务行原子退还一次")
         void failureRefundsExtraQuota() {
             when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(1);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenThrow(new RuntimeException("DeepSeek API 超时"));
-            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn("EXTRA");
-            when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), eq("1"), any()))
-                    .thenReturn(true);
 
             ResumeOptimizeAsyncResponse response = interviewService.optimizeResumeAsync(1L,
                     makeRequest("简历", "JD"));
 
             verify(valueOperations).set(eq("resume:quota:hold:" + response.getTaskId()), eq("EXTRA"), any());
-            verify(userMapper, times(1)).incrementExtraResumeQuota(1L);
+            verify(resumeOptimizationMapper, times(1)).refundExtraQuotaOnce(response.getTaskId(), 1L);
+            verify(userMapper, never()).incrementExtraResumeQuota(1L);
             verify(valueOperations, never()).decrement(anyString());
         }
 
         @Test
         @DisplayName("同一 taskId 重复失败只退还一次（幂等）")
         void repeatedFailureRefundsOnce() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenThrow(new RuntimeException("DeepSeek API 超时"));
-            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn("DAILY");
-            when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), eq("1"), any()))
-                    .thenReturn(true);
 
             ResumeOptimizeAsyncResponse response = interviewService.optimizeResumeAsync(1L,
                     makeRequest("简历", "JD"));
 
-            // 幂等键已被占用（说明此前已退还过），本次不应再次退还
-            when(valueOperations.setIfAbsent(eq("resume:quota:refunded:" + response.getTaskId()), eq("1"), any()))
-                    .thenReturn(false);
-
+            // 重复失败回调：终态条件写返回 0，不会再次退款
             interviewService.processResumeOptimizeAsync(response.getTaskId(), 1L, "简历", "JD", List.of());
 
-            verify(valueOperations, times(1)).decrement(anyString());
+            verify(resumeOptimizationMapper, times(1)).refundDailyQuotaOnce(
+                    eq(response.getTaskId()), eq(1L), any(), startsWith("DAILY|"));
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("BE-03：任务行持久化占用来源与退款状态，Redis 丢键后仍按数据库事实退还每日额度")
+        void persistedDailyHoldRefundsWhenRedisHoldKeyLost() {
+            // Redis hold 键丢失：数据库任务行仍保存 DAILY|日期
+            ResumeOptimization persisted = new ResumeOptimization();
+            persisted.setTaskId("ro_1_PERSIST");
+            persisted.setUserId(1L);
+            persisted.setStatus("FAILED");
+            persisted.setQuotaHold("DAILY|2026-12-12");
+            persisted.setQuotaRefunded(0);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId(eq("ro_1_PERSIST"), eq(1L)))
+                    .thenReturn(persisted);
+            when(resumeOptimizationMapper.refundDailyQuotaOnce(
+                    eq("ro_1_PERSIST"), eq(1L), eq(java.time.LocalDate.of(2026, 12, 12)), eq("DAILY|2026-12-12")))
+                    .thenReturn(1);
+
+            interviewService.processResumeOptimizeAsync("ro_1_PERSIST", 1L, "简历", "JD", List.of());
+
+            verify(resumeOptimizationMapper).refundDailyQuotaOnce(
+                    eq("ro_1_PERSIST"), eq(1L), eq(java.time.LocalDate.of(2026, 12, 12)), eq("DAILY|2026-12-12"));
+            verify(valueOperations, never()).get("resume:quota:hold:ro_1_PERSIST");
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("BE-03：赠送额度按任务行原子退还一次，重复失败回调不再二次退款")
+        void persistedExtraHoldRefundsAtomicallyOnce() {
+            ResumeOptimization persisted = new ResumeOptimization();
+            persisted.setTaskId("ro_1_EXTRA");
+            persisted.setUserId(1L);
+            persisted.setStatus("FAILED");
+            persisted.setQuotaHold("EXTRA");
+            persisted.setQuotaRefunded(0);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_EXTRA", 1L)).thenReturn(persisted);
+            when(resumeOptimizationMapper.refundExtraQuotaOnce("ro_1_EXTRA", 1L)).thenReturn(1);
+
+            ResumeOptimizeResultResponse result = interviewService.getOptimizeResult(1L, "ro_1_EXTRA");
+
+            assertEquals("FAILED", result.getStatus());
+            verify(resumeOptimizationMapper, times(1)).refundExtraQuotaOnce("ro_1_EXTRA", 1L);
+            verify(valueOperations, never()).decrement(anyString());
+
+            // 已退事实：再次读取失败任务不再调用退款
+            persisted.setQuotaRefunded(1);
+            interviewService.getOptimizeResult(1L, "ro_1_EXTRA");
+            verify(resumeOptimizationMapper, times(1)).refundExtraQuotaOnce("ro_1_EXTRA", 1L);
+        }
+
+        @Test
+        @DisplayName("BE-03：创建任务时把占用来源写入任务行")
+        void taskRowStoresQuotaHold() {
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+
+            interviewService.optimizeResumeAsync(1L, makeRequest("简历内容", "JD"));
+
+            ArgumentCaptor<ResumeOptimization> captor = ArgumentCaptor.forClass(ResumeOptimization.class);
+            verify(resumeOptimizationMapper, times(1)).insert(captor.capture());
+            assertEquals("DAILY|" + java.time.LocalDate.now(), captor.getValue().getQuotaHold());
+            assertEquals(0, captor.getValue().getQuotaRefunded());
+        }
+
+        @Test
+        @DisplayName("BE-03：同步路径先收集洞察再扣额度，洞察阶段不产生已扣未退")
+        void syncCollectInsightsBeforeConsumeQuota() {
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+
+            interviewService.optimizeResume(1L, makeRequest("简历", "JD"));
+
+            org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(
+                    interviewSessionMapper, userMapper, resumeOptimizationMapper);
+            inOrder.verify(interviewSessionMapper).listLatestScoredSessions(eq(1L), eq(5));
+            inOrder.verify(userMapper).decrementExtraResumeQuota(1L);
+            inOrder.verify(resumeOptimizationMapper).tryIncrementDailyQuota(eq(1L), any(), eq(5));
         }
 
         @Test
@@ -419,6 +573,8 @@ class ResumeOptimizationTest {
             record.setStatus("FAILED");
             record.setTaskId("failed");
             when(resumeOptimizationMapper.selectLatestByUserId(1L)).thenReturn(record);
+            // 历史任务缺少持久化占用来源，确认任务行存在后走旧 Redis 兼容路径
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("failed", 1L)).thenReturn(record);
             when(valueOperations.get("resume:quota:hold:failed")).thenReturn("EXTRA", "EXTRA", null);
             when(valueOperations.setIfAbsent(eq("resume:quota:refunded:failed"), eq("1"), any()))
                     .thenReturn(true);
@@ -438,21 +594,23 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("B02：跨零点失败退回到扣减当天，不污染次日计数")
         void refundUsesOriginalHoldDate() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
-            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
-                    .thenReturn(Collections.emptyList());
-            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
-                    .thenThrow(new RuntimeException("DeepSeek API 超时"));
-            when(valueOperations.get(startsWith("resume:quota:hold:"))).thenReturn("DAILY|2026-12-12");
-            when(valueOperations.setIfAbsent(startsWith("resume:quota:refunded:"), eq("1"), any()))
-                    .thenReturn(true);
+            ResumeOptimization persisted = new ResumeOptimization();
+            persisted.setTaskId("ro_1_CROSS");
+            persisted.setUserId(1L);
+            persisted.setStatus("FAILED");
+            persisted.setQuotaHold("DAILY|2026-12-12");
+            persisted.setQuotaRefunded(0);
+            when(valueOperations.get("resume:optimize:result:1:ro_1_CROSS")).thenReturn(null);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_CROSS", 1L)).thenReturn(persisted);
+            when(resumeOptimizationMapper.refundDailyQuotaOnce(
+                    eq("ro_1_CROSS"), eq(1L), eq(java.time.LocalDate.of(2026, 12, 12)), eq("DAILY|2026-12-12")))
+                    .thenReturn(1);
 
-            interviewService.optimizeResumeAsync(1L, makeRequest("简历", "JD"));
+            interviewService.getOptimizeResult(1L, "ro_1_CROSS");
 
-            ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
-            verify(valueOperations, times(1)).decrement(keyCaptor.capture());
-            assertTrue(keyCaptor.getValue().endsWith("2026-12-12"),
-                    "应退回扣减当天，实际 key=" + keyCaptor.getValue());
+            verify(resumeOptimizationMapper).refundDailyQuotaOnce(
+                    eq("ro_1_CROSS"), eq(1L), eq(java.time.LocalDate.of(2026, 12, 12)), eq("DAILY|2026-12-12"));
+            verify(valueOperations, never()).decrement(anyString());
         }
 
         @Test
@@ -731,7 +889,7 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("基础配额内允许请求（第5次）")
         void withinBaseQuota_allowed() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(5L);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(4);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
@@ -741,14 +899,16 @@ class ResumeOptimizationTest {
                     makeRequest("简历", "JD"));
 
             assertNotNull(result);
-            // 第5次恰好等于 baseMaxDaily(5)，decrementExtraResumeQuota 被调用但返回 0（无额外配额）
+            // 第5次仍在账本上限内，占用后成功
             verify(userMapper, times(1)).decrementExtraResumeQuota(1L);
+            verify(resumeOptimizationMapper).tryIncrementDailyQuota(eq(1L), any(), eq(5));
         }
 
         @Test
         @DisplayName("超过基础配额（第6次）但无额外配额时拒绝")
         void exceedsBaseQuota_noExtra_rejected() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(6L);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(5);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
 
             BusinessException ex = assertThrows(BusinessException.class,
                     () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
@@ -778,10 +938,10 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("额外配额用完时回退到每日配额检查并拒绝")
         void extraQuota_exhausted_rejected() {
-            // 额外配额已耗尽，decrement 返回 0
+            // 额外配额已耗尽，decrement 返回 0；账本已用满 5 次
             when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
-            // base=5，第8次超过基础配额
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(8L);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(5);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
 
             BusinessException ex = assertThrows(BusinessException.class,
                     () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
@@ -822,22 +982,27 @@ class ResumeOptimizationTest {
         }
 
         @Test
-        @DisplayName("并发请求超出配额时，DECR 回退防止计数器虚增")
+        @DisplayName("并发请求竞争最后一个账本槽位，只有一次成功且账本不虚增")
         void concurrentExceedQuota_counterNotInflated() throws Exception {
-            // 用户已使用 4 次 (counter 起始为 4)，基础配额 5，无额外配额
+            // 数据库账本已使用 4 次，基础配额 5，无额外配额
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenReturn(makeAiResponse());
 
-            AtomicLong counter = new AtomicLong(4);
-            mockAtomicIncrement(counter);
-            // DECR on rejection: counter goes back down
-            AtomicLong decrCount = new AtomicLong(0);
-            when(valueOperations.decrement(anyString())).thenAnswer(inv -> {
-                decrCount.incrementAndGet();
-                return counter.decrementAndGet();
-            });
+            AtomicInteger dbUsed = new AtomicInteger(4);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> dbUsed.get());
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5)))
+                    .thenAnswer(inv -> {
+                        synchronized (dbUsed) {
+                            if (dbUsed.get() >= 5) {
+                                return 0;
+                            }
+                            dbUsed.incrementAndGet();
+                            return 1;
+                        }
+                    });
 
             int threadCount = 6;
             ExecutorService executor = Executors.newFixedThreadPool(threadCount);
@@ -861,19 +1026,12 @@ class ResumeOptimizationTest {
             latch.await(10, TimeUnit.SECONDS);
             executor.shutdown();
 
-            // 期望：只有 1 个成功（第5个槽位），5 个被拒
             assertEquals(1, successCount.get(),
                     "只剩 1 个配额槽位时，应恰好 1 个请求成功");
             assertEquals(5, rejectCount.get(),
                     "其余 5 个请求应被拒绝");
-
-            // 修复后：计数器应为 5（4+1 成功, 5 个拒绝各 DECR 回退）
-            // 由于并发顺序不确定，最终 counter ≈ 5（精确值取决于 INCR/DECR 的竞争）
-            long finalCounter = counter.get();
-            assertEquals(5, decrCount.get(),
-                    "5 个被拒请求都应执行了 DECR");
-            System.out.println("=== 并发超出配额后计数器值: " + finalCounter
-                    + " (起始 4, 期望 ≈ 5, DECR 调用次数: " + decrCount.get() + ") ===");
+            assertEquals(5, dbUsed.get(), "账本最终只应增加到 5");
+            verify(valueOperations, never()).decrement(anyString());
         }
 
         @Test
@@ -885,15 +1043,26 @@ class ResumeOptimizationTest {
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenReturn(makeAiResponse());
 
-            AtomicLong counter = new AtomicLong(4);
-            mockAtomicIncrement(counter);
+            // 数据库账本已使用 4 次（只剩 1 个基础槽位），另有 1 次额外配额
+            AtomicInteger dbUsed = new AtomicInteger(4);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> dbUsed.get());
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5)))
+                    .thenAnswer(inv -> {
+                        synchronized (dbUsed) {
+                            if (dbUsed.get() >= 5) {
+                                return 0;
+                            }
+                            dbUsed.incrementAndGet();
+                            return 1;
+                        }
+                    });
 
-            // decrementExtraResumeQuota 的 SQL 有 WHERE extra_interview_quota > 0 保护
-            // 但这里测试的是 TOCTOU：多个线程同时读到 extra=1 然后都去扣减
+            // decrementExtraResumeQuota 的 SQL 有 WHERE extra_resume_quota > 0 保护
+            // 多个线程同时读到 extra=1 竞争扣减时只有一次返回成功
             AtomicInteger decrementCallCount = new AtomicInteger(0);
             doAnswer(inv -> {
                 decrementCallCount.incrementAndGet();
-                // MyBatis update 返回 1 表示成功，返回 0 表示条件不满足
                 return decrementCallCount.get() <= 1 ? 1 : 0;
             }).when(userMapper).decrementExtraResumeQuota(1L);
 
@@ -919,14 +1088,10 @@ class ResumeOptimizationTest {
             latch.await(10, TimeUnit.SECONDS);
             executor.shutdown();
 
-            // max=6, 起始 counter=4, 所以槽位: 5(基础最后一个), 6(额外配额)
-            // 期望最多 2 个成功
-            assertTrue(successCount.get() <= 2,
-                    "最多 2 个成功（基础槽位 5 + 额外 1），实际成功: " + successCount.get());
-
-            System.out.println("=== 并发额外配额: 成功=" + successCount.get()
-                    + ", 拒绝=" + rejectCount.get()
-                    + ", decrementExtraResumeQuota 调用次数=" + decrementCallCount.get() + " ===");
+            // 最多 2 个成功：1 个基础槽位 + 1 个额外配额，账本不超过 5
+            assertEquals(2, successCount.get(),
+                    "最多 2 个成功（基础槽位 1 + 额外 1），实际成功: " + successCount.get());
+            assertEquals(5, dbUsed.get(), "每日账本不应超过 5");
         }
 
         @Test
@@ -937,17 +1102,22 @@ class ResumeOptimizationTest {
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenReturn(makeAiResponse());
 
-            // 为每个用户独立的计数器
-            AtomicLong counter1 = new AtomicLong(4); // user1 剩 1 个基础配额
-            AtomicLong counter2 = new AtomicLong(0); // user2 有 5 个额外，剩很多
-
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenAnswer(inv -> {
-                String key = inv.getArgument(0);
-                if (key.contains(":1:")) {
-                    return counter1.incrementAndGet();
-                }
-                return counter2.incrementAndGet();
-            });
+            // 为每个用户独立的账本计数
+            AtomicInteger dbUsed1 = new AtomicInteger(4); // user1 剩 1 个基础配额
+            AtomicInteger dbUsed2 = new AtomicInteger(0); // user2 配额充足
+            when(resumeOptimizationMapper.selectDailyUsed(anyLong(), any()))
+                    .thenAnswer(inv -> inv.<Long>getArgument(0) == 1L ? dbUsed1.get() : dbUsed2.get());
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(anyLong(), any(), eq(5)))
+                    .thenAnswer(inv -> {
+                        AtomicInteger used = inv.<Long>getArgument(0) == 1L ? dbUsed1 : dbUsed2;
+                        synchronized (used) {
+                            if (used.get() >= 5) {
+                                return 0;
+                            }
+                            used.incrementAndGet();
+                            return 1;
+                        }
+                    });
 
             int threadCount = 6; // 每人 3 个并发
             ExecutorService executor = Executors.newFixedThreadPool(threadCount);
@@ -1001,9 +1171,6 @@ class ResumeOptimizationTest {
                     .thenReturn(Collections.emptyList());
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenReturn(makeAiResponse());
-
-            AtomicLong counter = new AtomicLong(0);
-            mockAtomicIncrement(counter);
 
             int threadCount = 10;
             ExecutorService executor = Executors.newFixedThreadPool(threadCount);
@@ -1093,7 +1260,8 @@ class ResumeOptimizationTest {
         @DisplayName("extraResumeQuota 为 null 时 decrement SQL 条件不成立返回 0")
         void nullExtraQuota_treatedAsZero() {
             // extra_resume_quota IS NULL → extra_resume_quota > 0 为 NULL → UPDATE 不命中 → 返回 0
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(6L);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(5);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
 
             BusinessException ex = assertThrows(BusinessException.class,
                     () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
@@ -1104,7 +1272,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("overallScore 为 null 时设为 0")
         void nullOverallScore_setToZero() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
             ResumeOptimizeResponse aiResult = new ResumeOptimizeResponse();
@@ -1122,7 +1289,6 @@ class ResumeOptimizationTest {
         @Test
         @DisplayName("面试洞察收集失败不影响主流程")
         void interviewInsightsFailure_doesNotBlock() {
-            when(redisUtil.incrementWithExpiry(anyString(), any())).thenReturn(1L);
             // 查询面试记录时抛出异常
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenThrow(new RuntimeException("DB连接超时"));
@@ -1148,6 +1314,579 @@ class ResumeOptimizationTest {
                     () -> interviewService.optimizeResume(1L, req));
 
             assertEquals("简历内容不能为空", ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("R02：数据库读取异常时不回退旧 Redis 退款路径，避免数据库已退后二次退还")
+        void dbReadFailureDoesNotFallBackToLegacyRefund() {
+            ResumeOptimization failed = new ResumeOptimization();
+            failed.setTaskId("ro_1_DBFAIL");
+            failed.setUserId(1L);
+            failed.setStatus("FAILED");
+            failed.setQuotaHold("EXTRA");
+            failed.setQuotaRefunded(0);
+            when(valueOperations.get("resume:optimize:result:1:ro_1_DBFAIL")).thenReturn(null);
+            // 第一次查询任务成功；退款内再次读取任务行时数据库异常
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_DBFAIL", 1L))
+                    .thenReturn(failed)
+                    .thenThrow(new RuntimeException("db temporarily down"));
+            // 旧 Redis 兼容键仍然存在，模拟数据库已原子退款但清理失败
+            lenient().when(valueOperations.get("resume:quota:hold:ro_1_DBFAIL")).thenReturn("EXTRA");
+            lenient().when(valueOperations.setIfAbsent(eq("resume:quota:refunded:ro_1_DBFAIL"), eq("1"), any()))
+                    .thenReturn(true);
+
+            ResumeOptimizeResultResponse result = interviewService.getOptimizeResult(1L, "ro_1_DBFAIL");
+
+            assertEquals("FAILED", result.getStatus());
+            verify(resumeOptimizationMapper, never()).refundExtraQuotaOnce(anyString(), anyLong());
+            verify(userMapper, never()).incrementExtraResumeQuota(anyLong());
+            verify(valueOperations, never()).setIfAbsent(startsWith("resume:quota:refunded:"), anyString(), any());
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("R03：Redis 丢键后 A 退款只按数据库占用事实回写，不误减 B 的计数")
+        void dailyRefundReconcilesFromDatabaseFact() {
+            ResumeOptimization failed = new ResumeOptimization();
+            failed.setTaskId("ro_1_RECON");
+            failed.setUserId(1L);
+            failed.setStatus("FAILED");
+            failed.setQuotaHold("DAILY|2026-12-12");
+            failed.setQuotaRefunded(0);
+            when(valueOperations.get("resume:optimize:result:1:ro_1_RECON")).thenReturn(null);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_RECON", 1L)).thenReturn(failed);
+            when(resumeOptimizationMapper.refundDailyQuotaOnce(
+                    "ro_1_RECON", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12")).thenReturn(1);
+            // A 已退，B 仍占用，数据库事实 used_count = 1
+            when(resumeOptimizationMapper.selectDailyUsed(1L, java.time.LocalDate.of(2026, 12, 12))).thenReturn(1);
+
+            interviewService.getOptimizeResult(1L, "ro_1_RECON");
+
+            verify(resumeOptimizationMapper).refundDailyQuotaOnce(
+                    "ro_1_RECON", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12");
+            verify(valueOperations).set(eq("resume:daily:1:2026-12-12"), eq("1"), any(Duration.class));
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("R03：退款标记丢失且重复回调时任务粒度幂等，只退还一次")
+        void dailyRefundIdempotentEvenWhenRedisMarkerLost() {
+            ResumeOptimization failed = new ResumeOptimization();
+            failed.setTaskId("ro_1_DUP");
+            failed.setUserId(1L);
+            failed.setStatus("FAILED");
+            failed.setQuotaHold("DAILY|2026-12-12");
+            failed.setQuotaRefunded(0);
+            when(valueOperations.get("resume:optimize:result:1:ro_1_DUP")).thenReturn(null);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_DUP", 1L)).thenReturn(failed);
+            // 第一次数据库条件更新成功，第二次任务已标记退款返回 0
+            when(resumeOptimizationMapper.refundDailyQuotaOnce(
+                    "ro_1_DUP", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12"))
+                    .thenReturn(1, 0);
+            when(resumeOptimizationMapper.selectDailyUsed(1L, java.time.LocalDate.of(2026, 12, 12))).thenReturn(1);
+
+            interviewService.getOptimizeResult(1L, "ro_1_DUP");
+            interviewService.getOptimizeResult(1L, "ro_1_DUP");
+
+            verify(resumeOptimizationMapper, times(2)).refundDailyQuotaOnce(
+                    "ro_1_DUP", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12");
+            verify(resumeOptimizationMapper, times(1)).selectDailyUsed(1L, java.time.LocalDate.of(2026, 12, 12));
+            verify(valueOperations, times(1)).set(eq("resume:daily:1:2026-12-12"), eq("1"), any(Duration.class));
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("R03：数据库更新失败时不触碰 Redis，后续重试成功")
+        void dailyRefundDbFailureLeavesRedisUntouchedThenRetries() {
+            ResumeOptimization failed = new ResumeOptimization();
+            failed.setTaskId("ro_1_RETRY");
+            failed.setUserId(1L);
+            failed.setStatus("FAILED");
+            failed.setQuotaHold("DAILY|2026-12-12");
+            failed.setQuotaRefunded(0);
+            when(valueOperations.get("resume:optimize:result:1:ro_1_RETRY")).thenReturn(null);
+            when(resumeOptimizationMapper.selectByTaskIdAndUserId("ro_1_RETRY", 1L)).thenReturn(failed);
+            when(resumeOptimizationMapper.refundDailyQuotaOnce(
+                    "ro_1_RETRY", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12"))
+                    .thenThrow(new RuntimeException("db timeout"))
+                    .thenReturn(1);
+            when(resumeOptimizationMapper.selectDailyUsed(1L, java.time.LocalDate.of(2026, 12, 12))).thenReturn(0);
+
+            interviewService.getOptimizeResult(1L, "ro_1_RETRY");
+            verify(valueOperations, never()).decrement(anyString());
+            verify(valueOperations, never()).set(anyString(), anyString(), any(Duration.class));
+
+            interviewService.getOptimizeResult(1L, "ro_1_RETRY");
+            verify(resumeOptimizationMapper, times(2)).refundDailyQuotaOnce(
+                    "ro_1_RETRY", 1L, java.time.LocalDate.of(2026, 12, 12), "DAILY|2026-12-12");
+            verify(valueOperations).set(eq("resume:daily:1:2026-12-12"), eq("0"), any(Duration.class));
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("Q01：旧 Redis 当日已用5时首个新请求必须拒绝且不调用模型")
+        void q01_legacyRedisUsed5RejectsFirstNewRequest() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(null);
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("5");
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), eq(5))).thenReturn(1);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertTrue(ex.getMessage().contains("5"));
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+            verify(resumeOptimizationMapper).insertDailyQuotaIfAbsent(eq(1L), any(), eq(5));
+            verify(resumeOptimizationMapper, never()).insertQuotaOperation(anyString(), anyLong(), anyString());
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+            verify(valueOperations, never()).decrement(anyString());
+        }
+
+        @Test
+        @DisplayName("Q01：旧 Redis 当日已用3时新版本最多再成功2次")
+        void q01_legacyRedisUsed3AllowsAtMostTwoMore() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            AtomicInteger dbUsed = new AtomicInteger(0);
+            java.util.concurrent.atomic.AtomicBoolean rowExists = new java.util.concurrent.atomic.AtomicBoolean(false);
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("3");
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> rowExists.get() ? dbUsed.get() : null);
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), anyInt())).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (rowExists.get()) {
+                        return 0;
+                    }
+                    dbUsed.set(inv.getArgument(2));
+                    rowExists.set(true);
+                    return 1;
+                }
+            });
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (dbUsed.get() >= 5) {
+                        return 0;
+                    }
+                    dbUsed.incrementAndGet();
+                    return 1;
+                }
+            });
+
+            assertNotNull(interviewService.optimizeResume(1L, makeRequest("简历1", "JD")));
+            assertNotNull(interviewService.optimizeResume(1L, makeRequest("简历2", "JD")));
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历3", "JD")));
+
+            assertTrue(ex.getMessage().contains("5"));
+            verify(deepSeekService, times(2)).optimizeResume(anyString(), anyString(), any());
+            assertEquals(5, dbUsed.get());
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Q01：新用户最多成功5次，第6次拒绝")
+        void q01_newUserAllowsFiveTimesOnly() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            AtomicInteger dbUsed = new AtomicInteger(0);
+            java.util.concurrent.atomic.AtomicBoolean rowExists = new java.util.concurrent.atomic.AtomicBoolean(false);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> rowExists.get() ? dbUsed.get() : null);
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), anyInt())).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (rowExists.get()) {
+                        return 0;
+                    }
+                    dbUsed.set(inv.getArgument(2));
+                    rowExists.set(true);
+                    return 1;
+                }
+            });
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (dbUsed.get() >= 5) {
+                        return 0;
+                    }
+                    dbUsed.incrementAndGet();
+                    return 1;
+                }
+            });
+
+            for (int i = 0; i < 5; i += 1) {
+                assertNotNull(interviewService.optimizeResume(1L, makeRequest("简历" + i, "JD")));
+            }
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历6", "JD")));
+
+            assertTrue(ex.getMessage().contains("5"));
+            verify(deepSeekService, times(5)).optimizeResume(anyString(), anyString(), any());
+            assertEquals(5, dbUsed.get());
+        }
+
+        @Test
+        @DisplayName("Q01：账本无当日记录且 Redis 不可用时拒绝发放额度")
+        void q01_redisUnavailableWithoutLedgerRejects() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(null);
+            when(valueOperations.get(startsWith("resume:daily:1:")))
+                    .thenThrow(new RuntimeException("redis down"));
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertEquals(503, ex.getCode());
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+            verify(resumeOptimizationMapper, never()).insertDailyQuotaIfAbsent(anyLong(), any(), anyInt());
+            verify(resumeOptimizationMapper, never()).tryIncrementDailyQuota(anyLong(), any(), anyInt());
+            verify(resumeOptimizationMapper, never()).insertQuotaOperation(anyString(), anyLong(), anyString());
+        }
+
+        @Test
+        @DisplayName("Q01：旧用量3并发下最多成功2次，不把并发增量当成旧用量")
+        void q01_legacyUsed3ConcurrentAllowsOnlyRemainingSlots() throws Exception {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            AtomicInteger dbUsed = new AtomicInteger(0);
+            java.util.concurrent.atomic.AtomicBoolean rowExists = new java.util.concurrent.atomic.AtomicBoolean(false);
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("3");
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> rowExists.get() ? dbUsed.get() : null);
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), anyInt())).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (rowExists.get()) {
+                        return 0;
+                    }
+                    dbUsed.set(inv.getArgument(2));
+                    rowExists.set(true);
+                    return 1;
+                }
+            });
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenAnswer(inv -> {
+                synchronized (dbUsed) {
+                    if (dbUsed.get() >= 5) {
+                        return 0;
+                    }
+                    dbUsed.incrementAndGet();
+                    return 1;
+                }
+            });
+
+            int threadCount = 6;
+            ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+            CountDownLatch latch = new CountDownLatch(threadCount);
+            AtomicInteger success = new AtomicInteger(0);
+            AtomicInteger rejected = new AtomicInteger(0);
+            for (int i = 0; i < threadCount; i += 1) {
+                final int index = i;
+                executor.submit(() -> {
+                    try {
+                        interviewService.optimizeResume(1L, makeRequest("简历" + index, "JD"));
+                        success.incrementAndGet();
+                    } catch (BusinessException ex) {
+                        rejected.incrementAndGet();
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+            }
+            latch.await(10, TimeUnit.SECONDS);
+            executor.shutdown();
+
+            assertEquals(2, success.get(), "旧用量3时只剩2个基础额度");
+            assertEquals(4, rejected.get());
+            assertEquals(5, dbUsed.get(), "账本最终应恰好为5");
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Q01：已存在账本时数据库事实优先，忽略 Redis 残留高水位并允许最后一次")
+        void q01_existingLedgerIgnoresStaleRedisHighWater() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            AtomicInteger dbUsed = new AtomicInteger(4);
+            // 残留的 Redis 高水位不得影响已存在账本
+            lenient().when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("5");
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> dbUsed.get());
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenAnswer(inv -> {
+                if (dbUsed.get() >= 5) {
+                    return 0;
+                }
+                return dbUsed.incrementAndGet() <= 5 ? 1 : 0;
+            });
+
+            ResumeOptimizeResponse result = interviewService.optimizeResume(1L, makeRequest("简历", "JD"));
+
+            assertNotNull(result);
+            assertEquals(5, dbUsed.get());
+            verify(deepSeekService, times(1)).optimizeResume(anyString(), anyString(), any());
+            verify(valueOperations, never()).get(startsWith("resume:daily:1:"));
+            verify(resumeOptimizationMapper, never()).decrementDailyQuota(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("Q01：Redis 缓存同步失败不影响数据库占用结果")
+        void q01_cacheSyncFailureDoesNotAffectDatabaseReserve() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            AtomicInteger dbUsed = new AtomicInteger(4);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenAnswer(inv -> dbUsed.get());
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenAnswer(inv -> {
+                if (dbUsed.get() >= 5) {
+                    return 0;
+                }
+                dbUsed.incrementAndGet();
+                return 1;
+            });
+            doThrow(new RuntimeException("redis sync down"))
+                    .when(valueOperations).set(startsWith("resume:daily:1:"), anyString(), any(Duration.class));
+
+            ResumeOptimizeResponse result = interviewService.optimizeResume(1L, makeRequest("简历", "JD"));
+
+            assertNotNull(result);
+            assertEquals(5, dbUsed.get());
+            verify(resumeOptimizationMapper, never()).decrementDailyQuota(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("Q01：旧用量迁移写入失败返回503，不按 0 已用发放额度")
+        void q01_migrationInsertFailureRejects503() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(null);
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("3");
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), eq(3)))
+                    .thenThrow(new RuntimeException("db write failed"));
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertEquals(503, ex.getCode());
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+            verify(resumeOptimizationMapper, never()).tryIncrementDailyQuota(anyLong(), any(), anyInt());
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Q04：同步接口失败后持久化占用事实，DB 写失败时可在后续读取重试退款")
+        void q04_syncFailureRetriesPersistedRefund() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(1);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenThrow(new RuntimeException("DeepSeek 超时"));
+            String[] capturedOpId = new String[1];
+            when(resumeOptimizationMapper.insertQuotaOperation(anyString(), eq(1L), anyString()))
+                    .thenAnswer(inv -> {
+                        capturedOpId[0] = inv.getArgument(0);
+                        return 1;
+                    });
+            when(resumeOptimizationMapper.refundExtraQuotaOperationOnce(anyString(), eq(1L)))
+                    .thenThrow(new RuntimeException("db write failed"))
+                    .thenReturn(1);
+            User user = makeUser(1L, 0);
+            when(userMapper.selectById(1L)).thenReturn(user);
+
+            RuntimeException ex = assertThrows(RuntimeException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+            assertEquals("DeepSeek 超时", ex.getMessage());
+            verify(resumeOptimizationMapper).insertQuotaOperation(eq(capturedOpId[0]), eq(1L), eq("EXTRA"));
+            verify(resumeOptimizationMapper).markQuotaOperationRefundPending(capturedOpId[0], 1L);
+            verify(resumeOptimizationMapper, times(1)).refundExtraQuotaOperationOnce(capturedOpId[0], 1L);
+
+            when(resumeOptimizationMapper.listRecoverableQuotaOperations(eq(1L), any()))
+                    .thenReturn(List.of(Map.of("opId", capturedOpId[0], "quotaHold", "EXTRA")));
+
+            interviewService.getResumeQuota(1L);
+
+            verify(resumeOptimizationMapper, times(2)).refundExtraQuotaOperationOnce(capturedOpId[0], 1L);
+        }
+
+        @Test
+        @DisplayName("Q04：同步接口每日额度失败按操作事实原子退款")
+        void q04_syncDailyFailureRefundsOperationOnce() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenThrow(new RuntimeException("DeepSeek 超时"));
+            String[] capturedOpId = new String[1];
+            when(resumeOptimizationMapper.insertQuotaOperation(anyString(), eq(1L), anyString()))
+                    .thenAnswer(inv -> {
+                        capturedOpId[0] = inv.getArgument(0);
+                        return 1;
+                    });
+
+            assertThrows(RuntimeException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            String hold = "DAILY|" + java.time.LocalDate.now();
+            verify(resumeOptimizationMapper).insertQuotaOperation(eq(capturedOpId[0]), eq(1L), eq(hold));
+            verify(resumeOptimizationMapper).refundDailyQuotaOperationOnce(
+                    eq(capturedOpId[0]), eq(1L), eq(java.time.LocalDate.now()), eq(hold));
+        }
+
+        @Test
+        @DisplayName("Q01：异步入口旧 Redis 已用5时同样拒绝且不调用模型")
+        void q01_asyncLegacyUsed5RejectsBeforeAi() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(null);
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn("5");
+            when(resumeOptimizationMapper.insertDailyQuotaIfAbsent(eq(1L), any(), eq(5))).thenReturn(1);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResumeAsync(1L, makeRequest("简历", "JD")));
+
+            assertTrue(ex.getMessage().contains("5"));
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+            verify(resumeOptimizationMapper).insertDailyQuotaIfAbsent(eq(1L), any(), eq(5));
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Q04：AI 成功但成功终态写入异常时不得返回结果，并进入失败补偿")
+        void q04_successCannotBeReturnedWhenConsumedUpdateThrows() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(1);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            when(resumeOptimizationMapper.markQuotaOperationConsumed(anyString(), eq(1L)))
+                    .thenThrow(new RuntimeException("db write failed"));
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertEquals(503, ex.getCode());
+            verify(resumeOptimizationMapper, times(2)).markQuotaOperationConsumed(anyString(), eq(1L));
+            verify(resumeOptimizationMapper).markQuotaOperationRefundPending(anyString(), eq(1L));
+            verify(resumeOptimizationMapper).refundExtraQuotaOperationOnce(anyString(), eq(1L));
+        }
+
+        @Test
+        @DisplayName("Q04：成功终态更新返回0行且已退款时不得返回成功")
+        void q04_successCannotBeReturnedAfterRefundWon() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(1);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            when(resumeOptimizationMapper.markQuotaOperationConsumed(anyString(), eq(1L))).thenReturn(0);
+            when(resumeOptimizationMapper.selectQuotaOperationState(anyString(), eq(1L))).thenReturn(1);
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertEquals(503, ex.getCode());
+            verify(resumeOptimizationMapper, times(1)).markQuotaOperationConsumed(anyString(), eq(1L));
+        }
+
+        @Test
+        @DisplayName("Q04：成功终态更新抛异常但回读确认已落库为成功终态时允许返回结果")
+        void q04_successConfirmedByReadAfterExceptionAllowsResult() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(1);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+            when(resumeOptimizationMapper.markQuotaOperationConsumed(anyString(), eq(1L)))
+                    .thenThrow(new RuntimeException("commit ack lost"));
+            when(resumeOptimizationMapper.selectQuotaOperationState(anyString(), eq(1L))).thenReturn(2);
+
+            ResumeOptimizeResponse result = interviewService.optimizeResume(1L, makeRequest("简历", "JD"));
+
+            assertNotNull(result);
+            assertEquals(85, result.getOverallScore());
+            verify(resumeOptimizationMapper, never()).markQuotaOperationRefundPending(anyString(), anyLong());
+            verify(resumeOptimizationMapper, never()).refundExtraQuotaOperationOnce(anyString(), anyLong());
+        }
+
+        @Test
+        @DisplayName("Q04：占用事实写入失败时抛出错误且不调用模型、不手工改写 Redis 计数")
+        void q04_quotaOperationInsertFailureAbortsBeforeAi() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(4);
+            when(resumeOptimizationMapper.insertQuotaOperation(anyString(), eq(1L), anyString())).thenReturn(0);
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertTrue(ex.getMessage().contains("占用记录创建失败"));
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+            verify(valueOperations, never()).decrement(anyString());
+            verify(redisUtil, never()).incrementWithExpiry(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Q05：简历额度数据库读取异常返回503，不按满额展示")
+        void q05_dbReadFailureReturns503() {
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any()))
+                    .thenThrow(new RuntimeException("db down"));
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.getResumeQuota(1L));
+
+            assertEquals(503, ex.getCode());
+            verify(userMapper, never()).selectById(anyLong());
+        }
+
+        @Test
+        @DisplayName("Q05：无账本记录且 Redis 读取失败返回503；Redis 明确不存在才按0已用")
+        void q05_redisReadFailureReturns503AndMissingKeyMeansZero() {
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(null);
+            when(valueOperations.get(startsWith("resume:daily:1:")))
+                    .thenThrow(new RuntimeException("redis down"));
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.getResumeQuota(1L));
+            assertEquals(503, ex.getCode());
+
+            when(valueOperations.get(startsWith("resume:daily:1:"))).thenReturn(null);
+            User user = makeUser(1L, 0);
+            when(userMapper.selectById(1L)).thenReturn(user);
+            QuotaInfoResponse response = interviewService.getResumeQuota(1L);
+            assertEquals(5, response.getRemainingResumeOptimizations());
+        }
+
+        @Test
+        @DisplayName("R03：每日额度上限由数据库账本兜底，Redis 丢键不会超发")
+        void dailyLimitEnforcedByDatabaseLedger() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(resumeOptimizationMapper.selectDailyUsed(eq(1L), any())).thenReturn(5);
+            when(resumeOptimizationMapper.tryIncrementDailyQuota(eq(1L), any(), eq(5))).thenReturn(0);
+
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
+
+            assertTrue(ex.getMessage().contains("5"));
+            verify(resumeOptimizationMapper).tryIncrementDailyQuota(eq(1L), any(), eq(5));
+            verify(valueOperations, never()).decrement(anyString());
+            verify(deepSeekService, never()).optimizeResume(anyString(), anyString(), any());
+        }
+
+        @Test
+        @DisplayName("R03：消费时 Redis 丢键按数据库占用事实修复计数缓存")
+        void consumeRepairsLostRedisCounterFromDatabaseFact() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(resumeOptimizationMapper.selectDailyUsed(1L, java.time.LocalDate.now())).thenReturn(2);
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(makeAiResponse());
+
+            ResumeOptimizeResponse result = interviewService.optimizeResume(1L, makeRequest("简历", "JD"));
+
+            assertNotNull(result);
+            verify(valueOperations).set(
+                    eq("resume:daily:1:" + java.time.LocalDate.now()), eq("2"), any(Duration.class));
         }
 
         @Test

@@ -43,6 +43,14 @@ public class ResumeOptimization {
     @TableField("error_message")
     private String errorMessage;
 
+    /** 额度占用来源：EXTRA / DAILY|yyyy-MM-dd（BE-03 补偿持久化事实）。 */
+    @TableField("quota_hold")
+    private String quotaHold;
+
+    /** 额度是否已退款：0 否 / 1 是（仅实际退成功后置 1）。 */
+    @TableField("quota_refunded")
+    private Integer quotaRefunded;
+
     @TableField("created_at")
     private LocalDateTime createdAt;
 
