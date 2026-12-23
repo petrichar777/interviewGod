@@ -40,6 +40,9 @@ const pageConfig = computed(() => {
   if (route.name === 'admin-questions-drafts') {
     return { title: '草稿审核', module: '题库管理', showBack: true }
   }
+  if (route.name === 'admin-ai-models') {
+    return { title: 'AI 模型管理', module: 'AI 模型管理', showBack: false }
+  }
   return { title: '管理后台', module: '管理后台', showBack: false }
 })
 

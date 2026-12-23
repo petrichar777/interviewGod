@@ -60,6 +60,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         component: () => import('@/pages/admin/AdminDraftReviewPage.vue'),
         meta: { title: '草稿审核' },
       },
+      {
+        path: 'ai-models',
+        name: 'admin-ai-models',
+        component: () => import('@/pages/admin/AdminAiModelsPage.vue'),
+        meta: { title: 'AI 模型管理' },
+      },
     ],
   },
 ]
