@@ -82,12 +82,59 @@ function isPreconfiguredNotEffective(binding?: AiBinding | null): boolean {
   return Boolean(binding && binding.source === 'MANAGED' && effectiveSourceOf(binding) === 'LEGACY')
 }
 
+/**
+ * 按用途记录「恢复后尚未成功回读最新配置」的未确认状态。
+ * 切换恢复目标、选择历史记录、关闭或重开弹窗均不清除；仅在成功读取最新配置后按用途解除。
+ * readSeq 为产生该未确认记录时已发出的最大读取序号：凡在该记录产生前已发起的读取（序号 <= readSeq），
+ * 即使晚到返回，也不得清除该锁定或回退列表快照。
+ */
+type UnconfirmedRestoreEntry = {
+  outcome: 'FAILED' | 'UNKNOWN'
+  baseMessage: string
+  readSeq: number
+  lastRetryFailed: boolean
+}
+const unconfirmedRestores = reactive(new Map<AiPurpose, UnconfirmedRestoreEntry>())
+const refreshingPurposes = reactive(new Set<AiPurpose>())
+let readSeq = 0
+let lastAppliedReadSeq = 0
+const UNCONFIRMED_BLOCK_REASON =
+  '该用途上次恢复尚未成功读取最新配置，请先点击「重新读取当前状态」核实当前绑定'
+
+function formatUnconfirmedMessage(entry: UnconfirmedRestoreEntry): string {
+  const tail = entry.lastRetryFailed
+    ? '本次重新读取最新配置仍未成功（尚未成功读取最新配置），请稍后重试或手动刷新核实，成功读取前暂勿重复提交。'
+    : '尚未成功读取最新配置，请先点击「重新读取当前状态」或手动刷新核实，成功读取前暂勿重复提交。'
+  return `${entry.baseMessage} ${tail}`
+}
+
 async function load() {
+  const seq = ++readSeq
   loading.value = true
   errorMessage.value = ''
   forbidden.value = false
   try {
-    bindings.value = await listAiBindings()
+    const list = await listAiBindings()
+    // 旧快照晚到不覆盖已应用的更新读取结果，也不解除之后才产生的未确认锁定
+    if (seq >= lastAppliedReadSeq) {
+      lastAppliedReadSeq = seq
+      bindings.value = list
+      const currentEntry = unconfirmedRestores.get(restoreState.purpose)
+      const clearedCurrent = currentEntry != null && currentEntry.readSeq < seq
+      for (const [purpose, entry] of unconfirmedRestores) {
+        if (entry.readSeq < seq) unconfirmedRestores.delete(purpose)
+      }
+      if (restoreState.open) {
+        const refreshed = list.find((item) => item.purpose === restoreState.purpose)
+        if (refreshed) {
+          restoreState.revision = refreshed.revision
+          restoreState.currentModelRecordId = refreshed.modelRecordId
+        }
+        if (clearedCurrent) {
+          restoreState.error = `已刷新当前配置状态：${restoreCurrentText.value}。请核对后再决定是否重试。`
+        }
+      }
+    }
   } catch (error) {
     forbidden.value = isForbiddenError(error)
     errorMessage.value = aiErrorMessage(error, '业务配置读取失败')
@@ -116,9 +163,12 @@ const restoreState = reactive({
   loadingTarget: false,
   targetError: '',
   outcome: '' as '' | 'FAILED' | 'UNKNOWN',
-  statusRefreshFailed: false,
-  refreshingStatus: false,
 })
+
+/** 当前弹窗用途是否存在未确认恢复状态（成功回读前持续保留） */
+const currentPurposeUnconfirmed = computed(() => unconfirmedRestores.has(restoreState.purpose))
+/** 当前弹窗用途是否有在途的回读（跨关窗/重开保持真实状态） */
+const currentPurposeRefreshing = computed(() => refreshingPurposes.has(restoreState.purpose))
 
 const auditRecords = ref<AiAuditItem[]>([])
 const restorableTargets = computed(() =>
@@ -135,6 +185,7 @@ let channelsPromise: Promise<void> | null = null
 const targetChannel = ref<AiChannel | null>(null)
 const targetModel = ref<AiModel | null>(null)
 const restoreProbe = ref<AiProbe | null>(null)
+const restoreProbeSeq = ref(0)
 
 let auditSeq = 0
 let targetSeq = 0
@@ -201,39 +252,67 @@ function hasServerBusinessCode(error: unknown): boolean {
   return Boolean(error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'number')
 }
 
-/** 仅刷新恢复弹窗关心的绑定与版本，避免失败时清空主列表视图 */
-async function reloadRestoreState(): Promise<boolean> {
-  restoreState.refreshingStatus = true
+/** 仅刷新恢复弹窗关心的绑定与版本，避免失败时清空主列表视图；返回该用途是否已解除未确认锁定 */
+async function reloadRestoreState(purpose: AiPurpose, isManualRetry = false): Promise<boolean> {
+  const seq = ++readSeq
+  refreshingPurposes.add(purpose)
   try {
     const list = await listAiBindings()
-    bindings.value = list
-    const refreshed = list.find((item) => item.purpose === restoreState.purpose)
-    if (refreshed) {
-      restoreState.revision = refreshed.revision
-      restoreState.currentModelRecordId = refreshed.modelRecordId
+    if (seq >= lastAppliedReadSeq) {
+      lastAppliedReadSeq = seq
+      bindings.value = list
+      const entry = unconfirmedRestores.get(purpose)
+      // 只解除在本次读取发起之前产生的未确认状态；读取发起后才产生的锁定不能被本次结果清除
+      if (entry && entry.readSeq < seq) {
+        unconfirmedRestores.delete(purpose)
+      }
+      if (restoreState.open && restoreState.purpose === purpose) {
+        const refreshed = list.find((item) => item.purpose === purpose)
+        if (refreshed) {
+          restoreState.revision = refreshed.revision
+          restoreState.currentModelRecordId = refreshed.modelRecordId
+        }
+      }
     }
-    restoreState.statusRefreshFailed = false
-    return true
+    return !unconfirmedRestores.has(purpose)
   } catch {
-    restoreState.statusRefreshFailed = true
+    // 已有更新的读取成功应用（更新鲜的最新配置已获取）：旧读取晚失败不再回写锁定或覆盖提示
+    if (seq < lastAppliedReadSeq) return !unconfirmedRestores.has(purpose)
+    const existing = unconfirmedRestores.get(purpose)
+    if (existing) {
+      if (isManualRetry) existing.lastRetryFailed = true
+    } else {
+      unconfirmedRestores.set(purpose, {
+        outcome: 'UNKNOWN',
+        baseMessage: '恢复结果尚未确认',
+        readSeq: seq,
+        lastRetryFailed: isManualRetry,
+      })
+    }
     return false
   } finally {
-    restoreState.refreshingStatus = false
+    refreshingPurposes.delete(purpose)
   }
 }
 
 async function retryReloadRestoreState() {
-  if (restoreState.refreshingStatus || restoreState.submitting) return
-  const ok = await reloadRestoreState()
-  if (ok) {
+  const purpose = restoreState.purpose
+  if (refreshingPurposes.has(purpose) || restoreState.submitting) return
+  const unlocked = await reloadRestoreState(purpose, true)
+  // 迟到响应只解除对应用途未确认标记，不向已切换用途或已关闭的弹窗写入提示
+  if (!restoreState.open || restoreState.purpose !== purpose) return
+  const entry = unconfirmedRestores.get(purpose)
+  if (unlocked && !entry) {
     restoreState.error = `已重新读取当前配置：${restoreCurrentText.value}。请核对后再决定是否重试。`
+  } else if (entry) {
+    restoreState.error = formatUnconfirmedMessage(entry)
   } else {
     restoreState.error = '重新读取最新配置仍未成功。请先手动刷新页面核实当前绑定，再决定是否恢复。'
   }
 }
 
 const restoreSubmitDisabled = computed(() => {
-  if (restoreState.submitting || restoreState.refreshingStatus || restoreState.statusRefreshFailed) return true
+  if (restoreState.submitting || currentPurposeRefreshing.value || currentPurposeUnconfirmed.value) return true
   if (restoreState.target === 'LEGACY') return !restoreState.legacyConfirmed
   if (!restoreState.auditId || !selectedRestoreTarget.value) return true
   if (restoreState.loadingTarget || restoreState.targetError) return true
@@ -258,9 +337,9 @@ function openRestore(binding: AiBinding) {
   restoreState.legacyConfirmed = false
   restoreState.loadingTarget = false
   restoreState.targetError = ''
-  restoreState.outcome = ''
-  restoreState.statusRefreshFailed = false
-  restoreState.refreshingStatus = false
+  const unconfirmed = unconfirmedRestores.get(binding.purpose)
+  restoreState.outcome = unconfirmed ? unconfirmed.outcome : ''
+  restoreState.error = unconfirmed ? formatUnconfirmedMessage(unconfirmed) : ''
   restoreState.open = true
   auditRecords.value = []
   targetChannel.value = null
@@ -280,7 +359,7 @@ function closeRestore() {
   restoreState.loadingTarget = false
   restoreState.targetError = ''
   restoreState.outcome = ''
-  restoreState.statusRefreshFailed = false
+  // 注意：不清除 unconfirmedRestores，未确认状态须保留至成功读取最新配置
 }
 
 function onTargetChange(value: string | number) {
@@ -288,7 +367,6 @@ function onTargetChange(value: string | number) {
   restoreState.target = value === 'AUDIT' ? 'AUDIT' : 'LEGACY'
   restoreState.error = ''
   restoreState.outcome = ''
-  restoreState.statusRefreshFailed = false
   restoreState.legacyConfirmed = false
   if (restoreState.target === 'LEGACY') {
     targetSeq += 1
@@ -359,7 +437,14 @@ function selectRestoreTarget(target: RestorableBindingTarget) {
 }
 
 async function submitRestore() {
-  if (restoreState.submitting) return
+  if (restoreState.submitting || refreshingPurposes.has(restoreState.purpose)) return
+  // 函数级兜底：未成功读取最新配置前，即使绕过按钮 disabled 也不发起恢复
+  const unconfirmedEntry = unconfirmedRestores.get(restoreState.purpose)
+  if (unconfirmedEntry) {
+    restoreState.error = formatUnconfirmedMessage(unconfirmedEntry)
+    return
+  }
+  const purpose = restoreState.purpose
   if (restoreState.target === 'AUDIT') {
     if (!restoreState.auditId || !selectedRestoreTarget.value) {
       restoreState.error = '请选择要恢复的历史配置'
@@ -388,21 +473,20 @@ async function submitRestore() {
   restoreState.submitting = true
   restoreState.error = ''
   restoreState.outcome = ''
-  restoreState.statusRefreshFailed = false
   try {
-    const updated = await restoreAiBinding(restoreState.purpose, {
+    const updated = await restoreAiBinding(purpose, {
       auditId: restoreState.target === 'AUDIT' ? restoreState.auditId : null,
       probeId: restoreState.target === 'AUDIT' ? restoreProbe.value?.id ?? null : null,
       revision: restoreState.revision,
     })
     if (restoreState.target === 'LEGACY') {
       showActionSuccessToast(
-        `基础可用性检测已通过，「${AI_PURPOSE_META[restoreState.purpose].label}」已恢复为环境默认配置`,
+        `基础可用性检测已通过，「${AI_PURPOSE_META[purpose].label}」已恢复为环境默认配置`,
         'top-right',
       )
     } else {
       showActionSuccessToast(
-        `已恢复「${AI_PURPOSE_META[restoreState.purpose].label}」配置：${updated.channelName} / ${updated.modelId}`,
+        `已恢复「${AI_PURPOSE_META[purpose].label}」配置：${updated.channelName} / ${updated.modelId}`,
         'top-right',
       )
     }
@@ -411,21 +495,32 @@ async function submitRestore() {
     emit('changed')
   } catch (error) {
     const knownServerFailure = hasServerBusinessCode(error)
-    restoreState.outcome = knownServerFailure ? 'FAILED' : 'UNKNOWN'
+    const outcome: 'FAILED' | 'UNKNOWN' = knownServerFailure ? 'FAILED' : 'UNKNOWN'
+    restoreState.outcome = outcome
     restoreProbe.value = null
     const baseMessage = aiErrorMessage(error, '服务端未返回明确结果').replace(/[。\s]+$/, '')
+    let failureMessage = ''
     if (isConflictError(error)) {
-      restoreState.error = `本次恢复未提交成功（配置冲突）：${baseMessage}。当前配置可能已被其他操作更新。`
+      failureMessage = `本次恢复未提交成功（配置冲突）：${baseMessage}。当前配置可能已被其他操作更新。`
     } else if (knownServerFailure) {
-      restoreState.error = `${baseMessage}。本次恢复未执行成功（服务端明确拒绝或基础检测未通过）。`
+      failureMessage = `${baseMessage}。本次恢复未执行成功（服务端明确拒绝或基础检测未通过）。`
     } else {
-      restoreState.error = `${baseMessage}。本次恢复结果未知：客户端超时或连接中断，服务端可能已完成也可能未完成恢复，不能假定绑定未变。`
+      failureMessage = `${baseMessage}。本次恢复结果未知：客户端超时或连接中断，服务端可能已完成也可能未完成恢复，不能假定绑定未变。`
     }
-    const refreshed = await reloadRestoreState()
-    if (refreshed) {
-      restoreState.error += ` 已刷新当前配置状态：${restoreCurrentText.value}。请核对后再决定是否重试。`
-    } else {
-      restoreState.error += ' 暂时无法读取最新配置，请先点击「重新读取当前状态」或手动刷新核实，暂勿重复提交。'
+    // 先按用途记入未确认状态（记录当前 readSeq，失败前已发出的旧读取晚到不能解锁），再由 reloadRestoreState 尝试回读解除
+    unconfirmedRestores.set(purpose, {
+      outcome,
+      baseMessage: failureMessage,
+      readSeq,
+      lastRetryFailed: false,
+    })
+    restoreProbeSeq.value += 1
+    await reloadRestoreState(purpose)
+    if (restoreState.open && restoreState.purpose === purpose) {
+      const entry = unconfirmedRestores.get(purpose)
+      restoreState.error = entry
+        ? formatUnconfirmedMessage(entry)
+        : `${failureMessage} 已刷新当前配置状态：${restoreCurrentText.value}。请核对后再决定是否重试。`
     }
   } finally {
     restoreState.submitting = false
@@ -697,9 +792,11 @@ function lastUpdatedText(purpose: AiPurpose) {
             </p>
             <div v-else class="mt-2">
               <AiProbePanel
+                :key="restoreProbeSeq"
                 :model="targetModel"
                 :channel="targetChannel"
                 :purpose="restoreState.purpose"
+                :blocked-reason="currentPurposeUnconfirmed ? UNCONFIRMED_BLOCK_REASON : null"
                 @probed="restoreProbe = $event"
                 @reset="restoreProbe = null"
               />
@@ -727,16 +824,19 @@ function lastUpdatedText(purpose: AiPurpose) {
           </label>
         </template>
 
-        <div v-if="restoreState.error" class="space-y-2">
-          <p class="ui-error-box" role="alert">{{ restoreState.error }}</p>
+        <div v-if="restoreState.error || currentPurposeUnconfirmed" class="space-y-2">
+          <p v-if="restoreState.error" class="ui-error-box" role="alert">{{ restoreState.error }}</p>
+          <p v-else class="ui-error-box" role="alert">
+            该用途上次恢复尚未成功读取最新配置（结果可能未完成也可能已生效）。请先点击「重新读取当前状态」核实当前绑定，成功读取前暂勿重复提交。
+          </p>
           <button
-            v-if="restoreState.outcome || restoreState.statusRefreshFailed"
+            v-if="restoreState.outcome || currentPurposeUnconfirmed"
             type="button"
             class="ui-btn-secondary ui-btn-sm"
-            :disabled="restoreState.refreshingStatus || restoreState.submitting"
+            :disabled="currentPurposeRefreshing || restoreState.submitting"
             @click="retryReloadRestoreState"
           >
-            {{ restoreState.refreshingStatus ? '读取中…' : '重新读取当前状态' }}
+            {{ currentPurposeRefreshing ? '读取中…' : '重新读取当前状态' }}
           </button>
         </div>
       </div>
