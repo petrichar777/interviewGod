@@ -116,14 +116,28 @@ describe('AI 模型管理接口契约', () => {
 
     await patchAiModel(21, { enabled: false })
     expect(http.patch).toHaveBeenCalledWith(`${BASE}/models/21`, { enabled: false })
+
+    await patchAiModel(22, { maxOutputTokens: 32768, metadataEvidence: '官方文档：输出上限 32768' })
+    expect(http.patch).toHaveBeenLastCalledWith(`${BASE}/models/22`, {
+      maxOutputTokens: 32768,
+      metadataEvidence: '官方文档：输出上限 32768',
+    })
   })
 
-  it('探测提交用途并放宽超时', async () => {
+  it('探测提交用途并放宽等待上限（R03）', async () => {
     await probeAiModel(21, { purpose: 'RESUME' })
     expect(http.post).toHaveBeenCalledWith(
       `${BASE}/models/21/probe`,
       { purpose: 'RESUME' },
-      { timeout: 60000 },
+      { timeout: 180000 },
+    )
+
+    const controller = new AbortController()
+    await probeAiModel(21, { purpose: 'INTERVIEW' }, { signal: controller.signal })
+    expect(http.post).toHaveBeenLastCalledWith(
+      `${BASE}/models/21/probe`,
+      { purpose: 'INTERVIEW' },
+      { timeout: 180000, signal: controller.signal },
     )
   })
 
@@ -137,7 +151,10 @@ describe('AI 模型管理接口契约', () => {
 
     const restore: RestoreAiBindingRequest = { auditId: null, probeId: null, revision: 3 }
     await restoreAiBinding('RESUME', restore)
-    expect(http.post).toHaveBeenCalledWith(`${BASE}/bindings/RESUME/restore`, restore)
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/bindings/RESUME/restore`, restore, {
+      timeout: 60000,
+      preserveBusinessErrorCode: true,
+    })
   })
 
   it('操作记录按用途筛选分页', async () => {

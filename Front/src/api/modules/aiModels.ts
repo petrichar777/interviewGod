@@ -69,13 +69,20 @@ export type AiModel = {
   maxOutputTokens: number | null
   streaming: boolean | null
   jsonMode: boolean | null
+  /** 输出/上下文预算依据（如账号接口元数据或管理员填写的官方文档）；null 表示尚无依据 */
+  metadataEvidence?: string | null
   enabled: boolean
   lastSeenAt: string | null
 }
 
 export type AiBinding = {
   purpose: AiPurpose
+  /** 后台配置的绑定来源，不代表当前一定生效 */
   source: AiBindingSource
+  /** 运行时实际生效来源：总开关关闭时恒为 LEGACY（后端 R05 新增字段，旧版未返回时按开启兼容） */
+  effectiveSource?: AiBindingSource
+  /** 后台配置总开关 ai.config.enabled（后端 R05 新增字段） */
+  configEnabled?: boolean
   modelRecordId: number | null
   channelId: number | null
   channelName: string
@@ -166,10 +173,25 @@ export type RotateAiChannelRequest = {
 export type CreateAiModelRequest = {
   modelId: string
   displayName?: string
+  /** 可选：带官方依据的预算元数据；streaming/jsonMode 不允许手工填写 */
+  contextTokens?: number
+  maxOutputTokens?: number
+  metadataEvidence?: string
+}
+
+export type PatchAiModelRequest = {
+  enabled?: boolean
+  contextTokens?: number
+  maxOutputTokens?: number
+  metadataEvidence?: string
 }
 
 export type ProbeAiModelRequest = {
   purpose: AiPurpose
+}
+
+export type ProbeAiModelOptions = {
+  signal?: AbortSignal
 }
 
 export type UpdateAiBindingRequest = {
@@ -223,13 +245,26 @@ export function createAiManualModel(channelId: number, body: CreateAiModelReques
   return unwrap<AiModel>(apiClient.post(`${BASE}/channels/${channelId}/models`, body))
 }
 
-export function patchAiModel(modelId: number, body: { enabled: boolean }) {
+/** 模型启停，或维护带官方依据的输出/上下文预算（streaming/jsonMode 不接受手工覆盖） */
+export function patchAiModel(modelId: number, body: PatchAiModelRequest) {
   return unwrap<AiModel>(apiClient.patch(`${BASE}/models/${modelId}`, body))
 }
 
-/** 按用途探测；会消费少量上游额度，仅由管理员显式触发 */
-export function probeAiModel(modelId: number, body: ProbeAiModelRequest) {
-  return unwrap<AiProbe>(apiClient.post(`${BASE}/models/${modelId}/probe`, body, { timeout: 60000 }))
+/**
+ * 探测等待时限：服务端会统一限制整体探测时长（probe-total-timeout-ms），
+ * 前端等待必须明显长于服务端上限，避免服务端尚未返回就被客户端提前判超时。
+ */
+export const AI_PROBE_TIMEOUT_MS = 180000
+
+/** 按用途探测；会消费少量上游额度，仅由管理员显式触发；支持取消等待 */
+export function probeAiModel(
+  modelId: number,
+  body: ProbeAiModelRequest,
+  options: ProbeAiModelOptions = {},
+) {
+  const config: { timeout: number; signal?: AbortSignal } = { timeout: AI_PROBE_TIMEOUT_MS }
+  if (options.signal) config.signal = options.signal
+  return unwrap<AiProbe>(apiClient.post(`${BASE}/models/${modelId}/probe`, body, config))
 }
 
 export function listAiBindings() {
@@ -241,7 +276,12 @@ export function updateAiBinding(purpose: AiPurpose, body: UpdateAiBindingRequest
 }
 
 export function restoreAiBinding(purpose: AiPurpose, body: RestoreAiBindingRequest) {
-  return unwrap<AiBinding>(apiClient.post(`${BASE}/bindings/${purpose}/restore`, body))
+  return unwrap<AiBinding>(
+    apiClient.post(`${BASE}/bindings/${purpose}/restore`, body, {
+      timeout: 60000,
+      preserveBusinessErrorCode: true,
+    }),
+  )
 }
 
 export function listAiAudit(params: { purpose?: AiPurpose; page?: number; size?: number }) {

@@ -58,6 +58,57 @@ describe('apiClient', () => {
   })
 })
 
+describe('apiClient response interceptor（RRR-02）', () => {
+  function rejectWith(error: unknown) {
+    return import('@/api/client').then(({ apiClient }) => {
+      const interceptor = (
+        apiClient.interceptors.response as unknown as {
+          handlers: Array<{ rejected: (error: unknown) => Promise<unknown> }>
+        }
+      ).handlers[0]
+      return interceptor.rejected(error)
+    })
+  }
+
+  it('普通 HTTP 401 仍按会话失效清理登录态，不因恢复接口跳过', async () => {
+    const { clearAuthStorage } = await import('@/utils/guard')
+    vi.mocked(clearAuthStorage).mockClear()
+    await expect(
+      rejectWith({
+        config: { preserveBusinessErrorCode: true },
+        response: { status: 401, data: { code: 401, message: '未登录' } },
+      }),
+    ).rejects.toThrow('未登录，请重新登录')
+    expect(clearAuthStorage).toHaveBeenCalledTimes(1)
+  })
+
+  it('声明 preserveBusinessErrorCode 时，HTTP 500 内的 502/504 业务码保留且不重复弹 toast', async () => {
+    const { showErrorToast } = await import('@/utils/toast')
+    vi.mocked(showErrorToast).mockClear()
+    await expect(
+      rejectWith({
+        config: { preserveBusinessErrorCode: true },
+        message: 'Request failed with status code 500',
+        response: { status: 500, data: { code: 504, message: '环境配置验证失败：上游超时' } },
+      }),
+    ).rejects.toMatchObject({ code: 504, message: '环境配置验证失败：上游超时' })
+    expect(showErrorToast).not.toHaveBeenCalled()
+  })
+
+  it('未声明 preserveBusinessErrorCode 的普通请求保持原有 HTTP 5xx 全局 toast 行为', async () => {
+    const { showErrorToast } = await import('@/utils/toast')
+    vi.mocked(showErrorToast).mockClear()
+    await expect(
+      rejectWith({
+        config: {},
+        message: 'Request failed with status code 500',
+        response: { status: 500, data: { code: 504, message: '其他接口错误' } },
+      }),
+    ).rejects.toThrow('其他接口错误')
+    expect(showErrorToast).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('unwrap', () => {
   it('returns data when code is 0', async () => {
     const { unwrap } = await import('@/api/client')

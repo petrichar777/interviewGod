@@ -4,6 +4,16 @@ import { BACKEND_BASE_URL } from '@/config/backend'
 import { clearAuthStorage, getAuthToken } from '@/utils/guard'
 import { showErrorToast } from '@/utils/toast'
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /**
+     * 调用方需要自行区分 502/504 等业务失败原因时开启：
+     * 保留 ApiResponse 中的业务码交给页面处理；未开启的普通请求保持原有全局 toast 行为。
+     */
+    preserveBusinessErrorCode?: boolean
+  }
+}
+
 const apiBaseUrl = BACKEND_BASE_URL
 const authHeader = (import.meta.env.VITE_AUTH_HEADER as string) || 'Authorization'
 const authScheme = (import.meta.env.VITE_AUTH_SCHEME as string) || 'Bearer'
@@ -33,6 +43,10 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (resp) => resp,
   (error: AxiosError<ApiResponse<unknown>>) => {
+    // 调用方主动取消（如等待过久的探测）：静默拒绝，不当作网络错误弹全局提示
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED' || error.name === 'CanceledError') {
+      return Promise.reject(error)
+    }
     const status = error.response?.status
     if (status === 401) {
       // During login, a 401 from the login endpoint means bad credentials,
@@ -51,6 +65,23 @@ apiClient.interceptors.response.use(
     // For HTTP-level errors (network, 5xx, etc.), auto-show toast.
     // Business errors from backend responses are handled by page-level catch blocks.
     if (!status || status >= 500) {
+      // 仅在请求显式声明 preserveBusinessErrorCode 时保留 502/504 等业务码给页面，
+      // 普通接口保持原有全局 toast 与纯 message 行为，避免扩大公共层影响面。
+      const bodyCode = error.response?.data?.code
+      const bodyMessage = error.response?.data?.message
+      if (
+        status !== undefined &&
+        status >= 500 &&
+        error.config?.preserveBusinessErrorCode &&
+        typeof bodyCode === 'number'
+      ) {
+        return Promise.reject(
+          Object.assign(
+            new Error(typeof bodyMessage === 'string' && bodyMessage ? bodyMessage : error.message || '请求失败'),
+            { code: bodyCode },
+          ),
+        )
+      }
       const reason = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
         ? '请求超时，请稍后重试'
         : status ? '服务器异常，请稍后重试' : '网络连接失败，请检查网络后重试'
