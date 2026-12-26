@@ -28,5 +28,6 @@
 | 2026-12-16 | [resume_quota_compensation_fact](2026-12-16_resume_quota_compensation_fact.sql)（BE-03 额度补偿持久化事实表，待执行） | [回滚](2026-12-16_resume_quota_compensation_fact_rollback.sql) |
 | 2026-12-16 | [resume_daily_quota_ledger](2026-12-16_resume_daily_quota_ledger.sql)（R03 每日额度持久化占用账本；需在 resume_quota_compensation_fact 之后执行） | [回滚](2026-12-16_resume_daily_quota_ledger_rollback.sql)（默认保留表与数据，需显式 @allow_drop=1） |
 | 2026-12-16 | [resume_quota_operation](2026-12-16_resume_quota_operation.sql)（Q04 同步简历优化额度占用/补偿事实；需在 ledger 之后执行） | [回滚](2026-12-16_resume_quota_operation_rollback.sql)（默认保留表与数据，需显式 @allow_drop=1） |
+| 2026-12-23 | [ai_model_management_hardening](2026-12-23_ai_model_management_hardening.sql)（M07-AI-01 审查返修：`im_ai_model.metadata_evidence` 预算依据列；须在 2026-12-21 建表后执行，可重复执行） | [回滚](2026-12-23_ai_model_management_hardening_rollback.sql)（默认保留列与数据） |
 | 未标日期 | [commission_settings](commission_settings.sql) | 无独立文件 |
 | 未标日期 | [im_question_module](im_question_module.sql) | 无独立文件 |
