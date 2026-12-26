@@ -201,7 +201,7 @@ class ReverseQaTest {
         when_hashEntries(session);
         when(interviewMessageMapper.selectMessagesBySessionId(SESSION_ID)).thenReturn(List.of());
         lenient().when(deepSeekService.evaluateInterview(any(), any(), any(), any(), any(), any()))
-                .thenReturn(new com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse());
+                .thenReturn(com.interviewmaster.backend.support.ValidReportFixtures.report());
 
         interviewService.evaluate(USER_ID, SESSION_ID);
 

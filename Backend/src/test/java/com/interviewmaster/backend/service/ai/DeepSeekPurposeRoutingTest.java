@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,6 +15,7 @@ import com.interviewmaster.backend.service.AiUsageService;
 import com.interviewmaster.backend.service.DeepSeekService;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -38,7 +40,8 @@ class DeepSeekPurposeRoutingTest {
             String body;
             try {
                 body = new ObjectMapper().writeValueAsString(Map.of(
-                        "choices", List.of(Map.of("message", Map.of("content", "{\"totalScore\":80}")))));
+                        "choices", List.of(Map.of("message", Map.of("content",
+                                com.interviewmaster.backend.support.ValidReportFixtures.reportJson())))));
             } catch (Exception ex) {
                 return Mono.error(ex);
             }
@@ -117,7 +120,7 @@ class DeepSeekPurposeRoutingTest {
 
         AiModelTransport transport = mock(AiModelTransport.class);
         when(transport.chatCompletion(any(), any(), anyLong()))
-                .thenReturn(Map.of("choices", List.of(Map.of("message", Map.of("content", "{\"overallScore\":88}")))));
+                .thenReturn(Map.of("choices", List.of(Map.of("message", Map.of("content", validResumeJson(88))))));
         DeepSeekService service = new DeepSeekService(transport, resolver, new ObjectMapper(),
                 new AiUsageService(null));
 
@@ -133,5 +136,38 @@ class DeepSeekPurposeRoutingTest {
         assertEquals("resume-model", payload.get("model"));
         assertEquals(32768, payload.get("max_tokens"));
         assertTrue(payload.containsKey("response_format"));
+    }
+
+    @Test
+    void json_retry_reuses_single_resolved_snapshot_even_if_config_switches() {
+        AiModelConfigResolver resolver = mock(AiModelConfigResolver.class);
+        AiModelSnapshot first = managed(AiPurpose.RESUME, "first.example.com", "first-key", "model-a");
+        AiModelSnapshot second = managed(AiPurpose.RESUME, "second.example.com", "second-key", "model-b");
+        AtomicInteger resolveCalls = new AtomicInteger();
+        when(resolver.resolve(eq(AiPurpose.RESUME), any())).thenAnswer(invocation ->
+                resolveCalls.incrementAndGet() == 1 ? first : second);
+        AiModelTransport transport = mock(AiModelTransport.class);
+        when(transport.chatCompletion(any(), any(), anyLong())).thenReturn(
+                Map.of("choices", List.of(Map.of("message", Map.of("content", "not json")))),
+                Map.of("choices", List.of(Map.of("message", Map.of("content", validResumeJson(85))))));
+        DeepSeekService service = new DeepSeekService(transport, resolver, new ObjectMapper(),
+                new AiUsageService(null));
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "deepSeekRequestTimeoutMs", 30000L);
+
+        assertEquals(85, service.optimizeResume("synthetic resume", "synthetic JD", List.of()).getOverallScore());
+
+        assertEquals(1, resolveCalls.get());
+        ArgumentCaptor<AiModelSnapshot> snapshotCaptor = ArgumentCaptor.forClass(AiModelSnapshot.class);
+        verify(transport, times(2)).chatCompletion(snapshotCaptor.capture(), any(), anyLong());
+        assertEquals("model-a", snapshotCaptor.getAllValues().get(0).getModelId());
+        assertEquals("model-a", snapshotCaptor.getAllValues().get(1).getModelId());
+        assertEquals("first-key", snapshotCaptor.getAllValues().get(1).getApiKey());
+    }
+
+    private String validResumeJson(int score) {
+        return "{\"overallScore\":" + score + ",\"summary\":\"整体评价\",\"dimensions\":"
+                + "[{\"name\":\"完整性\",\"score\":18,\"maxScore\":25,\"comment\":\"点评\"}],"
+                + "\"sectionAdvice\":[{\"sectionName\":\"项目经历\",\"originalSummary\":\"概括\","
+                + "\"originalText\":\"原文段落\",\"rewrittenText\":\"改写后段落\",\"suggestion\":\"建议\"}]}";
     }
 }

@@ -99,6 +99,8 @@ class AiModelConfigResolverTest {
         channel.setEnabled(1);
         channel.setRevision(5);
         channel.setKeyVersion(1);
+        channel.setProtocol("OPENAI_CHAT");
+        channel.setUsagePolicy(AiUsagePolicies.ALLOWED);
         AiSecretCipher.EncryptedSecret secret = cipher.encrypt("managed-key", "custom",
                 "https://gateway.example.com/v1", 1);
         channel.setCredentialCiphertext(secret.getCiphertext());
@@ -115,6 +117,32 @@ class AiModelConfigResolverTest {
         // 业务超时与重试沿用用途约束，不随渠道放大
         assertEquals(120000L, snapshot.getTimeoutMs());
         assertEquals(0, snapshot.getRetry());
+    }
+
+    @Test
+    void bound_but_restricted_channel_fails_closed() {
+        AiModelBinding binding = new AiModelBinding();
+        binding.setPurpose("INTERVIEW");
+        binding.setModelRecordId(9L);
+        when(bindingMapper.selectByPurpose("INTERVIEW")).thenReturn(binding);
+
+        AiModel model = new AiModel();
+        model.setId(9L);
+        model.setChannelId(3L);
+        model.setModelId("vendor-model-x");
+        model.setEnabled(1);
+        when(modelMapper.selectModelById(9L)).thenReturn(model);
+
+        AiChannel channel = new AiChannel();
+        channel.setId(3L);
+        channel.setEnabled(1);
+        channel.setUsagePolicy(AiUsagePolicies.RESTRICTED);
+        channel.setProtocol("OPENAI_CHAT");
+        when(channelMapper.selectChannelById(3L)).thenReturn(channel);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> resolver.resolve(AiPurpose.INTERVIEW, legacy));
+        assertEquals(403, ex.getCode());
     }
 
     @Test

@@ -39,7 +39,7 @@ class ResumeJsonRetryTest {
         AtomicInteger count = new AtomicInteger();
         AiUsageService usage = mock(AiUsageService.class);
         ExchangeFunction exchange = request -> {
-            String content = count.incrementAndGet() == 1 ? "not json" : "{\"overallScore\":85}";
+            String content = count.incrementAndGet() == 1 ? "not json" : resumeContent();
             try {
                 String body = new ObjectMapper().writeValueAsString(java.util.Map.of(
                         "choices", List.of(java.util.Map.of("message", java.util.Map.of("content", content))),
@@ -94,5 +94,12 @@ class ResumeJsonRetryTest {
                 () -> service.optimizeResume("synthetic resume", "JD", List.of()));
         assertTrue(ex.getMessage().contains("截断"));
         assertEquals(1, count.get());
+    }
+
+    private String resumeContent() {
+        return "{\"overallScore\":85,\"summary\":\"整体评价\",\"dimensions\":"
+                + "[{\"name\":\"完整性\",\"score\":18,\"maxScore\":25,\"comment\":\"点评\"}],"
+                + "\"sectionAdvice\":[{\"sectionName\":\"项目经历\",\"originalSummary\":\"概括\","
+                + "\"originalText\":\"原文段落\",\"rewrittenText\":\"改写后段落\",\"suggestion\":\"建议\"}]}";
     }
 }

@@ -46,6 +46,14 @@ class AiOutboundUrlGuardTest {
     }
 
     @Test
+    void custom_channel_only_accepts_operator_allowlisted_domains() {
+        AiOutboundUrlGuard guard = new AiOutboundUrlGuard(props());
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> guard.assertCustomAllowed("https://api.deepseek.com"));
+        assertTrue(ex.getMessage().contains("custom-domain-allowlist"));
+    }
+
+    @Test
     void rejects_private_and_reserved_addresses() throws Exception {
         assertFalse(AiOutboundUrlGuard.isPublicAddress(InetAddress.getByName("127.0.0.1")));
         assertFalse(AiOutboundUrlGuard.isPublicAddress(InetAddress.getByName("10.1.2.3")));

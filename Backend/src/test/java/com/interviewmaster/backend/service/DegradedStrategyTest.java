@@ -234,7 +234,7 @@ class DegradedStrategyTest {
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any()))
-                .thenReturn(new com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse());
+                .thenReturn(com.interviewmaster.backend.support.ValidReportFixtures.report());
 
         var evaluation = interviewService.evaluate(USER_ID, SESSION_ID);
 

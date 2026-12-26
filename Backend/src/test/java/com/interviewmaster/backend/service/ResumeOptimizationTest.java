@@ -147,8 +147,19 @@ class ResumeOptimizationTest {
         ResumeOptimizeResponse r = new ResumeOptimizeResponse();
         r.setOverallScore(85);
         r.setSummary("整体评价良好");
-        r.setDimensions(List.of());
-        r.setSectionAdvice(List.of());
+        ResumeOptimizeResponse.ResumeDimension dim = new ResumeOptimizeResponse.ResumeDimension();
+        dim.setName("完整性");
+        dim.setScore(18);
+        dim.setMaxScore(25);
+        dim.setComment("结构完整");
+        r.setDimensions(List.of(dim));
+        ResumeOptimizeResponse.SectionAdvice advice = new ResumeOptimizeResponse.SectionAdvice();
+        advice.setSectionName("项目经历");
+        advice.setOriginalSummary("项目描述");
+        advice.setOriginalText("负责订单系统");
+        advice.setRewrittenText("负责订单系统接口优化");
+        advice.setSuggestion("强化技术动作");
+        r.setSectionAdvice(List.of(advice));
         r.setJdMatch("匹配度较高");
         r.setInterviewInsights(List.of("改进沟通表达"));
         return r;
@@ -370,6 +381,28 @@ class ResumeOptimizationTest {
             verify(resumeOptimizationMapper, times(1))
                     .updateResultByTaskId(eq(response.getTaskId()), eq("FAILED"), anyString(),
                             eq("AI 简历分析返回空结果"));
+        }
+
+        @Test
+        @DisplayName("AI 返回缺改写建议的最小结果时标记 FAILED 并退款")
+        void incompleteAiResultMarksFailedAndRefunds() {
+            ResumeOptimizeResponse incomplete = makeAiResponse();
+            incomplete.setSectionAdvice(List.of());
+            when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
+                    .thenReturn(Collections.emptyList());
+            when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
+                    .thenReturn(incomplete);
+            String hold = "DAILY|" + java.time.LocalDate.now();
+
+            ResumeOptimizeAsyncResponse response = interviewService.optimizeResumeAsync(1L,
+                    makeRequest("简历", "JD"));
+
+            verify(resumeOptimizationMapper).updateResultByTaskId(eq(response.getTaskId()), eq("FAILED"),
+                    anyString(), anyString());
+            verify(resumeOptimizationMapper).refundDailyQuotaOnce(
+                    eq(response.getTaskId()), eq(1L), eq(java.time.LocalDate.now()), eq(hold));
+            verify(resumeOptimizationMapper, never()).updateResultByTaskId(eq(response.getTaskId()), eq("DONE"),
+                    anyString(), any());
         }
 
         @Test
@@ -1270,20 +1303,23 @@ class ResumeOptimizationTest {
         }
 
         @Test
-        @DisplayName("overallScore 为 null 时设为 0")
-        void nullOverallScore_setToZero() {
+        @DisplayName("overallScore 为 null 判定为无效结果并走同步失败退款路径")
+        void nullOverallScore_rejectedAndRefunded() {
+            when(userMapper.decrementExtraResumeQuota(1L)).thenReturn(0);
             when(interviewSessionMapper.listLatestScoredSessions(eq(1L), eq(5)))
                     .thenReturn(Collections.emptyList());
-            ResumeOptimizeResponse aiResult = new ResumeOptimizeResponse();
+            ResumeOptimizeResponse aiResult = makeAiResponse();
             aiResult.setOverallScore(null); // AI 没返回分数
-            aiResult.setSummary("summary");
             when(deepSeekService.optimizeResume(anyString(), anyString(), any()))
                     .thenReturn(aiResult);
 
-            ResumeOptimizeResponse result = interviewService.optimizeResume(1L,
-                    makeRequest("简历", "JD"));
+            BusinessException ex = assertThrows(BusinessException.class,
+                    () -> interviewService.optimizeResume(1L, makeRequest("简历", "JD")));
 
-            assertEquals(0, result.getOverallScore());
+            assertTrue(ex.getMessage().contains("简历结果不完整"));
+            verify(resumeOptimizationMapper).refundDailyQuotaOperationOnce(
+                    anyString(), eq(1L), any(), anyString());
+            verify(resumeOptimizationMapper, never()).markQuotaOperationConsumed(anyString(), anyLong());
         }
 
         @Test
