@@ -10,6 +10,7 @@ import com.interviewmaster.backend.model.dto.response.EvaluateInterviewResponse;
 import com.interviewmaster.backend.model.dto.response.InterviewBrief;
 import com.interviewmaster.backend.model.dto.response.PrecheckQuestion;
 import com.interviewmaster.backend.model.dto.response.ResumeOptimizeResponse;
+import com.interviewmaster.backend.service.ai.AiBusinessResultValidator;
 import com.interviewmaster.backend.service.ai.AiModelConfigResolver;
 import com.interviewmaster.backend.service.ai.AiModelSnapshot;
 import com.interviewmaster.backend.service.ai.AiModelTransport;
@@ -744,7 +745,15 @@ public class DeepSeekService {
      */
     private String chat(String systemPrompt, String userPrompt, double temperature, long timeoutMs,
                         AiPurpose purpose) {
-        AiModelSnapshot snapshot = resolveSnapshot(purpose);
+        return chat(systemPrompt, userPrompt, temperature, timeoutMs, purpose, resolveSnapshot(purpose));
+    }
+
+    /**
+     * 使用已解析的不可变快照执行一次逻辑调用：同一次逻辑调用内的 JSON 重试
+     * 必须复用同一快照，不能中途重新解析配置导致两次请求打到不同渠道/Key。
+     */
+    private String chat(String systemPrompt, String userPrompt, double temperature, long timeoutMs,
+                        AiPurpose purpose, AiModelSnapshot snapshot) {
         if (snapshot.getApiKey() == null || snapshot.getApiKey().isBlank()) {
             throw new BusinessException(500, snapshot.getProviderLabel() + " API Key 未配置");
         }
@@ -782,9 +791,12 @@ public class DeepSeekService {
         Object contentObj = message.get("content");
         String content = (contentObj != null && !contentObj.toString().isBlank())
                 ? contentObj.toString().trim() : null;
+        Object rawReason = firstChoice.get("finish_reason");
+        String rawFinishReason = rawReason == null ? null : rawReason.toString().trim();
+        boolean abnormalFinish = rawFinishReason != null && !rawFinishReason.isEmpty()
+                && !"stop".equalsIgnoreCase(rawFinishReason);
         if (resumeRequest) {
-            Object rawReason = firstChoice.get("finish_reason");
-            String reason = rawReason == null ? "unknown" : rawReason.toString();
+            String reason = rawFinishReason == null ? "unknown" : rawFinishReason.toLowerCase(Locale.ROOT);
             if (!List.of("stop", "length", "content_filter", "unknown").contains(reason)) {
                 reason = "other";
             }
@@ -794,6 +806,19 @@ public class DeepSeekService {
             if ("length".equals(reason)) {
                 throw new BusinessException(500, "简历分析内容过长，生成结果被截断，请精简简历或岗位描述后重试");
             }
+        }
+        // RRR-01：与探测标准一致，非 stop 的异常结束（length/content_filter 等）不当作成功
+        if (abnormalFinish) {
+            String safeReason = switch (rawFinishReason.toLowerCase(Locale.ROOT)) {
+                case "length" -> "length";
+                case "content_filter" -> "content_filter";
+                case "tool_calls" -> "tool_calls";
+                default -> "other";
+            };
+            log.warn("AI chat finished abnormally. purpose={}, finishReason={}, model={}",
+                    purpose, safeReason, snapshot.getModelId());
+            throw new BusinessException(500, snapshot.getProviderLabel()
+                    + " 返回异常结束（finish_reason=" + safeReason + "）");
         }
         // Never fall back to reasoning_content — it is the model's internal
         // chain-of-thought and must not leak into interview-facing responses.
@@ -971,12 +996,15 @@ public class DeepSeekService {
     private Map<String, Object> chatJson(String systemPrompt, String userPrompt, double temperature,
                                          AiPurpose purpose) {
         Exception lastError = null;
+        // 一次逻辑调用只解析一次配置：JSON 重试复用同一快照（同一渠道/Key/模型/超时）
+        AiModelSnapshot snapshot = resolveSnapshot(purpose);
+        long timeoutMs = resolveTimeoutMs();
         for (int attempt = 0; attempt < 2; attempt++) {
             String system = attempt == 0
                     ? systemPrompt
                     : systemPrompt + "\n再次强调：只输出一个合法的 JSON 对象，不要任何解释文字、不要代码围栏。";
             String content = chat(system, userPrompt, attempt == 0 ? temperature : Math.max(0.1, temperature - 0.2),
-                    resolveTimeoutMs(), purpose);
+                    timeoutMs, purpose, snapshot);
             try {
                 Map<String, Object> parsed = parseJsonContent(content);
                 if (parsed == null || (AiPurpose.RESUME == purpose && parsed.isEmpty())) {
@@ -1246,6 +1274,21 @@ public class DeepSeekService {
         response.setDimensions(dimensions);
         response.setCoveragePlan(mergeCoverage(coveragePlan, payload.get("coverage")));
         response.setCoverageRate(computeCoverageRate(response.getCoveragePlan()));
+
+        // RRR-01：新生成报告必须先通过最小业务契约校验，再返回给持久化层
+        String rawContractError;
+        try {
+            EvaluateInterviewResponse rawDto = objectMapper.convertValue(payload, EvaluateInterviewResponse.class);
+            rawContractError = AiBusinessResultValidator.reportError(rawDto);
+        } catch (IllegalArgumentException ex) {
+            rawContractError = "报告字段类型不符合业务 DTO";
+        }
+        String contractError = rawContractError != null
+                ? rawContractError : AiBusinessResultValidator.reportError(response);
+        if (contractError != null) {
+            log.warn("Report result failed contract validation. error={}", contractError);
+            throw new BusinessException(500, "AI 报告结果不完整，请重试（" + contractError + "）");
+        }
         return response;
     }
 
@@ -1383,7 +1426,8 @@ public class DeepSeekService {
                     + "只输出如下 JSON，不要 Markdown、不要解释：{\"reviewType\":\"POSITIVE\"}";
             String userPrompt = "候选人本轮回答：\n" + trimToLength(answer, 2000)
                     + "\n\n面试官点评正文：\n" + trimToLength(review == null ? "（无）" : review, 2000);
-            String content = chat(systemPrompt, userPrompt, 0.0, resolveTimeoutMs(), AiPurpose.INTERVIEW_REPORT);
+            String content = chat(systemPrompt, userPrompt, 0.0, resolveTimeoutMs(),
+                    AiPurpose.INTERVIEW_REPORT, snapshot);
             Map<String, Object> json = parseJsonContent(content);
             String raw = asString(json.get("reviewType"));
             if (raw == null) {
@@ -1547,6 +1591,12 @@ public class DeepSeekService {
         }
         response.setInterviewInsights(insights);
 
+        // RR-02：实际简历结果不满足最小业务契约时直接失败，交由调用方走既有失败退款路径
+        String contractError = AiBusinessResultValidator.resumeError(response);
+        if (contractError != null) {
+            log.warn("Resume result failed contract validation. error={}", contractError);
+            throw new BusinessException(500, "AI 简历结果不完整，请重试（" + contractError + "）");
+        }
         return response;
     }
 

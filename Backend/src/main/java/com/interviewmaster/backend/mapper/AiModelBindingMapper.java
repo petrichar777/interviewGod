@@ -14,6 +14,10 @@ public interface AiModelBindingMapper extends BaseMapper<AiModelBinding> {
     @Select("SELECT * FROM im_ai_model_binding WHERE purpose = #{purpose} LIMIT 1")
     AiModelBinding selectByPurpose(@Param("purpose") String purpose);
 
+    /** 事务内锁定某用途绑定行，串行化激活/恢复并保证 CAS 基于最新版本 */
+    @Select("SELECT * FROM im_ai_model_binding WHERE purpose = #{purpose} LIMIT 1 FOR UPDATE")
+    AiModelBinding selectByPurposeForUpdate(@Param("purpose") String purpose);
+
     /**
      * 绑定行不存在时创建（revision=0，显式 legacy），存在时不做任何修改。
      * 唯一键冲突时静默跳过，因此并发激活也只会成功一次。

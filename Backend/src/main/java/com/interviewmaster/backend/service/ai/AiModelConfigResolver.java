@@ -81,6 +81,15 @@ public class AiModelConfigResolver {
             throw new BusinessException(500,
                     "AI 用途 " + purpose.getCode() + " 绑定的渠道或模型已停用，已阻止本次调用");
         }
+        if (!AiUsagePolicies.allowsBusinessUse(channel.getUsagePolicy())) {
+            throw new BusinessException(403,
+                    "AI 用途 " + purpose.getCode() + " 绑定的渠道用途授权为 " + channel.getUsagePolicy()
+                            + "，禁止业务调用");
+        }
+        if (channel.getProtocol() != null && !"OPENAI_CHAT".equals(channel.getProtocol())) {
+            throw new BusinessException(500,
+                    "AI 用途 " + purpose.getCode() + " 绑定的渠道协议不受支持，已阻止本次调用");
+        }
         String apiKey = secretCipher.decrypt(channel.getCredentialCiphertext(), channel.getNonce(),
                 channel.getProviderCode(), channel.getBaseUrl(),
                 channel.getKeyVersion() == null ? 1 : channel.getKeyVersion());

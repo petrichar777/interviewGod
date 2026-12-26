@@ -94,14 +94,18 @@ zhipu:
 # 不写进仓库、不打印、不入库；缺失时后台渠道密钥操作会被拒绝，legacy 调用不受影响。
 ai:
   config:
-    enabled: true
+    # 默认关闭：先执行 sql/2026-12-21_create_ai_model_management.sql 与
+    # sql/2026-12-23_ai_model_management_hardening.sql，并配置 AI_CONFIG_MASTER_KEY 后，
+    # 再由运维显式设置 AI_CONFIG_ENABLED=true 启用后台绑定；关闭时全部用途走 legacy。
+    enabled: ${AI_CONFIG_ENABLED:false}
     master-key: ${AI_CONFIG_MASTER_KEY:}
     custom-domain-allowlist: ${AI_CUSTOM_DOMAIN_ALLOWLIST:}
     catalog-cache-seconds: 300
     catalog-refresh-interval-seconds: 30
     probe-ttl-minutes: 30
     request-timeout-ms: 30000
-    probe-max-tokens: 64
+    probe-total-timeout-ms: 45000
+    legacy-restore-check-timeout-ms: 15000
 
 # 模拟面试体验升级的开关与灰度（T-03）。
 # rollout-percent 按 userId % 100 稳定分桶，禁止按请求重算；

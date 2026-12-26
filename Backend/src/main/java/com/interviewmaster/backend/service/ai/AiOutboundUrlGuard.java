@@ -6,7 +6,9 @@ import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +21,14 @@ import org.springframework.stereotype.Component;
  * <p>约束（对后台配置的渠道生效，legacy 环境配置不走这里）：</p>
  * <ul>
  *   <li>必须 HTTPS，禁止 userinfo / query / fragment，路径不允许 .. 穿越；</li>
- *   <li>禁止 IP 字面量主机，必须是可信域名；</li>
- *   <li>域名必须在白名单内：官方内置可信域名 + 运维通过
- *       {@code ai.config.custom-domain-allowlist} 显式授权的自定义域名。
- *       白名单同时把 DNS rebinding 的攻击面收敛到「已授权域名的解析结果」；</li>
+ *   <li>禁止 IP 字面量主机与 localhost，必须是域名；</li>
+ *   <li>官方渠道域名必须在预设可信域名白名单内；自定义渠道域名必须由运维通过
+ *       {@code ai.config.custom-domain-allowlist} 显式授权，避免借官方可信域名
+ *       绕过套餐/计费限制；</li>
  *   <li>解析出的全部 A/AAAA 记录都必须公网可路由，任一条命中回环/内网/链路本地/
- *       保留/组播地址立即拒绝（防只解析其中一个地址绕过）。</li>
+ *       保留/组播地址立即拒绝（防只解析其中一个地址绕过）；</li>
+ *   <li>{@link #resolveAllowed(String)} 同时返回本次校验通过的具体地址，
+ *       传输层连接时固定使用该地址，避免校验后 DNS 变化导致的 rebinding。</li>
  * </ul>
  */
 @Slf4j
@@ -34,20 +38,51 @@ public class AiOutboundUrlGuard {
 
     private final AiConfigProperties properties;
 
+    /** 本次校验通过的目标：连接必须固定使用该地址，Host/SNI 仍为原域名 */
+    public record PinnedTarget(String host, InetAddress address, int port) {
+    }
+
     /** 校验渠道 Base URL，不合法直接抛 400，避免把 Key 发到错误目标 */
     public String assertAllowed(String baseUrl) {
-        String host = normalize(baseUrl);
+        return resolveAllowed(baseUrl).host();
+    }
+
+    /** 校验自定义渠道域名：只接受运维显式授权的自定义域名，不接受官方内置域名 */
+    public String assertCustomAllowed(String baseUrl) {
+        URI uri = parseUri(baseUrl);
+        String host = hostOf(uri);
+        Set<String> custom = customAllowlist();
+        if (!isAllowedHost(host, custom)) {
+            throw new BusinessException(400,
+                    "自定义渠道域名未在 ai.config.custom-domain-allowlist 中授权：" + host);
+        }
+        resolvePublicAddresses(host);
+        return host;
+    }
+
+    /**
+     * 校验并返回固定连接目标：先校验域名白名单，再解析全部地址并验证均公网，
+     * 返回首个已验证地址供传输层锁定连接。
+     */
+    public PinnedTarget resolveAllowed(String baseUrl) {
+        URI uri = parseUri(baseUrl);
+        String host = hostOf(uri);
         Set<String> allowlist = allowlist();
         if (!isAllowedHost(host, allowlist)) {
             throw new BusinessException(400,
                     "渠道域名不在出站白名单：" + host + "。自定义渠道需由运维加入 ai.config.custom-domain-allowlist");
         }
-        checkResolvedAddresses(host);
-        return host;
+        List<InetAddress> addresses = resolvePublicAddresses(host);
+        int port = uri.getPort() > 0 ? uri.getPort() : 443;
+        return new PinnedTarget(host, addresses.get(0), port);
     }
 
     /** 只做结构校验，不解析 DNS（用于展示/保存前的快速失败） */
     public String normalize(String baseUrl) {
+        return hostOf(parseUri(baseUrl));
+    }
+
+    URI parseUri(String baseUrl) {
         if (baseUrl == null || baseUrl.isBlank()) {
             throw new BusinessException(400, "渠道 Base URL 不能为空");
         }
@@ -81,11 +116,15 @@ public class AiOutboundUrlGuard {
         if (host.equals("localhost") || host.endsWith(".localhost")) {
             throw new BusinessException(400, "渠道 Base URL 不允许指向本机");
         }
-        return host;
+        return uri;
+    }
+
+    String hostOf(URI uri) {
+        return uri.getHost().toLowerCase(Locale.ROOT);
     }
 
     /** 解析并校验全部地址记录；任一条非公网即拒绝 */
-    void checkResolvedAddresses(String host) {
+    List<InetAddress> resolvePublicAddresses(String host) {
         InetAddress[] addresses;
         try {
             addresses = InetAddress.getAllByName(host);
@@ -95,6 +134,7 @@ public class AiOutboundUrlGuard {
         if (addresses.length == 0) {
             throw new BusinessException(400, "渠道域名无法解析：" + host);
         }
+        List<InetAddress> publicAddresses = new ArrayList<>(addresses.length);
         for (InetAddress address : addresses) {
             if (!isPublicAddress(address)) {
                 // 只记录主机与地址类别，避免把解析结果写进日志造成信息泄露
@@ -102,30 +142,51 @@ public class AiOutboundUrlGuard {
                         address instanceof Inet4Address ? "IPv4" : "IPv6");
                 throw new BusinessException(400, "渠道域名解析到非公网地址，已拒绝：" + host);
             }
+            publicAddresses.add(address);
         }
+        return publicAddresses;
+    }
+
+    /** 兼容测试直接调用：解析校验全部地址 */
+    void checkResolvedAddresses(String host) {
+        resolvePublicAddresses(host);
     }
 
     Set<String> allowlist() {
         Set<String> allowed = new LinkedHashSet<>(AiProviderPresetCatalog.officialTrustedHosts());
+        allowed.addAll(customAllowlist());
+        return allowed;
+    }
+
+    Set<String> customAllowlist() {
+        Set<String> custom = new LinkedHashSet<>();
         if (properties.getCustomDomainAllowlist() != null) {
             for (String entry : properties.getCustomDomainAllowlist()) {
-                if (entry == null || entry.isBlank()) {
-                    continue;
-                }
-                String normalized = entry.trim().toLowerCase(Locale.ROOT);
-                if (normalized.startsWith("https://")) {
-                    try {
-                        normalized = URI.create(normalized).getHost();
-                    } catch (IllegalArgumentException ignored) {
-                        continue;
-                    }
-                }
-                if (normalized != null && !normalized.isBlank()) {
-                    allowed.add(normalized);
+                String normalized = normalizeAllowlistEntry(entry);
+                if (normalized != null) {
+                    custom.add(normalized);
                 }
             }
         }
-        return allowed;
+        return custom;
+    }
+
+    private String normalizeAllowlistEntry(String entry) {
+        if (entry == null || entry.isBlank()) {
+            return null;
+        }
+        String normalized = entry.trim().toLowerCase(Locale.ROOT);
+        if (normalized.startsWith("https://")) {
+            try {
+                normalized = URI.create(normalized).getHost();
+            } catch (IllegalArgumentException ignored) {
+                return null;
+            }
+        }
+        if (normalized == null || normalized.isBlank()) {
+            return null;
+        }
+        return normalized.toLowerCase(Locale.ROOT);
     }
 
     boolean isAllowedHost(String host, Set<String> allowlist) {

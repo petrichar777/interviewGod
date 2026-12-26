@@ -16,6 +16,10 @@ public interface AiModelMapper extends BaseMapper<AiModel> {
     @Select("SELECT * FROM im_ai_model WHERE id = #{id}")
     AiModel selectModelById(@Param("id") Long id);
 
+    /** 事务内锁定模型行：与渠道行按固定顺序加锁，避免并发停用/激活产生已绑定但停用状态 */
+    @Select("SELECT * FROM im_ai_model WHERE id = #{id} FOR UPDATE")
+    AiModel selectModelByIdForUpdate(@Param("id") Long id);
+
     @Select("SELECT * FROM im_ai_model WHERE channel_id = #{channelId} AND model_id = #{modelId} LIMIT 1")
     AiModel selectByChannelAndModelId(@Param("channelId") Long channelId, @Param("modelId") String modelId);
 
@@ -43,24 +47,48 @@ public interface AiModelMapper extends BaseMapper<AiModel> {
             + "</script>")
     long countPageByChannel(@Param("channelId") Long channelId, @Param("q") String q);
 
-    /** 目录同步写入：同渠道同 modelId 已存在时只刷新目录字段，不覆盖手工能力标记与启停状态。 */
+    /**
+     * 目录同步写入：同渠道同 modelId 已存在时刷新目录字段与真实元数据，
+     * 新快照缺失的字段用 COALESCE 保留已有证据，不覆盖已探测确认的能力。
+     */
     @Insert("INSERT INTO im_ai_model (channel_id, model_id, display_name, source, catalog_status, "
+            + "context_tokens, max_output_tokens, streaming, json_mode, metadata_evidence, "
             + "last_seen_at, created_at, updated_at) "
-            + "VALUES (#{channelId}, #{modelId}, #{displayName}, #{source}, 'PRESENT', NOW(), NOW(), NOW()) "
+            + "VALUES (#{channelId}, #{modelId}, #{displayName}, #{source}, 'PRESENT', "
+            + "#{contextTokens,jdbcType=INTEGER}, #{maxOutputTokens,jdbcType=INTEGER}, "
+            + "#{streaming,jdbcType=TINYINT}, #{jsonMode,jdbcType=TINYINT}, "
+            + "#{metadataEvidence,jdbcType=VARCHAR}, #{seenAt}, NOW(), NOW()) "
             + "ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), source = VALUES(source), "
-            + "catalog_status = 'PRESENT', last_seen_at = NOW(), updated_at = NOW()")
+            + "catalog_status = 'PRESENT', "
+            + "context_tokens = COALESCE(VALUES(context_tokens), context_tokens), "
+            + "max_output_tokens = COALESCE(VALUES(max_output_tokens), max_output_tokens), "
+            + "streaming = COALESCE(VALUES(streaming), streaming), "
+            + "json_mode = COALESCE(VALUES(json_mode), json_mode), "
+            + "metadata_evidence = COALESCE(VALUES(metadata_evidence), metadata_evidence), "
+            + "last_seen_at = VALUES(last_seen_at), updated_at = NOW()")
     int upsertCatalogModel(@Param("channelId") Long channelId,
                            @Param("modelId") String modelId,
                            @Param("displayName") String displayName,
-                           @Param("source") String source);
+                           @Param("source") String source,
+                           @Param("contextTokens") Integer contextTokens,
+                           @Param("maxOutputTokens") Integer maxOutputTokens,
+                           @Param("streaming") Boolean streaming,
+                           @Param("jsonMode") Boolean jsonMode,
+                           @Param("metadataEvidence") String metadataEvidence,
+                           @Param("seenAt") LocalDateTime seenAt);
 
     /** 手工添加模型：来源标记 MANUAL，未验证；同渠道同 ID 已存在时不覆盖自动目录。 */
     @Insert("INSERT IGNORE INTO im_ai_model (channel_id, model_id, display_name, source, catalog_status, "
-            + "enabled, created_at, updated_at) "
-            + "VALUES (#{channelId}, #{modelId}, #{displayName}, 'MANUAL', 'UNKNOWN', 1, NOW(), NOW())")
+            + "context_tokens, max_output_tokens, metadata_evidence, enabled, created_at, updated_at) "
+            + "VALUES (#{channelId}, #{modelId}, #{displayName}, 'MANUAL', 'UNKNOWN', "
+            + "#{contextTokens,jdbcType=INTEGER}, #{maxOutputTokens,jdbcType=INTEGER}, "
+            + "#{metadataEvidence,jdbcType=VARCHAR}, 1, NOW(), NOW())")
     int insertManualModel(@Param("channelId") Long channelId,
                           @Param("modelId") String modelId,
-                          @Param("displayName") String displayName);
+                          @Param("displayName") String displayName,
+                          @Param("contextTokens") Integer contextTokens,
+                          @Param("maxOutputTokens") Integer maxOutputTokens,
+                          @Param("metadataEvidence") String metadataEvidence);
 
     /**
      * 把本次目录同步中未出现的账号目录模型标记为 MISSING（只针对 ACCOUNT_API 来源，
@@ -73,6 +101,22 @@ public interface AiModelMapper extends BaseMapper<AiModel> {
 
     @Update("UPDATE im_ai_model SET enabled = #{enabled}, updated_at = NOW() WHERE id = #{id}")
     int updateEnabled(@Param("id") Long id, @Param("enabled") Integer enabled);
+
+    /** 维护带官方依据的输出/上下文预算元数据；调用方必须先校验 metadataEvidence 非空 */
+    @Update("UPDATE im_ai_model SET context_tokens = COALESCE(#{contextTokens,jdbcType=INTEGER}, context_tokens), "
+            + "max_output_tokens = COALESCE(#{maxOutputTokens,jdbcType=INTEGER}, max_output_tokens), "
+            + "metadata_evidence = #{metadataEvidence,jdbcType=VARCHAR}, updated_at = NOW() WHERE id = #{id}")
+    int updateMetadata(@Param("id") Long id,
+                       @Param("contextTokens") Integer contextTokens,
+                       @Param("maxOutputTokens") Integer maxOutputTokens,
+                       @Param("metadataEvidence") String metadataEvidence);
+
+    /** 探测成功/明确失败后记录本次验证到的流式/JSON 能力，不覆盖未知（null） */
+    @Update("UPDATE im_ai_model SET streaming = COALESCE(#{streaming,jdbcType=TINYINT}, streaming), "
+            + "json_mode = COALESCE(#{jsonMode,jdbcType=TINYINT}, json_mode), updated_at = NOW() WHERE id = #{id}")
+    int updateVerifiedCapabilities(@Param("id") Long id,
+                                   @Param("streaming") Boolean streaming,
+                                   @Param("jsonMode") Boolean jsonMode);
 
     /** 某模型是否被任一用途绑定（使用中禁止停用） */
     @Select("SELECT COUNT(*) FROM im_ai_model_binding WHERE model_record_id = #{modelId}")

@@ -156,10 +156,12 @@ public final class AiProviderPresetCatalog {
                 List.of("dashscope.aliyuncs.com")));
         presets.add(new ProviderPreset(
                 CUSTOM_PROVIDER_CODE, "自定义 API / 中转站", AiChannelTypes.CUSTOM, "UNKNOWN",
-                null, "MANUAL",
+                null, "ACCOUNT_API",
                 "",
                 AiUsagePolicies.UNKNOWN,
-                "必须提供可信 HTTPS 公网域名（加入服务器白名单）；用途与隐私条款需确认后才允许激活",
+                "必须提供可信 HTTPS 公网域名（加入服务器 custom-domain-allowlist）；"
+                        + "目录按标准 GET {baseUrl}/models 尝试，404/405 才降级手工并标明来源；"
+                        + "用途与隐私条款需确认后才允许激活",
                 List.of()));
         return List.copyOf(presets);
     }

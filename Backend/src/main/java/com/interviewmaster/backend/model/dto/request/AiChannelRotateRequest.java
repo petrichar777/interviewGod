@@ -24,6 +24,10 @@ public class AiChannelRotateRequest {
     @Size(max = 512, message = "API Key 过长")
     private String apiKey;
 
+    /** 自定义渠道更换域名时需重新提供用途/隐私条款依据，否则授权保持 UNKNOWN */
+    @Size(max = 500, message = "用途依据过长")
+    private String policyEvidence;
+
     @NotNull(message = "revision 不能为空")
     private Integer revision;
 }

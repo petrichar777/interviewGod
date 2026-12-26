@@ -20,8 +20,12 @@ public class AiConfigProperties {
     /**
      * 后台配置总开关。关闭等同 legacy：所有用途忽略数据库绑定，
      * 同时是数据库不可用时的应急回退手段。
+     *
+     * <p>默认关闭（最小权限/兼容发布）：必须先完成建表迁移并配置主密钥，
+     * 再通过环境变量 AI_CONFIG_ENABLED=true 显式启用，避免未迁移库被误判为
+     * 「已绑定但读取失败」而阻断原有 legacy AI 功能。</p>
      */
-    private boolean enabled = true;
+    private boolean enabled = false;
 
     /** Base64 编码的 32 字节主密钥，来自环境变量 AI_CONFIG_MASTER_KEY */
     private String masterKey = "";
@@ -38,9 +42,12 @@ public class AiConfigProperties {
     /** 探测结果有效期（分钟）：绑定必须持有未过期的成功探测 */
     private int probeTtlMinutes = 30;
 
-    /** 目录/探测请求超时（毫秒） */
+    /** 目录/探测单次请求超时（毫秒） */
     private long requestTimeoutMs = 30000;
 
-    /** 目录/探测用的短输出预算，避免探测消耗过多额度 */
-    private int probeMaxTokens = 64;
+    /** 整次用途探测的总时限（毫秒）：各检查项共享该截止时间，避免串行多次超时 */
+    private long probeTotalTimeoutMs = 45000;
+
+    /** 恢复 legacy 前可用性验证的超时上限（毫秒），避免阻塞后台恢复操作过久 */
+    private long legacyRestoreCheckTimeoutMs = 15000;
 }

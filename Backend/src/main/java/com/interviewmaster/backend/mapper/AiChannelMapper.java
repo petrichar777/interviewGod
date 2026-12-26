@@ -15,6 +15,10 @@ public interface AiChannelMapper extends BaseMapper<AiChannel> {
     @Select("SELECT * FROM im_ai_channel WHERE id = #{id}")
     AiChannel selectChannelById(@Param("id") Long id);
 
+    /** 事务内锁定渠道行：启停、绑定激活按固定锁顺序串行校验状态 */
+    @Select("SELECT * FROM im_ai_channel WHERE id = #{id} FOR UPDATE")
+    AiChannel selectChannelByIdForUpdate(@Param("id") Long id);
+
     @Select("SELECT * FROM im_ai_channel WHERE name = #{name} LIMIT 1")
     AiChannel selectByName(@Param("name") String name);
 
@@ -70,4 +74,9 @@ public interface AiChannelMapper extends BaseMapper<AiChannel> {
     int markCatalogFailure(@Param("id") Long id,
                            @Param("attemptAt") LocalDateTime attemptAt,
                            @Param("errorCode") String errorCode);
+
+    /** 账号目录接口明确不存在（404/405）或预设不支持：记录尝试并明确来源为 MANUAL */
+    @Update("UPDATE im_ai_channel SET catalog_last_attempt_at = #{attemptAt}, "
+            + "catalog_source = 'MANUAL', catalog_last_error = 'NOT_SUPPORTED' WHERE id = #{id}")
+    int markCatalogUnsupported(@Param("id") Long id, @Param("attemptAt") LocalDateTime attemptAt);
 }

@@ -8,6 +8,7 @@
 
 package com.interviewmaster.backend.service;
 
+import com.interviewmaster.backend.service.ai.AiBusinessResultValidator;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interviewmaster.backend.config.InterviewFeatureProperties;
@@ -2353,8 +2354,10 @@ public class InterviewService {
             if (evaluation == null) {
                 throw new BusinessException(500, "AI \u8bc4\u5206\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
             }
-            if (evaluation.getTotalScore() == null) {
-                evaluation.setTotalScore(Integer.valueOf(0));
+            String reportContractError = AiBusinessResultValidator.reportError(evaluation);
+            if (reportContractError != null) {
+                throw new BusinessException(500, "AI \u62a5\u544a\u7ed3\u679c\u4e0d\u5b8c\u6574\uff0c\u8bf7\u91cd\u8bd5\uff08"
+                        + reportContractError + "\uff09");
             }
             if (retrain = this.isRetrainSession(sessionData)) {
                 Integer nextTurn = this.parseInteger(sessionData.get("currentTurn"));
@@ -2489,13 +2492,14 @@ public class InterviewService {
             if (result == null) {
                 throw new BusinessException(500, "AI \u7b80\u5386\u5206\u6790\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
             }
+            String contractError = AiBusinessResultValidator.resumeError(result);
+            if (contractError != null) {
+                throw new BusinessException(500, "AI \u7b80\u5386\u7ed3\u679c\u4e0d\u5b8c\u6574\uff0c\u8bf7\u91cd\u8bd5\uff08" + contractError + "\uff09");
+            }
         }
         catch (RuntimeException ex) {
             this.markAndRefundSyncQuota(userId, opId, quotaHold);
             throw ex;
-        }
-        if (result.getOverallScore() == null) {
-            result.setOverallScore(0);
         }
         // Q04：只有成功终态可靠落库（或确认已是成功终态）才返回结果；更新异常/0行不得无条件成功
         if (!this.persistSyncQuotaConsumed(userId, opId)) {
@@ -3093,8 +3097,9 @@ public class InterviewService {
             if (result == null) {
                 throw new RuntimeException("AI \u7b80\u5386\u5206\u6790\u8fd4\u56de\u7a7a\u7ed3\u679c");
             }
-            if (result.getOverallScore() == null) {
-                result.setOverallScore(0);
+            String contractError = AiBusinessResultValidator.resumeError(result);
+            if (contractError != null) {
+                throw new BusinessException(500, "AI \u7b80\u5386\u7ed3\u679c\u4e0d\u5b8c\u6574\uff0c\u8bf7\u91cd\u8bd5\uff08" + contractError + "\uff09");
             }
             ResumeOptimizeResultResponse done = new ResumeOptimizeResultResponse();
             done.setStatus("DONE");

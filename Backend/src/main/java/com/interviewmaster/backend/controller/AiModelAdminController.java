@@ -102,7 +102,7 @@ public class AiModelAdminController {
     public ResponseEntity<?> patchModel(@PathVariable Long id,
                                         @Valid @RequestBody AiModelPatchRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(
-                adminService.patchModel(id, Boolean.TRUE.equals(request.getEnabled()), currentAdminId())));
+                adminService.patchModel(id, request, currentAdminId())));
     }
 
     @SaCheckLogin

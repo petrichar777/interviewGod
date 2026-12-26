@@ -32,6 +32,9 @@ public class AiModelResponse {
 
     private Boolean jsonMode;
 
+    /** 输出/上下文预算依据；null 表示尚无依据，简历用途不可激活 */
+    private String metadataEvidence;
+
     private boolean enabled;
 
     private String lastSeenAt;

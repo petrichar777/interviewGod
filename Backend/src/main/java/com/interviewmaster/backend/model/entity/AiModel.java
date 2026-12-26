@@ -50,6 +50,10 @@ public class AiModel {
     @TableField("json_mode")
     private Boolean jsonMode;
 
+    /** 输出/上下文元数据的依据（如 ACCOUNT_API:/models 或管理员填写的官方文档） */
+    @TableField("metadata_evidence")
+    private String metadataEvidence;
+
     @TableField("enabled")
     private Integer enabled;
 

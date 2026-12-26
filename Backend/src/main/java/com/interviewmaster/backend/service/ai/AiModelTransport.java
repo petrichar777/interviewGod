@@ -2,12 +2,23 @@ package com.interviewmaster.backend.service.ai;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.interviewmaster.backend.exception.BusinessException;
+import io.netty.handler.ssl.SslContext;
+import io.netty.resolver.AddressResolver;
+import io.netty.resolver.AddressResolverGroup;
+import io.netty.util.concurrent.EventExecutor;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.Promise;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.core.ParameterizedTypeReference;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -15,7 +26,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.netty.http.client.HttpClient;
 
@@ -25,7 +35,8 @@ import reactor.netty.http.client.HttpClient;
  * <p>安全约束：</p>
  * <ul>
  *   <li>禁止跟随重定向（防止 3xx 把 Authorization 头带到别的域）；</li>
- *   <li>后台配置的渠道每次请求前都过 {@link AiOutboundUrlGuard}，解析结果变化也会被拦住；</li>
+ *   <li>后台配置的渠道每次请求前都过 {@link AiOutboundUrlGuard}：不仅校验域名与解析结果，
+ *       还把本次校验通过的具体 IP 固定到该次连接的 DNS 解析器，防止校验后 DNS 变化/rebinding；</li>
  *   <li>异常只带错误分类与 HTTP 状态，不透传上游正文。</li>
  * </ul>
  */
@@ -35,20 +46,35 @@ public class AiModelTransport {
 
     private final WebClient webClient;
 
+    /** 生产构造时保留 Builder，用于按已验证 IP 构建锁定连接的 WebClient */
+    private final WebClient.Builder webClientBuilder;
+
+    /** 仅测试注入 WebClient 时为 false：仍调用 guard 校验，但不做真实网络连接 */
+    private final boolean pinResolvedAddress;
+
     private final ObjectMapper objectMapper;
 
     private final AiOutboundUrlGuard urlGuard;
 
+    /** 仅隔离测试使用的自定义 TLS 上下文（测试 CA 信任），生产为 null 使用 JVM 默认信任库 */
+    private final SslContext testSslContext;
+
     @Autowired
     public AiModelTransport(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
                             AiOutboundUrlGuard urlGuard) {
+        this(webClientBuilder, objectMapper, urlGuard, null);
+    }
+
+    /** 仅供隔离网络测试注入测试 CA 的 TLS 上下文；生产仍走 @Autowired 构造 */
+    AiModelTransport(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
+                     AiOutboundUrlGuard urlGuard, SslContext testSslContext) {
         this.objectMapper = objectMapper;
         this.urlGuard = urlGuard;
-        HttpClient httpClient = HttpClient.create()
-                .followRedirect(false)
-                .responseTimeout(Duration.ofSeconds(120));
-        this.webClient = webClientBuilder
-                .clientConnector(new ReactorClientHttpConnector(httpClient))
+        this.webClientBuilder = webClientBuilder;
+        this.testSslContext = testSslContext;
+        this.pinResolvedAddress = true;
+        this.webClient = webClientBuilder.clone()
+                .clientConnector(new ReactorClientHttpConnector(buildHttpClient(null)))
                 .build();
     }
 
@@ -57,17 +83,20 @@ public class AiModelTransport {
         this.webClient = webClient;
         this.objectMapper = objectMapper;
         this.urlGuard = urlGuard;
+        this.webClientBuilder = null;
+        this.testSslContext = null;
+        this.pinResolvedAddress = false;
     }
 
     /** 同步 chat completions；按快照里的 retry 做有限重试（仅超时/网络/5xx） */
     public Map<String, Object> chatCompletion(AiModelSnapshot snapshot, Map<String, Object> payload, long timeoutMs) {
-        String uri = endpoint(snapshot, "/chat/completions");
+        RequestTarget target = requestTarget(snapshot, "/chat/completions");
         int retry = Math.max(0, snapshot.getRetry());
         AiUpstreamException last = null;
         for (int attempt = 0; attempt <= retry; attempt++) {
             try {
-                Map<String, Object> response = webClient.post()
-                        .uri(uri)
+                Map<String, Object> response = target.client().post()
+                        .uri(target.uri())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + snapshot.getApiKey())
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(payload)
@@ -96,9 +125,9 @@ public class AiModelTransport {
 
     /** SSE 流式：返回原始行（含 data: 前缀），由调用方解析与统计 */
     public Flux<String> streamCompletion(AiModelSnapshot snapshot, Map<String, Object> payload, Duration idleTimeout) {
-        String uri = endpoint(snapshot, "/chat/completions");
-        return webClient.post()
-                .uri(uri)
+        RequestTarget target = requestTarget(snapshot, "/chat/completions");
+        return target.client().post()
+                .uri(target.uri())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + snapshot.getApiKey())
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_EVENT_STREAM)
@@ -117,10 +146,10 @@ public class AiModelTransport {
      * @throws AiUpstreamException 404/405 视为该渠道不支持账号目录（errorCode=HTTP_404）
      */
     public List<Map<String, Object>> listModels(AiModelSnapshot snapshot, long timeoutMs) {
-        String uri = endpoint(snapshot, "/models");
+        RequestTarget target = requestTarget(snapshot, "/models");
         try {
-            Map<String, Object> response = webClient.get()
-                    .uri(uri)
+            Map<String, Object> response = target.client().get()
+                    .uri(target.uri())
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + snapshot.getApiKey())
                     .accept(MediaType.APPLICATION_JSON)
                     .retrieve()
@@ -134,7 +163,7 @@ public class AiModelTransport {
             if (!(data instanceof List<?> rawList)) {
                 throw new AiUpstreamException(AiUpstreamException.BAD_RESPONSE, 200, "模型目录响应缺少 data 数组");
             }
-            List<Map<String, Object>> models = new java.util.ArrayList<>();
+            List<Map<String, Object>> models = new ArrayList<>();
             for (Object item : rawList) {
                 if (item instanceof Map<?, ?> map) {
                     Map<String, Object> copy = new LinkedHashMap<>();
@@ -150,16 +179,101 @@ public class AiModelTransport {
         }
     }
 
-    private String endpoint(AiModelSnapshot snapshot, String path) {
+    private RequestTarget requestTarget(AiModelSnapshot snapshot, String path) {
         String baseUrl = snapshot.getBaseUrl() == null ? "" : snapshot.getBaseUrl().trim();
         while (baseUrl.endsWith("/")) {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
         }
-        if (snapshot.isManaged()) {
-            // 后台配置的渠道：每次请求前重新校验，覆盖创建后 DNS 变化与记录被搬运的情况
-            urlGuard.assertAllowed(baseUrl);
+        if (!snapshot.isManaged()) {
+            return new RequestTarget(webClient, baseUrl + path);
         }
-        return baseUrl + path;
+        // 后台配置的渠道：每次请求前重新校验，覆盖创建后 DNS 变化与记录被搬运的情况
+        try {
+            if (pinResolvedAddress) {
+                AiOutboundUrlGuard.PinnedTarget pinned = urlGuard.resolveAllowed(baseUrl);
+                return new RequestTarget(pinnedClient(pinned), baseUrl + path);
+            }
+            urlGuard.assertAllowed(baseUrl);
+            return new RequestTarget(webClient, baseUrl + path);
+        } catch (BusinessException ex) {
+            throw new AiUpstreamException(AiUpstreamException.BLOCKED, 400, ex.getMessage());
+        }
+    }
+
+    /**
+     * 为本次请求构建锁定到已验证 IP 的客户端：URI/SNI/Host 仍为原域名，
+     * DNS 解析固定返回本次 guard 验证过的地址，不在连接阶段重新查询 DNS。
+     */
+    private WebClient pinnedClient(AiOutboundUrlGuard.PinnedTarget target) {
+        InetSocketAddress pinnedAddress = new InetSocketAddress(target.address(), target.port());
+        AddressResolverGroup<InetSocketAddress> pinnedResolver = new AddressResolverGroup<>() {
+            @Override
+            protected AddressResolver<InetSocketAddress> newResolver(EventExecutor executor) {
+                return new AddressResolver<>() {
+                    @Override
+                    public boolean isSupported(SocketAddress address) {
+                        return address instanceof InetSocketAddress;
+                    }
+
+                    /**
+                     * 关键：未解析的域名地址必须返回 false。
+                     * Reactor Netty TransportConnector 在 isResolved=true 时会跳过 resolveAll，
+                     * 直接把原始地址拿去连接（导致连接被阻断）；返回 false 才会调用 resolveAll
+                     * 并拿到本 resolver 返回的已验证固定地址。
+                     */
+                    @Override
+                    public boolean isResolved(SocketAddress address) {
+                        return address instanceof InetSocketAddress inet && !inet.isUnresolved();
+                    }
+
+                    @Override
+                    public Future<InetSocketAddress> resolve(SocketAddress address) {
+                        return executor.newSucceededFuture(pinnedAddress);
+                    }
+
+                    @Override
+                    public Future<InetSocketAddress> resolve(SocketAddress address,
+                                                             Promise<InetSocketAddress> promise) {
+                        promise.setSuccess(pinnedAddress);
+                        return promise;
+                    }
+
+                    @Override
+                    public Future<List<InetSocketAddress>> resolveAll(SocketAddress address) {
+                        return executor.newSucceededFuture(List.of(pinnedAddress));
+                    }
+
+                    @Override
+                    public Future<List<InetSocketAddress>> resolveAll(SocketAddress address,
+                                                                      Promise<List<InetSocketAddress>> promise) {
+                        promise.setSuccess(List.of(pinnedAddress));
+                        return promise;
+                    }
+
+                    @Override
+                    public void close() {
+                        // no-op
+                    }
+                };
+            }
+        };
+        HttpClient httpClient = buildHttpClient(pinnedResolver);
+        return webClientBuilder.clone()
+                .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .build();
+    }
+
+    private HttpClient buildHttpClient(AddressResolverGroup<InetSocketAddress> resolver) {
+        HttpClient httpClient = HttpClient.create()
+                .followRedirect(false)
+                .responseTimeout(Duration.ofSeconds(120));
+        if (resolver != null) {
+            httpClient = httpClient.resolver(resolver);
+        }
+        if (testSslContext != null) {
+            httpClient = httpClient.secure(spec -> spec.sslContext(testSslContext));
+        }
+        return httpClient;
     }
 
     private boolean retryable(AiUpstreamException ex) {
@@ -213,6 +327,9 @@ public class AiModelTransport {
             case AiUpstreamException.SERVER_ERROR -> label + " 服务端异常（5xx），请稍后重试";
             default -> label + " 返回异常响应";
         };
+    }
+
+    private record RequestTarget(WebClient client, String uri) {
     }
 
     /** 供目录解析复用：读取字符串字段 */
