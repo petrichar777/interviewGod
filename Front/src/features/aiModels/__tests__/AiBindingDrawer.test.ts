@@ -10,10 +10,13 @@ import {
   fixtureManagedBinding,
   fixtureProbePass,
   fixtureRestrictedChannel,
+  fixtureResumeModel,
   fixtureStreamingModel,
+  fixtureUnknownCapabilityModel,
 } from '../__fixtures__/aiModelFixtures'
 
 const api = vi.hoisted(() => ({
+  AI_PROBE_TIMEOUT_MS: 180000,
   listAiChannels: vi.fn(),
   getAiChannelCatalog: vi.fn(),
   updateAiBinding: vi.fn(),
@@ -113,7 +116,11 @@ describe('绑定切换抽屉', () => {
 
     clickButton('开始测试')
     await flushPromises()
-    expect(api.probeAiModel).toHaveBeenCalledWith(fixtureStreamingModel.id, { purpose: 'INTERVIEW' })
+    expect(api.probeAiModel).toHaveBeenCalledTimes(1)
+    const probeCall = api.probeAiModel.mock.calls[0]
+    expect(probeCall[0]).toBe(fixtureStreamingModel.id)
+    expect(probeCall[1]).toEqual({ purpose: 'INTERVIEW' })
+    expect(probeCall[2]?.signal).toBeInstanceOf(AbortSignal)
     expect(document.body.textContent).toContain('探测通过')
 
     clickButton('确认切换')
@@ -142,6 +149,111 @@ describe('绑定切换抽屉', () => {
 
     expect(api.updateAiBinding).not.toHaveBeenCalled()
     expect(wrapper.emitted('changed')).toBeFalsy()
-    expect(document.body.textContent).toContain('未通过或已过期')
+    expect(document.body.textContent).toContain('未通过、证据不完整或已过期')
+  })
+
+  it('R01：未知流式能力的手工模型可进入测试，不再被死锁', async () => {
+    mountDrawer(fixtureManagedBinding)
+    await flushPromises()
+    await nextTick()
+
+    clickButton(fixtureUnknownCapabilityModel.modelId)
+    await nextTick()
+
+    expect(document.body.textContent).toContain('流式能力未知')
+    const probeButton = findButton('开始测试')
+    expect(probeButton).not.toBeNull()
+    expect(probeButton?.disabled).toBe(false)
+  })
+
+  it('RV-03：能力标记为不支持的模型仍可重测，取得通过证据后可提交绑定', async () => {
+    const flaggedModel = {
+      ...fixtureStreamingModel,
+      id: 24,
+      modelId: 'test-chat-streaming-flagged-false',
+      streaming: false,
+    }
+    api.getAiChannelCatalog.mockResolvedValue({
+      ...fixtureCatalog,
+      items: [flaggedModel],
+      total: 1,
+    })
+    api.probeAiModel.mockResolvedValue({
+      ...fixtureProbePass,
+      id: 35,
+      modelRecordId: flaggedModel.id,
+    })
+    api.updateAiBinding.mockResolvedValue(fixtureManagedBinding)
+
+    mountDrawer(fixtureManagedBinding)
+    await flushPromises()
+    await nextTick()
+
+    clickButton(flaggedModel.modelId)
+    await nextTick()
+    expect(document.body.textContent).toContain('当前标记为不支持')
+    const probeButton = findButton('开始测试')
+    expect(probeButton).not.toBeNull()
+    expect(probeButton?.disabled).toBe(false)
+
+    probeButton?.click()
+    await flushPromises()
+    await nextTick()
+    expect(document.body.textContent).toContain('探测通过')
+
+    const confirm = findButton('确认切换')
+    expect(confirm).not.toBeNull()
+    expect(confirm?.disabled).toBe(false)
+    confirm?.click()
+    await flushPromises()
+    expect(api.updateAiBinding).toHaveBeenCalledWith('INTERVIEW', {
+      modelRecordId: flaggedModel.id,
+      probeId: 35,
+      revision: fixtureManagedBinding.revision,
+    })
+  })
+
+  it('R09：搜索时慢响应返回不会覆盖后发起的新结果', async () => {
+    let resolveOld: (value: unknown) => void = () => undefined
+    const oldRequest = new Promise((resolve) => {
+      resolveOld = resolve
+    })
+    api.getAiChannelCatalog
+      .mockImplementationOnce(() => oldRequest)
+      .mockResolvedValueOnce({
+        ...fixtureCatalog,
+        items: [fixtureResumeModel],
+        total: 1,
+      })
+
+    mountDrawer(fixtureManagedBinding)
+    await flushPromises()
+    await nextTick()
+    expect(api.getAiChannelCatalog).toHaveBeenCalledTimes(1)
+
+    const searchInput = document.querySelector<HTMLInputElement>('#ai-binding-model-search')
+    if (!searchInput) throw new Error('找不到模型筛选输入框')
+    searchInput.value = 'json'
+    searchInput.dispatchEvent(new Event('input'))
+    await nextTick()
+    await new Promise((resolve) => setTimeout(resolve, 420))
+    await flushPromises()
+
+    expect(api.getAiChannelCatalog).toHaveBeenCalledTimes(2)
+    expect(
+      Array.from(document.querySelectorAll('[role="radio"]')).map((item) => item.textContent),
+    ).toContainEqual(expect.stringContaining(fixtureResumeModel.modelId))
+
+    resolveOld({
+      ...fixtureCatalog,
+      items: [fixtureStreamingModel],
+      total: 1,
+    })
+    await flushPromises()
+    await nextTick()
+
+    const radios = Array.from(document.querySelectorAll('[role="radio"]')).map((item) => item.textContent)
+    expect(radios.some((item) => item?.includes(fixtureResumeModel.modelId))).toBe(true)
+    expect(radios.some((item) => item?.includes(fixtureStreamingModel.modelId))).toBe(false)
   })
 })

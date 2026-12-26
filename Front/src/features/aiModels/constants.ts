@@ -70,14 +70,14 @@ export const USAGE_POLICY_LABEL: Record<AiUsagePolicy, string> = {
 }
 
 export const DISCOVERY_MODE_LABEL: Record<AiDiscoveryMode, string> = {
-  ACCOUNT_API: '账号接口实时发现',
-  OFFICIAL_CATALOG: '官方目录（非账号授权）',
-  MANUAL: '手工维护',
+  ACCOUNT_API: '账号接口实时发现（/models）',
+  OFFICIAL_CATALOG: '官方目录（非账号授权，非实时）',
+  MANUAL: '手工维护（非实时）',
 }
 
 export const CATALOG_SOURCE_LABEL: Record<AiCatalogSource, string> = {
-  ACCOUNT_API: '账号接口',
-  OFFICIAL_CATALOG: '官方目录',
+  ACCOUNT_API: '账号接口（实时）',
+  OFFICIAL_CATALOG: '官方目录（非账号授权）',
   MANUAL: '手工添加',
 }
 

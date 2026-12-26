@@ -6,12 +6,15 @@ import {
   fixtureAllowedChannel,
   fixtureCatalog,
   fixtureCatalogNotSupported,
+  fixturePresets,
+  fixtureRestrictedChannel,
   fixtureResumeModel,
   fixtureStreamingModel,
   fixtureUnknownCapabilityModel,
 } from '../__fixtures__/aiModelFixtures'
 
 const api = vi.hoisted(() => ({
+  listAiProviders: vi.fn(),
   listAiChannels: vi.fn(),
   getAiChannelCatalog: vi.fn(),
   refreshAiChannelCatalog: vi.fn(),
@@ -34,6 +37,7 @@ beforeEach(() => {
     configurable: true,
     get: () => document.body,
   })
+  api.listAiProviders.mockResolvedValue(fixturePresets)
   api.listAiChannels.mockResolvedValue({
     items: [fixtureAllowedChannel],
     total: 1,
@@ -158,6 +162,87 @@ describe('模型目录页签', () => {
 
     expect(api.refreshAiChannelCatalog).toHaveBeenCalledTimes(1)
     expect(api.refreshAiChannelCatalog).toHaveBeenCalledWith(fixtureAllowedChannel.id)
+  })
+
+  it('R04：受限套餐渠道仍可同步目录，但明确标注仅作配置资料且目录不代表可调用', async () => {
+    api.listAiChannels.mockResolvedValue({
+      items: [fixtureRestrictedChannel],
+      total: 1,
+      page: 1,
+      size: 100,
+    })
+    const freshAt = new Date().toISOString()
+    api.getAiChannelCatalog.mockResolvedValue({
+      ...fixtureCatalog,
+      items: [fixtureResumeModel],
+      total: 1,
+      fetchedAt: freshAt,
+      lastAttemptAt: freshAt,
+    })
+    mountTab()
+    await flushPromises()
+    await nextTick()
+
+    const syncButton = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+      (item) => item.textContent?.includes('同步目录'),
+    )
+    expect(syncButton).toBeTruthy()
+    expect(syncButton?.disabled ?? false).toBe(false)
+    const text = document.body.textContent || ''
+    expect(text).toContain('仅可查看/同步目录作配置资料')
+    expect(text).toContain('目录来源：该渠道账号接口实时同步')
+    expect(text).toContain('不代表允许业务调用')
+  })
+
+  it('R01：维护输出预算必须填写官方依据，保存后提交 PATCH', async () => {
+    api.getAiChannelCatalog.mockResolvedValue(fixtureCatalog)
+    api.patchAiModel.mockResolvedValue({
+      ...fixtureUnknownCapabilityModel,
+      maxOutputTokens: 32768,
+      metadataEvidence: '官方文档：max_output_tokens=32768',
+    })
+    mountTab()
+    await flushPromises()
+    await nextTick()
+
+    const modelRow = Array.from(document.querySelectorAll<HTMLTableRowElement>('tr')).find((row) =>
+      row.textContent?.includes(fixtureUnknownCapabilityModel.modelId),
+    )
+    const budgetButton = modelRow
+      ? Array.from(modelRow.querySelectorAll<HTMLButtonElement>('button')).find((item) =>
+          item.textContent?.includes('编辑预算'),
+        )
+      : null
+    if (!budgetButton) throw new Error('找不到编辑预算按钮')
+    budgetButton.click()
+    await nextTick()
+
+    const outputInput = document.querySelector<HTMLInputElement>('#ai-budget-output')
+    const evidenceInput = document.querySelector<HTMLTextAreaElement>('#ai-budget-evidence')
+    if (!outputInput || !evidenceInput) throw new Error('找不到预算输入框')
+    outputInput.value = '32768'
+    outputInput.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    const saveButton = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
+      (item) => item.textContent?.includes('保存预算元数据'),
+    )
+    if (!saveButton) throw new Error('找不到保存预算按钮')
+    saveButton.click()
+    await nextTick()
+    expect(api.patchAiModel).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain('必须填写官方依据')
+
+    evidenceInput.value = '官方文档：max_output_tokens=32768'
+    evidenceInput.dispatchEvent(new Event('input'))
+    await nextTick()
+    saveButton.click()
+    await flushPromises()
+
+    expect(api.patchAiModel).toHaveBeenCalledWith(fixtureUnknownCapabilityModel.id, {
+      maxOutputTokens: 32768,
+      metadataEvidence: '官方文档：max_output_tokens=32768',
+    })
   })
 
   it('手工添加模型只提交 modelId 与可选显示名', async () => {

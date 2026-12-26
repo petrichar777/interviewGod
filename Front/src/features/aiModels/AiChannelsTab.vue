@@ -38,6 +38,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 const forbidden = ref(false)
 const togglingId = ref<number | null>(null)
+let requestSeq = 0
 
 const confirm = reactive({
   open: false,
@@ -49,15 +50,19 @@ const confirm = reactive({
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 async function load() {
+  const seq = ++requestSeq
+  const pageAtRequest = page.value
+  const keywordAtRequest = debouncedKeyword.value.trim() || undefined
   loading.value = true
   errorMessage.value = ''
   forbidden.value = false
   try {
     const data = await listAiChannels({
-      q: debouncedKeyword.value.trim() || undefined,
-      page: page.value,
+      q: keywordAtRequest,
+      page: pageAtRequest,
       size: pageSize,
     })
+    if (seq !== requestSeq || pageAtRequest !== page.value) return
     const lastPage = Math.max(1, Math.ceil(data.total / (data.size || pageSize)))
     if (page.value > lastPage) {
       page.value = lastPage
@@ -66,10 +71,11 @@ async function load() {
     channels.value = data.items
     total.value = data.total
   } catch (error) {
+    if (seq !== requestSeq) return
     forbidden.value = isForbiddenError(error)
     errorMessage.value = aiErrorMessage(error, '渠道列表加载失败')
   } finally {
-    loading.value = false
+    if (seq === requestSeq) loading.value = false
   }
 }
 

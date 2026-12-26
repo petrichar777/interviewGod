@@ -101,6 +101,7 @@ export const fixtureStreamingModel: AiModel = {
   maxOutputTokens: 8192,
   streaming: true,
   jsonMode: false,
+  metadataEvidence: null,
   enabled: true,
   lastSeenAt: '2026-12-21T08:00:00Z',
 }
@@ -116,6 +117,7 @@ export const fixtureResumeModel: AiModel = {
   maxOutputTokens: 32768,
   streaming: true,
   jsonMode: true,
+  metadataEvidence: 'ACCOUNT_API:/models',
   enabled: true,
   lastSeenAt: '2026-12-21T08:00:00Z',
 }
@@ -131,6 +133,7 @@ export const fixtureUnknownCapabilityModel: AiModel = {
   maxOutputTokens: null,
   streaming: null,
   jsonMode: null,
+  metadataEvidence: null,
   enabled: true,
   lastSeenAt: null,
 }
@@ -172,6 +175,8 @@ export const fixtureCatalogFailed: AiCatalog = {
 export const fixtureLegacyBinding: AiBinding = {
   purpose: 'QUESTION_REVIEW',
   source: 'LEGACY',
+  effectiveSource: 'LEGACY',
+  configEnabled: true,
   modelRecordId: null,
   channelId: null,
   channelName: 'zhipu（环境默认）',
@@ -183,6 +188,8 @@ export const fixtureLegacyBinding: AiBinding = {
 export const fixtureManagedBinding: AiBinding = {
   purpose: 'INTERVIEW',
   source: 'MANAGED',
+  effectiveSource: 'MANAGED',
+  configEnabled: true,
   modelRecordId: fixtureStreamingModel.id,
   channelId: fixtureAllowedChannel.id,
   channelName: fixtureAllowedChannel.name,
@@ -211,13 +218,31 @@ export const fixtureProbePass: AiProbe = {
   status: 'PASS',
   checks: [
     { name: 'TEXT', passed: true, detail: '返回可解析文本' },
-    { name: 'STREAM', passed: true, detail: '首个增量已返回' },
-    { name: 'JSON_MODE', passed: false, detail: '本次未声明原生 JSON mode' },
+    { name: 'STREAM', passed: true, detail: '流式增量与终止事件正常' },
+    { name: 'STRUCTURED_JSON', passed: true, detail: '可解析结构化 JSON' },
   ],
   latencyMs: 820,
   errorCode: null,
   createdAt: '2026-12-21T08:20:00Z',
   expiresAt: '2099-12-21T08:50:00Z',
+}
+
+/** 简历用途探测：必须包含 JSON_MODE 与 OUTPUT_BUDGET 通过证据 */
+export const fixtureResumeProbePass: AiProbe = {
+  id: 32,
+  modelRecordId: fixtureResumeModel.id,
+  purpose: 'RESUME',
+  status: 'PASS',
+  checks: [
+    { name: 'TEXT', passed: true, detail: '返回可解析文本' },
+    { name: 'STRUCTURED_JSON', passed: true, detail: '可解析结构化 JSON' },
+    { name: 'JSON_MODE', passed: true, detail: '原生 JSON mode 可用' },
+    { name: 'OUTPUT_BUDGET', passed: true, detail: '官方输出上限 32768 满足 ≥32768' },
+  ],
+  latencyMs: 1180,
+  errorCode: null,
+  createdAt: '2026-12-21T08:25:00Z',
+  expiresAt: '2099-12-21T08:55:00Z',
 }
 
 export const fixtureAuditItems: AiAuditItem[] = [

@@ -14,7 +14,14 @@ import {
   USAGE_POLICY_LABEL,
 } from './constants'
 import { aiErrorMessage, isConflictError } from './errors'
-import { capabilityText, channelUsageBlockReason, isProbeUsable, modelUsageBlockReason } from './requirements'
+import {
+  capabilityText,
+  channelUsageBlockReason,
+  isProbeUsable,
+  modelBlockReason,
+  modelCapabilityNotice,
+  probeEvidenceGap,
+} from './requirements'
 import AiProbePanel from './AiProbePanel.vue'
 import AppModal from '@/components/common/AppModal.vue'
 import AppSelect from '@/components/common/AppSelect.vue'
@@ -56,6 +63,9 @@ const probe = ref<AiProbe | null>(null)
 const submitting = ref(false)
 const errorMessage = ref('')
 
+/** 目录请求序号：渠道或搜索词变化后丢弃过期响应，避免慢请求覆盖新结果（R09） */
+let modelRequestSeq = 0
+
 const purposeMeta = computed(() => AI_PURPOSE_META[props.purpose])
 const selectedChannel = computed(
   () => channels.value.find((channel) => channel.id === selectedChannelId.value) ?? null,
@@ -73,11 +83,14 @@ const channelOptions = computed(() =>
 
 const channelBlockedReason = computed(() => channelUsageBlockReason(selectedChannel.value))
 const modelBlockedReason = computed(() =>
-  selectedModel.value ? modelUsageBlockReason(selectedModel.value, props.purpose) : null,
+  selectedModel.value ? modelBlockReason(selectedModel.value, props.purpose) : null,
 )
-const probeReady = computed(() =>
-  isProbeUsable(probe.value, selectedModel.value?.id ?? null, props.purpose),
-)
+const probeReady = computed(() => {
+  const model = selectedModel.value
+  if (!model || !probe.value) return false
+  if (!isProbeUsable(probe.value, model.id, props.purpose)) return false
+  return probeEvidenceGap(probe.value, model, props.purpose) === null
+})
 const currentText = computed(() => {
   const binding = props.binding
   if (!binding) return '读取中…'
@@ -99,32 +112,44 @@ async function loadChannels() {
 }
 
 async function loadModels() {
-  if (selectedChannelId.value == null) {
+  const channelId = selectedChannelId.value
+  const keyword = debouncedModelSearch.value.trim() || undefined
+  const seq = ++modelRequestSeq
+  if (channelId == null) {
     models.value = []
+    modelError.value = ''
+    modelsLoading.value = false
     return
   }
   modelsLoading.value = true
   modelError.value = ''
-  const channelId = selectedChannelId.value
   try {
     const data = await getAiChannelCatalog(channelId, {
-      q: debouncedModelSearch.value.trim() || undefined,
+      q: keyword,
       page: 1,
       size: 100,
     })
-    // 切换渠道后丢弃过期响应
-    if (channelId !== selectedChannelId.value) return
+    // 渠道或搜索词已变化：丢弃过期响应，防止旧结果覆盖新结果（R09）
+    if (
+      seq !== modelRequestSeq ||
+      channelId !== selectedChannelId.value ||
+      (debouncedModelSearch.value.trim() || undefined) !== keyword
+    ) {
+      return
+    }
     models.value = data.items
   } catch (error) {
-    if (channelId !== selectedChannelId.value) return
+    if (seq !== modelRequestSeq || channelId !== selectedChannelId.value) return
     models.value = []
     modelError.value = aiErrorMessage(error, '模型目录读取失败')
   } finally {
-    modelsLoading.value = false
+    if (seq === modelRequestSeq) modelsLoading.value = false
   }
 }
 
 function resetState() {
+  modelRequestSeq += 1
+  modelsLoading.value = false
   selectedChannelId.value = null
   selectedModelId.value = null
   models.value = []
@@ -149,8 +174,8 @@ watch(
       if (binding?.source === 'MANAGED' && binding.channelId != null) {
         const match = channels.value.find((channel) => channel.id === binding.channelId)
         if (match) {
+          // 由 selectedChannelId 的 watcher 统一触发一次目录加载，避免重复请求
           selectedChannelId.value = match.id
-          void loadModels()
         }
       }
     })
@@ -307,10 +332,16 @@ async function submit() {
                 输出上限 {{ model.maxOutputTokens ?? '未知' }}
               </span>
               <span
-                v-if="modelUsageBlockReason(model, purpose)"
+                v-if="modelBlockReason(model, purpose)"
                 class="text-xs font-bold text-red-600"
               >
-                {{ modelUsageBlockReason(model, purpose) }}
+                {{ modelBlockReason(model, purpose) }}
+              </span>
+              <span
+                v-else-if="modelCapabilityNotice(model, purpose)"
+                class="text-xs font-bold text-amber-700"
+              >
+                {{ modelCapabilityNotice(model, purpose) }}
               </span>
             </button>
           </li>
@@ -319,7 +350,10 @@ async function submit() {
 
       <section class="rounded-2xl border border-gray-100 bg-white p-4">
         <h3 class="text-sm font-extrabold text-gray-900">2. 按用途探测</h3>
-        <p class="mt-1 text-xs font-bold text-gray-500">探测通过后 30 分钟内可提交切换；更换候选或用途需重新测试。</p>
+        <p class="mt-1 text-xs font-bold text-gray-500">
+          探测通过且取得该用途要求的检查项证据后，30 分钟内可提交切换；更换候选或用途需重新测试。
+          流式 / 原生 JSON mode 未知或标记不支持的模型都可重新测试验证，取得对应证据前不能绑定；简历用途的输出预算未知则必须先补充官方依据。
+        </p>
         <div class="mt-3">
           <AiProbePanel
             :model="selectedModel"
@@ -348,7 +382,7 @@ async function submit() {
             <dt>影响范围</dt>
             <dd class="mt-1 font-medium leading-relaxed text-gray-600">
               仅「{{ purposeMeta.label }}」用途切换，其余 4 个用途保持不变；正在执行的任务不会中途换配置，下一次新调用才使用新渠道。
-              探测结果：{{ probeReady ? '有效' : '未通过或已过期' }}。
+              探测结果：{{ probeReady ? '有效且证据完整' : '未通过、证据不完整或已过期' }}。
             </dd>
           </div>
         </dl>

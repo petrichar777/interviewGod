@@ -81,6 +81,7 @@ describe('渠道抽屉的 Key 生命周期', () => {
     api.createAiChannel.mockResolvedValue(fixtureAllowedChannel)
     const wrapper = mountDrawer({ open: true, mode: 'create', channel: null })
     await nextTick()
+    expect(document.body.textContent).toContain('404/405')
 
     await typeInto('#ai-channel-name', 'DeepSeek 主账号')
     await typeInto('#ai-channel-base-url', 'https://api.deepseek.example/v1')

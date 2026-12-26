@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import type { AiCatalog, AiChannel, AiModel, AiPurpose } from '@/api/modules/aiModels'
+import type {
+  AiCatalog,
+  AiChannel,
+  AiModel,
+  AiPurpose,
+  AiProviderPreset,
+  CreateAiModelRequest,
+  PatchAiModelRequest,
+} from '@/api/modules/aiModels'
 import {
   createAiManualModel,
   getAiChannelCatalog,
   listAiChannels,
+  listAiProviders,
   patchAiModel,
   refreshAiChannelCatalog,
 } from '@/api/modules/aiModels'
@@ -15,7 +24,9 @@ import {
   CATALOG_SOURCE_LABEL,
   CATALOG_STATUS_LABEL,
   CATALOG_TTL_MS,
+  DISCOVERY_MODE_LABEL,
   REFRESH_STATUS_LABEL,
+  RESUME_MIN_OUTPUT_TOKENS,
 } from './constants'
 import { aiErrorMessage, isForbiddenError, isRateLimitedError } from './errors'
 import { capabilityText, capabilityTone } from './requirements'
@@ -59,11 +70,30 @@ const autoAttempted = new Set<number>()
 const nowTick = ref(Date.now())
 let tickTimer: ReturnType<typeof setInterval> | null = null
 
-const manual = reactive({ modelId: '', displayName: '', submitting: false, error: '' })
+const providers = ref<AiProviderPreset[]>([])
+
+const manual = reactive({
+  modelId: '',
+  displayName: '',
+  contextTokens: '',
+  maxOutputTokens: '',
+  metadataEvidence: '',
+  submitting: false,
+  error: '',
+})
 const probeModal = reactive({
   open: false,
   model: null as AiModel | null,
   purpose: 'INTERVIEW' as AiPurpose,
+})
+const budgetModal = reactive({
+  open: false,
+  model: null as AiModel | null,
+  contextTokens: '',
+  maxOutputTokens: '',
+  metadataEvidence: '',
+  submitting: false,
+  error: '',
 })
 const confirm = reactive({ open: false, model: null as AiModel | null, loading: false })
 const togglingId = ref<number | null>(null)
@@ -82,6 +112,32 @@ const purposeOptions = AI_PURPOSES.map((purpose) => ({
   value: purpose,
 }))
 
+const selectedPreset = computed(() => {
+  const code = selectedChannel.value?.providerCode
+  if (!code) return null
+  return providers.value.find((preset) => preset.code.toLowerCase() === code.toLowerCase()) ?? null
+})
+
+const providerDocsUrl = computed(() => selectedPreset.value?.docsUrl || null)
+
+const catalogSourceHint = computed(() => {
+  const data = catalog.value
+  if (!data) return ''
+  if (data.refreshStatus === 'NOT_SUPPORTED') {
+    return '未取得账号实时目录：仅展示手工 ID 与历史记录，不会自动更新，也不代表账号可调用。'
+  }
+  if (data.source === 'ACCOUNT_API') {
+    return '目录来源：该渠道账号接口实时同步，只代表当前账号可见的模型，能否调用仍以测试为准。'
+  }
+  if (data.source === 'OFFICIAL_CATALOG') {
+    return '目录来源：官方公开目录（非账号授权、非实时），不代表该账号可用，仍需测试确认。'
+  }
+  if (data.source === 'MANUAL') {
+    return '目录来源：手工添加的模型 ID（非实时），不代表账号可调用，必须测试通过后才能绑定。'
+  }
+  return ''
+})
+
 const totalPages = computed(() => {
   if (!catalog.value) return 1
   return Math.max(1, Math.ceil(catalog.value.total / (catalog.value.size || pageSize)))
@@ -99,12 +155,12 @@ const emptyReason = computed(() => {
   const data = catalog.value
   if (!data) return ''
   if (data.refreshStatus === 'NOT_SUPPORTED') {
-    return '该渠道不支持实时目录：请参考官方目录链接或使用手工模型 ID，不要把它当作「目录为空」。'
+    return '未取得该渠道的账号实时目录（渠道不支持 /models 或上游返回 404/405）：请参考官方文档或手工添加模型 ID；这不等于「目录为空」，手工或官方目录也不代表账号可调用。'
   }
   if (data.refreshStatus === 'FAILED' && !data.fetchedAt) {
-    return `目录同步失败${data.errorCode ? `（${data.errorCode}）` : ''}，尚无可用快照。可检查 Base URL / Key 后重试。`
+    return `目录同步失败${data.errorCode ? `（${data.errorCode}）` : ''}，尚无可用快照。可检查 Base URL / Key 后重试，或先手工添加模型 ID。`
   }
-  if (!data.fetchedAt) return '尚未同步目录，请点击「同步目录」获取该渠道的实时模型列表。'
+  if (!data.fetchedAt) return '尚未同步目录，请点击「同步目录」尝试获取该渠道账号级实时模型列表；不支持实时目录的渠道可手工添加模型 ID。'
   return '该渠道目录真实返回 0 个模型；可手工添加模型 ID，或确认账号权限与地区后重试。'
 })
 
@@ -231,10 +287,20 @@ watch(debouncedKeyword, () => {
   void loadCatalog()
 })
 
+async function loadProviders() {
+  try {
+    providers.value = await listAiProviders()
+  } catch {
+    // 预设说明与官方链接加载失败不影响目录查看，只是不显示官方文档入口
+    providers.value = []
+  }
+}
+
 onMounted(() => {
   tickTimer = setInterval(() => {
     nowTick.value = Date.now()
   }, 1000)
+  void loadProviders()
   void loadChannels().then(() => {
     if (selectedChannelId.value != null) void loadCatalog({ auto: true })
   })
@@ -252,6 +318,75 @@ async function goPage(delta: number) {
   await loadCatalog()
 }
 
+function parsePositiveInt(raw: string, label: string): { value: number | null; error: string } {
+  const text = raw.trim()
+  if (!text) return { value: null, error: '' }
+  if (!/^\d+$/.test(text)) return { value: null, error: `${label}必须为正整数` }
+  const value = Number(text)
+  if (!Number.isSafeInteger(value) || value <= 0 || value > 100000000) {
+    return { value: null, error: `${label}超出合理范围` }
+  }
+  return { value, error: '' }
+}
+
+function parseBudgetInputs(input: {
+  contextTokens: string
+  maxOutputTokens: string
+  metadataEvidence: string
+  requireAny: boolean
+}): {
+  contextTokens: number | null
+  maxOutputTokens: number | null
+  metadataEvidence: string
+  error: string
+} {
+  const context = parsePositiveInt(input.contextTokens, '上下文上限')
+  const output = parsePositiveInt(input.maxOutputTokens, '输出上限')
+  const evidence = input.metadataEvidence.trim()
+  const error = context.error || output.error
+  if (error) {
+    return { contextTokens: null, maxOutputTokens: null, metadataEvidence: evidence, error }
+  }
+  if (input.requireAny && context.value == null && output.value == null) {
+    return {
+      contextTokens: null,
+      maxOutputTokens: null,
+      metadataEvidence: evidence,
+      error: '请至少填写上下文上限或输出上限',
+    }
+  }
+  if ((context.value != null || output.value != null) && !evidence) {
+    return {
+      contextTokens: null,
+      maxOutputTokens: null,
+      metadataEvidence: evidence,
+      error: '维护输出/上下文上限必须填写官方依据（官方文档链接或条款说明）',
+    }
+  }
+  if (context.value != null && output.value != null && output.value > context.value) {
+    return {
+      contextTokens: null,
+      maxOutputTokens: null,
+      metadataEvidence: evidence,
+      error: '输出上限不能大于上下文上限',
+    }
+  }
+  if (evidence.length > 500) {
+    return {
+      contextTokens: null,
+      maxOutputTokens: null,
+      metadataEvidence: evidence,
+      error: '官方依据不能超过 500 字',
+    }
+  }
+  return {
+    contextTokens: context.value,
+    maxOutputTokens: output.value,
+    metadataEvidence: evidence,
+    error: '',
+  }
+}
+
 async function submitManualModel() {
   const channelId = selectedChannelId.value
   if (channelId == null) return
@@ -260,16 +395,32 @@ async function submitManualModel() {
     return
   }
   if (manual.submitting) return
+  const budget = parseBudgetInputs({
+    contextTokens: manual.contextTokens,
+    maxOutputTokens: manual.maxOutputTokens,
+    metadataEvidence: manual.metadataEvidence,
+    requireAny: false,
+  })
+  if (budget.error) {
+    manual.error = budget.error
+    return
+  }
   manual.submitting = true
   manual.error = ''
   try {
-    await createAiManualModel(channelId, {
-      modelId: manual.modelId.trim(),
-      displayName: manual.displayName.trim() || undefined,
-    })
+    const payload: CreateAiModelRequest = { modelId: manual.modelId.trim() }
+    const displayName = manual.displayName.trim()
+    if (displayName) payload.displayName = displayName
+    if (budget.contextTokens != null) payload.contextTokens = budget.contextTokens
+    if (budget.maxOutputTokens != null) payload.maxOutputTokens = budget.maxOutputTokens
+    if (budget.metadataEvidence) payload.metadataEvidence = budget.metadataEvidence
+    await createAiManualModel(channelId, payload)
     showActionSuccessToast('已添加手工模型，需测试通过才能绑定', 'top-right')
     manual.modelId = ''
     manual.displayName = ''
+    manual.contextTokens = ''
+    manual.maxOutputTokens = ''
+    manual.metadataEvidence = ''
     page.value = 1
     await loadCatalog()
   } catch (error) {
@@ -278,6 +429,67 @@ async function submitManualModel() {
     manual.submitting = false
   }
 }
+
+function openBudgetModal(model: AiModel) {
+  budgetModal.model = model
+  budgetModal.contextTokens = model.contextTokens != null ? String(model.contextTokens) : ''
+  budgetModal.maxOutputTokens = model.maxOutputTokens != null ? String(model.maxOutputTokens) : ''
+  budgetModal.metadataEvidence = model.metadataEvidence ?? ''
+  budgetModal.error = ''
+  budgetModal.submitting = false
+  budgetModal.open = true
+}
+
+function closeBudgetModal() {
+  if (budgetModal.submitting) return
+  budgetModal.open = false
+  budgetModal.model = null
+  budgetModal.error = ''
+}
+
+async function submitBudget() {
+  const model = budgetModal.model
+  if (!model || budgetModal.submitting) return
+  const budget = parseBudgetInputs({
+    contextTokens: budgetModal.contextTokens,
+    maxOutputTokens: budgetModal.maxOutputTokens,
+    metadataEvidence: budgetModal.metadataEvidence,
+    requireAny: true,
+  })
+  if (budget.error) {
+    budgetModal.error = budget.error
+    return
+  }
+  budgetModal.submitting = true
+  budgetModal.error = ''
+  try {
+    const patch: PatchAiModelRequest = { metadataEvidence: budget.metadataEvidence }
+    if (budget.contextTokens != null) patch.contextTokens = budget.contextTokens
+    if (budget.maxOutputTokens != null) patch.maxOutputTokens = budget.maxOutputTokens
+    const updated = await patchAiModel(model.id, patch)
+    if (catalog.value) {
+      catalog.value = {
+        ...catalog.value,
+        items: catalog.value.items.map((item) => (item.id === updated.id ? updated : item)),
+      }
+    }
+    showActionSuccessToast('预算元数据已更新（含官方依据）', 'top-right')
+    budgetModal.open = false
+    budgetModal.model = null
+  } catch (error) {
+    budgetModal.error = aiErrorMessage(error, '预算元数据更新失败')
+  } finally {
+    budgetModal.submitting = false
+  }
+}
+
+const budgetPreviewHint = computed(() => {
+  const output = parsePositiveInt(budgetModal.maxOutputTokens, '输出上限')
+  if (output.value != null && output.value < RESUME_MIN_OUTPUT_TOKENS) {
+    return `当前输出上限 ${output.value} < ${RESUME_MIN_OUTPUT_TOKENS}：不能用于简历优化（其他用途不受影响）。`
+  }
+  return ''
+})
 
 function openProbe(model: AiModel) {
   probeModal.model = model
@@ -400,6 +612,21 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
               <span>最后获取：{{ catalog?.fetchedAt ? formatDateTime(catalog.fetchedAt) : '尚未成功' }}</span>
               <span>最后尝试：{{ catalog?.lastAttemptAt ? formatDateTime(catalog.lastAttemptAt) : '—' }}</span>
             </p>
+            <p v-if="selectedPreset || providerDocsUrl" class="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold text-gray-500">
+              <span v-if="selectedPreset">预设目录策略：{{ DISCOVERY_MODE_LABEL[selectedPreset.discoveryMode] }}</span>
+              <a
+                v-if="providerDocsUrl"
+                :href="providerDocsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ui-link"
+              >
+                官方文档 / 目录链接
+              </a>
+            </p>
+            <p v-if="catalogSourceHint && !loading" class="mt-2 text-xs font-bold leading-relaxed text-gray-500">
+              {{ catalogSourceHint }}
+            </p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="ui-btn-secondary ui-btn-sm" :disabled="loading" @click="loadCatalog()">
@@ -407,8 +634,9 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
             </button>
             <button
               type="button"
-              class="ui-btn-primary ui-btn-sm"
-              :disabled="refreshing || cooldownRemaining > 0 || selectedChannel.usagePolicy === 'RESTRICTED'"
+              class="ui-btn-primary ui-btn-sm disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="refreshing || cooldownRemaining > 0 || !selectedChannel.enabled"
+              :title="!selectedChannel.enabled ? '渠道已停用，不能同步目录' : ''"
               @click="runRefresh()"
             >
               {{ refreshing ? '同步中…' : cooldownRemaining > 0 ? `${cooldownRemaining}s 后可刷新` : '同步目录' }}
@@ -421,7 +649,10 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
           class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800"
         >
           该渠道{{ selectedChannel.usagePolicy === 'RESTRICTED' ? '用途受限（个人套餐 / 授权限制）' : '授权用途未知' }}：
-          目录查询只代表可见性，不代表允许业务调用；不可文本测试或绑定业务用途。
+          仅可查看/同步目录作配置资料，目录查询只代表可见性，不代表允许业务调用；不可文本测试或绑定业务用途。
+        </p>
+        <p v-if="!selectedChannel.enabled" class="mt-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-bold text-gray-700">
+          渠道已停用：可查看已有目录快照与手工记录，但不能触发目录同步；如需同步请先在「服务渠道」启用。
         </p>
         <p
           v-if="catalog?.refreshStatus === 'FAILED'"
@@ -432,7 +663,8 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
           不表示上游当前可用模型。请检查渠道状态后重试。
         </p>
         <p v-else-if="catalog?.refreshStatus === 'NOT_SUPPORTED'" class="mt-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-bold text-gray-700">
-          该渠道不支持实时目录同步：请使用官方目录链接核对，或手工添加模型 ID。手工添加不表示账号可调用，仍需测试确认。
+          未取得账号实时目录（渠道不支持 /models，或上游返回 404/405 后降级）：请参考官方文档/目录链接，或手工添加模型 ID。
+          手工与官方目录均不代表账号可调用，仍需测试确认。
         </p>
       </div>
 
@@ -476,7 +708,10 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
                     </span>
                   </td>
                   <td class="px-4 py-3 text-xs font-bold text-gray-600">
-                    {{ model.contextTokens ?? '未知' }} / {{ model.maxOutputTokens ?? '未知' }}
+                    <p>{{ model.contextTokens ?? '未知' }} / {{ model.maxOutputTokens ?? '未知' }}</p>
+                    <p v-if="model.metadataEvidence" class="mt-0.5 max-w-[180px] break-all text-[11px] font-bold text-gray-400" :title="model.metadataEvidence">
+                      依据：{{ model.metadataEvidence }}
+                    </p>
                   </td>
                   <td class="px-4 py-3 text-xs font-bold">
                     <p :class="capabilityClass(capabilityTone(model.streaming))">流式：{{ capabilityText(model.streaming) }}</p>
@@ -489,6 +724,14 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
                     <div class="flex flex-wrap items-center justify-end gap-1.5">
                       <span v-if="!model.enabled" class="ui-chip bg-gray-100 text-gray-600">已停用</span>
                       <button type="button" class="ui-btn-secondary ui-btn-sm" @click="openProbe(model)">测试</button>
+                      <button
+                        type="button"
+                        class="ui-btn-secondary ui-btn-sm"
+                        :title="`维护 ${model.modelId} 的输出/上下文预算与官方依据`"
+                        @click="openBudgetModal(model)"
+                      >
+                        编辑预算
+                      </button>
                       <button
                         type="button"
                         class="ui-btn-secondary ui-btn-sm"
@@ -553,8 +796,12 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
                 <dd class="mt-0.5 text-gray-800">{{ model.maxOutputTokens ?? '未知' }}</dd>
               </div>
             </dl>
-            <div class="mt-3 flex gap-2">
+            <p v-if="model.metadataEvidence" class="mt-2 break-all text-[11px] font-bold text-gray-500">
+              预算依据：{{ model.metadataEvidence }}
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" class="ui-btn-secondary ui-btn-sm flex-1" @click="openProbe(model)">测试</button>
+              <button type="button" class="ui-btn-secondary ui-btn-sm flex-1" @click="openBudgetModal(model)">编辑预算</button>
               <button
                 type="button"
                 class="ui-btn-secondary ui-btn-sm flex-1"
@@ -602,6 +849,40 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
             {{ manual.submitting ? '添加中…' : '添加' }}
           </button>
         </div>
+        <details class="mt-3 rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2">
+          <summary class="cursor-pointer text-xs font-extrabold text-gray-700">
+            补充预算元数据（可选：用于简历优化的输出上限需带官方依据）
+          </summary>
+          <div class="mt-2 grid gap-2 sm:grid-cols-3">
+            <input
+              v-model="manual.contextTokens"
+              type="text"
+              inputmode="numeric"
+              class="ui-input"
+              placeholder="上下文上限（可选）"
+              aria-label="手工模型上下文上限"
+            />
+            <input
+              v-model="manual.maxOutputTokens"
+              type="text"
+              inputmode="numeric"
+              class="ui-input"
+              placeholder="输出上限（可选，简历需≥32768）"
+              aria-label="手工模型输出上限"
+            />
+            <input
+              v-model="manual.metadataEvidence"
+              type="text"
+              maxlength="500"
+              class="ui-input"
+              placeholder="官方依据（填预算时必填）"
+              aria-label="手工模型预算依据"
+            />
+          </div>
+          <p class="mt-1.5 text-xs font-bold text-gray-500">
+            只能维护上下文/输出上限，且必须填写官方文档链接或说明；流式与 JSON mode 能力不能手工填写，只能由目录元数据或探测证据证明。
+          </p>
+        </details>
         <p v-if="manual.error" class="ui-error-box mt-2">{{ manual.error }}</p>
       </section>
     </template>
@@ -644,5 +925,67 @@ function capabilityClass(tone: 'ok' | 'bad' | 'unknown') {
       @cancel="closeConfirm"
       @confirm="confirm.model && toggleModel(confirm.model)"
     />
+
+    <AppModal
+      :open="budgetModal.open"
+      aria-label="维护模型预算元数据"
+      :z-index="280"
+      panel-class="max-w-xl rounded-panel border border-white bg-white/95 shadow-overlay-lg backdrop-blur-xl"
+      @close="closeBudgetModal"
+    >
+      <div class="border-b border-gray-100 px-5 py-4">
+        <h3 class="text-lg font-extrabold text-gray-900">维护模型预算元数据</h3>
+        <p class="mt-1 break-all font-mono text-xs font-bold text-gray-600">{{ budgetModal.model?.modelId }}</p>
+      </div>
+      <div class="space-y-3 px-5 py-4">
+        <p class="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold leading-relaxed text-amber-800">
+          输出上限用于简历优化的激活门槛（需 ≥{{ RESUME_MIN_OUTPUT_TOKENS }}）；未知或不足时不可激活简历用途。
+          修改上下文/输出上限必须提供官方依据，且不能手工声明流式或 JSON mode 能力。
+        </p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="ai-budget-context" class="mb-1.5 block text-xs font-extrabold text-gray-700">上下文上限（可选）</label>
+            <input
+              id="ai-budget-context"
+              v-model="budgetModal.contextTokens"
+              type="text"
+              inputmode="numeric"
+              class="ui-input"
+              placeholder="例如 131072"
+            />
+          </div>
+          <div>
+            <label for="ai-budget-output" class="mb-1.5 block text-xs font-extrabold text-gray-700">输出上限（简历需 ≥{{ RESUME_MIN_OUTPUT_TOKENS }}）</label>
+            <input
+              id="ai-budget-output"
+              v-model="budgetModal.maxOutputTokens"
+              type="text"
+              inputmode="numeric"
+              class="ui-input"
+              placeholder="例如 32768"
+            />
+          </div>
+        </div>
+        <p v-if="budgetPreviewHint" class="text-xs font-bold text-amber-700">{{ budgetPreviewHint }}</p>
+        <div>
+          <label for="ai-budget-evidence" class="mb-1.5 block text-xs font-extrabold text-gray-700">官方依据（必填）</label>
+          <textarea
+            id="ai-budget-evidence"
+            v-model="budgetModal.metadataEvidence"
+            rows="2"
+            maxlength="500"
+            class="ui-input resize-y"
+            placeholder="例如：官方文档链接与对应模型输出上限说明；请勿填写 Key 或其他凭据"
+          />
+        </div>
+        <p v-if="budgetModal.error" class="ui-error-box" role="alert">{{ budgetModal.error }}</p>
+      </div>
+      <div class="flex flex-col gap-2 border-t border-gray-100 px-5 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="ui-btn-secondary" :disabled="budgetModal.submitting" @click="closeBudgetModal">取消</button>
+        <button type="button" class="ui-btn-primary" :disabled="budgetModal.submitting" @click="submitBudget">
+          {{ budgetModal.submitting ? '保存中…' : '保存预算元数据' }}
+        </button>
+      </div>
+    </AppModal>
   </div>
 </template>

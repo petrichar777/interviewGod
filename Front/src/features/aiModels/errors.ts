@@ -27,6 +27,13 @@ export function isNotFoundError(error: unknown): boolean {
   return errorCode(error) === 404
 }
 
+/** 请求被调用方取消（AbortController） */
+export function isCanceledError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const candidate = error as { code?: unknown; name?: unknown }
+  return candidate.code === 'ERR_CANCELED' || candidate.name === 'CanceledError'
+}
+
 export function aiErrorMessage(error: unknown, fallback: string): string {
   const raw = error instanceof Error && error.message ? error.message : fallback
   const code = errorCode(error)

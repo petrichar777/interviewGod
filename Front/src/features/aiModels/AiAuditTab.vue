@@ -25,6 +25,7 @@ const total = ref(0)
 const loading = ref(false)
 const errorMessage = ref('')
 const forbidden = ref(false)
+let requestSeq = 0
 
 const purposeOptions = [
   { label: '全部用途', value: 'ALL' },
@@ -34,22 +35,27 @@ const purposeOptions = [
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 async function load() {
+  const seq = ++requestSeq
+  const purposeAtRequest = purposeFilter.value
+  const pageAtRequest = page.value
   loading.value = true
   errorMessage.value = ''
   forbidden.value = false
   try {
     const data = await listAiAudit({
-      purpose: purposeFilter.value === 'ALL' ? undefined : (purposeFilter.value as AiPurpose),
-      page: page.value,
+      purpose: purposeAtRequest === 'ALL' ? undefined : (purposeAtRequest as AiPurpose),
+      page: pageAtRequest,
       size: pageSize,
     })
+    if (seq !== requestSeq) return
     items.value = data.items
     total.value = data.total
   } catch (error) {
+    if (seq !== requestSeq) return
     forbidden.value = isForbiddenError(error)
     errorMessage.value = aiErrorMessage(error, '操作记录加载失败')
   } finally {
-    loading.value = false
+    if (seq === requestSeq) loading.value = false
   }
 }
 

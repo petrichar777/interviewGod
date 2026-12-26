@@ -85,16 +85,20 @@ const needsPolicyNote = computed(
 const presetWarning = computed(() => {
   if (selectedPreset.value) {
     const preset = selectedPreset.value
+    const discovery = `目录方式：${DISCOVERY_MODE_LABEL[preset.discoveryMode]}。`
     if (preset.usagePolicy === 'RESTRICTED') {
-      return `${preset.name}：${preset.policyNote || '该预设明确限制业务调用'}。保存后仅作配置资料管理，不可绑定业务用途，也不可做文本测试。`
+      return `${preset.name}：${preset.policyNote || '该预设明确限制业务调用'}。保存后仅作配置资料与合规目录管理，不可绑定业务用途，也不可做文本测试。${discovery}`
     }
     if (preset.usagePolicy === 'UNKNOWN') {
-      return `${preset.name}：${preset.policyNote || '对外业务用途尚未核实'}。授权确认前后端会阻断测试与绑定。`
+      return `${preset.name}：${preset.policyNote || '对外业务用途尚未核实'}。授权确认前后端会阻断测试与绑定。${discovery}`
     }
-    return `目录方式：${DISCOVERY_MODE_LABEL[preset.discoveryMode]}（${USAGE_POLICY_LABEL[preset.usagePolicy]}）`
+    return `${preset.name}：${USAGE_POLICY_LABEL[preset.usagePolicy]}。${discovery}目录来源会明确标注是账号实时接口还是官方公开目录，后者不代表账号已授权。`
   }
-  return '自定义渠道必须填写可信公网 HTTPS 域名，并确认对外业务用途、隐私与数据处理条款。'
+  return '自定义 API / 中转站：保存后同步目录时会优先尝试标准 GET {Base URL}/models 获取真实目录；若上游返回 404/405 不支持，则降级为手工模型 ID。目录可见不代表账号可调用，必须测试通过。渠道必须使用可信公网 HTTPS 域名，并确认对外业务用途、隐私与数据处理条款。'
 })
+
+/** 预设厂商的类型与计费由预设决定，页面不再允许手动覆盖（提交内容仍与预设一致） */
+const presetTypesLocked = computed(() => selectedPreset.value !== null)
 
 function resetForm() {
   const current = props.channel
@@ -284,23 +288,29 @@ function onRequestRotate() {
             查看官方文档
           </a>
         </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-extrabold text-gray-700">渠道类型</label>
-          <AppSelect
-            :model-value="form.channelType"
-            :options="channelTypeOptions"
-            aria-label="渠道类型"
-            @update:model-value="onChannelTypeChange"
-          />
-        </div>
-        <div>
-          <label class="mb-1.5 block text-sm font-extrabold text-gray-700">计费类型</label>
-          <AppSelect
-            :model-value="form.billingType"
-            :options="billingTypeOptions"
-            aria-label="计费类型"
-            @update:model-value="onBillingTypeChange"
-          />
+        <template v-if="!presetTypesLocked">
+          <div>
+            <label class="mb-1.5 block text-sm font-extrabold text-gray-700">渠道类型</label>
+            <AppSelect
+              :model-value="form.channelType"
+              :options="channelTypeOptions"
+              aria-label="渠道类型"
+              @update:model-value="onChannelTypeChange"
+            />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-extrabold text-gray-700">计费类型</label>
+            <AppSelect
+              :model-value="form.billingType"
+              :options="billingTypeOptions"
+              aria-label="计费类型"
+              @update:model-value="onBillingTypeChange"
+            />
+          </div>
+        </template>
+        <div v-else class="rounded-xl bg-gray-50 px-3 py-2.5 text-xs font-bold text-gray-600 sm:col-span-2">
+          <p>渠道类型：<span class="text-gray-800">{{ CHANNEL_TYPE_LABEL[form.channelType] }}</span> · 计费类型：<span class="text-gray-800">{{ BILLING_TYPE_LABEL[form.billingType] }}</span></p>
+          <p class="mt-1 font-medium text-gray-500">由所选厂商预设决定，不可手动覆盖；用途许可与计费判定以服务端为准，如需不同计费/授权请选择对应预设或自定义渠道。</p>
         </div>
       </div>
 
